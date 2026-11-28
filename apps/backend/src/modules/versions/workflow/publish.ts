@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { PRISMA } from '../../common/di/prisma.token';
 import { PrismaClient } from '@takt/db';
 import { CODES_ERREUR_API, ApiError } from '../../common/http/api-error';
@@ -44,10 +44,12 @@ export class PublishService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(AuditService) private readonly auditService: AuditService,
+    @Optional()
     @Inject(EXPORT_PUBLICATION)
-    private readonly exportPublication: IExportPublication,
+    private readonly exportPublication: IExportPublication | null,
+    @Optional()
     @Inject(NOTIFICATION_PUBLICATION)
-    private readonly notificationPublication: INotificationPublication,
+    private readonly notificationPublication: INotificationPublication | null,
   ) {}
 
   /** Formats d’export déclenchés à chaque publication (canonique L10-01). */
@@ -62,6 +64,14 @@ export class PublishService {
    * @throws ApiError 403 si le rôle n’est pas `gest`
    */
   async publishVersion(
+    versionId: string,
+    utilisateurId: string,
+    role: RoleCode,
+  ): Promise<VersionItem> {
+    return this.publishVersionImpl(versionId, utilisateurId, role);
+  }
+
+  private async publishVersionImpl(
     versionId: string,
     utilisateurId: string,
     role: RoleCode,
@@ -124,7 +134,7 @@ export class PublishService {
         },
       });
 
-      const { exportIds } = await this.exportPublication.creerDemandesExport(
+      const { exportIds } = await this.exportPublication!.creerDemandesExport(
         tx as unknown as PrismaClient,
         versionId,
         this.FORMATS_EXPORT,
@@ -134,19 +144,25 @@ export class PublishService {
     });
 
     // 5. Jobs pg-boss d’export (après commit de la transaction)
-    const { jobIds } = await this.exportPublication.enfilerJobsExport(
+    const { jobIds } = await this.exportPublication!.enfilerJobsExport(
       resultat.exportIds,
       this.FORMATS_EXPORT,
     );
 
     // 6. Notifications + SSE
-    await this.notificationPublication.publier(
-      versionId,
-      utilisateurId,
-      version.semestreId,
-      version.anneeId,
-      datePublication,
-    );
+    if (this.notificationPublication) {
+      await this.notificationPublication.publier(
+        versionId,
+        utilisateurId,
+        version.semestreId,
+        version.anneeId,
+        datePublication,
+      );
+    } else {
+      this.logger.warn(
+        `NotificationPublication non disponible : notification ignorée pour la version ${versionId}`,
+      );
+    }
 
     // 7. Journal d’audit (action PUBLICATION, GG-07)
     await this.auditService.record({

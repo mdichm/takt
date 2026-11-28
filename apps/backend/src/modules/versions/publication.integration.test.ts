@@ -15,7 +15,6 @@ import request, { Agent } from 'supertest';
 import { creerPrismaClient } from '@takt/db';
 import { PRISMA } from '../common/di/prisma.token';
 import { PASSWORD_ARGON2_OPTIONS } from '../../config/password.config';
-import { VERIFICATEUR_JWT, VerificateurJwt } from '../common/guards/jwt-verificateur.interface';
 import { AppModule } from '../../app.module';
 
 const DOSSIER_CLES = mkdtempSync(join(tmpdir(), 'takt-publication-test-jwt-'));
@@ -43,7 +42,7 @@ process.env = {
 };
 
 const MOT_DE_PASSE = 'MotDePasseTest123!';
-const GEST_ID_FOR_TEST = 'gggggggg-gggg-gggg-gggg-gggggggggggg';
+const GEST_ID_FOR_TEST = '88888888-8888-8888-8888-888888888888';
 process.env.TEST_GEST_ID = GEST_ID_FOR_TEST;
 
 interface ContexteTestGest {
@@ -57,44 +56,11 @@ interface ContexteTestGest {
 async function creerContexteTestGest(): Promise<ContexteTestGest> {
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
-    providers: [
-      { provide: Reflector, useValue: new Reflector() },
-      {
-        provide: VERIFICATEUR_JWT,
-        useValue: {
-          verifier: () => ({
-            sub: GEST_ID_FOR_TEST,
-            role: 'gest' as const,
-            departementIds: [],
-            typ: 'access',
-            jti: 'mock-jti',
-            iat: 0,
-            nbf: 0,
-            exp: 9999999999,
-            iss: 'takt-test',
-            aud: 'takt-api',
-          }),
-        },
-      },
-    ],
+    providers: [{ provide: Reflector, useValue: new Reflector() }],
   })
     .overrideProvider(PRISMA)
     .useValue(creerPrismaClient(process.env.DATABASE_URL!))
     .compile();
-
-  const verificateur = moduleRef.get(VERIFICATEUR_JWT) as VerificateurJwt;
-  verificateur.verifier = () => ({
-    sub: GEST_ID_FOR_TEST,
-    role: 'gest' as const,
-    departementIds: [],
-    typ: 'access',
-    jti: 'mock-jti',
-    iat: 0,
-    nbf: 0,
-    exp: 9999999999,
-    iss: 'takt-test',
-    aud: 'takt-api',
-  });
 
   const application = moduleRef.createNestApplication();
   application.setGlobalPrefix('api/v1');
@@ -200,6 +166,7 @@ describe('Publication de version (TAKT-L10-01)', () => {
     await ctx.prisma.version.deleteMany({ where: { semestreId: SEMESTRE_ID } });
     await ctx.prisma.semestre.delete({ where: { id: SEMESTRE_ID } });
     await ctx.prisma.anneeUniversitaire.delete({ where: { id: ANNEE_ID } });
+    await ctx.prisma.sessionRefresh.deleteMany({ where: { utilisateurId: GEST_ID_FOR_TEST } });
     await ctx.prisma.utilisateur.deleteMany({ where: { id: GEST_ID_FOR_TEST } });
     await ctx.prisma.$disconnect();
     await ctx.application.close();
@@ -209,8 +176,8 @@ describe('Publication de version (TAKT-L10-01)', () => {
     const reponse = await ctx.agent
       .post(`/api/v1/versions/${versionValideId}/transition`)
       .set('Authorization', `Bearer ${ctx.tokenGest}`)
-      .send({ action: 'publier' })
-      .expect(200);
+      .send({ action: 'publier' });
+    expect(reponse.status).toBe(200);
 
     const data = reponse.body.data;
     expect(data.etat).toBe('publie');

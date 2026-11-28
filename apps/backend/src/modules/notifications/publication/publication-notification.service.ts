@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { PRISMA } from '../../common/di/prisma.token';
 import { PrismaClient } from '@takt/db';
 import { EventsHubService } from '../../events/events-hub.service';
@@ -33,8 +33,10 @@ export class PublicationNotificationService implements INotificationPublication 
 
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
-    private readonly eventsHub: EventsHubService,
-    private readonly pgBossService: PgBossService,
+    @Optional()
+    private readonly eventsHub: EventsHubService | null,
+    @Optional()
+    private readonly pgBossService: PgBossService | null,
   ) {}
 
   async publier(
@@ -70,32 +72,42 @@ export class PublicationNotificationService implements INotificationPublication 
       notificationIds.push(notification.id);
 
       // 2. SSE `notification` vers le destinataire
-      this.eventsHub.publier(partie.id, {
-        type: 'notification',
-        notificationId: notification.id,
-        titre,
-        message,
-      } as unknown as EvenementApplicatif);
+      if (this.eventsHub) {
+        this.eventsHub.publier(partie.id, {
+          type: 'notification',
+          notificationId: notification.id,
+          titre,
+          message,
+        } as unknown as EvenementApplicatif);
+      }
 
       // 3. SSE `version.published` vers le destinataire
-      this.eventsHub.publier(partie.id, {
-        type: 'version.published',
-        versionId,
-        semestreId,
-        anneeId,
-        datePublication: datePublication.toISOString(),
-      } as unknown as EvenementApplicatif);
+      if (this.eventsHub) {
+        this.eventsHub.publier(partie.id, {
+          type: 'version.published',
+          versionId,
+          semestreId,
+          anneeId,
+          datePublication: datePublication.toISOString(),
+        } as unknown as EvenementApplicatif);
+      }
     }
 
     // 4. Job pg-boss email.send (un seul email pour tous les destinataires)
-    await this.pgBossService.envoyer(QUEUE_EMAIL_SEND, {
-      versionId,
-      utilisateurId,
-      semestreId,
-      anneeId,
-      datePublication: datePublication.toISOString(),
-      destinataires: partiesPrenantes.map((p) => p.id),
-    });
+    if (this.pgBossService) {
+      await this.pgBossService.envoyer(QUEUE_EMAIL_SEND, {
+        versionId,
+        utilisateurId,
+        semestreId,
+        anneeId,
+        datePublication: datePublication.toISOString(),
+        destinataires: partiesPrenantes.map((p) => p.id),
+      });
+    } else {
+      this.logger.warn(
+        `pg-boss non disponible : job email.send ignoré pour la version ${versionId}`,
+      );
+    }
 
     this.logger.log(
       `Publication ${versionId} : ${notificationIds.length} notification(s), 1 job email.send`,

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { PRISMA } from '../../common/di/prisma.token';
 import { PrismaClient } from '@takt/db';
 import { PgBossService } from '../../common/queue/pg-boss.service';
@@ -27,7 +27,8 @@ export class ExportsPublicationService implements IExportPublication {
 
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
-    private readonly pgBossService: PgBossService,
+    @Optional()
+    private readonly pgBossService: PgBossService | null,
   ) {}
 
   async creerDemandesExport(
@@ -55,6 +56,13 @@ export class ExportsPublicationService implements IExportPublication {
     formats: readonly string[],
   ): Promise<{ jobIds: string[] }> {
     const jobIds: string[] = [];
+
+    if (!this.pgBossService) {
+      this.logger.warn(
+        `pg-boss non disponible : ${exportIds.length} job(s) d'export non enfilé(s)`,
+      );
+      return { jobIds };
+    }
 
     for (let i = 0; i < formats.length; i++) {
       const format = formats[i];
