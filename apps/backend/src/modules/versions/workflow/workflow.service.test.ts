@@ -7,6 +7,7 @@ import { CODES_ERREUR_API } from '../../common/http/api-error';
 import { AuditService } from '../../audit/audit.service';
 import { IGardeCouverture } from '../../common/di/garde-couverture.token';
 import { WorkflowService } from './workflow.service';
+import { PublishService } from './publish';
 import { type ActionTransition, type RoleCode, zVersionItem } from '@takt/contracts';
 import {
   MATRICE_TRANSITIONS,
@@ -87,11 +88,25 @@ function creerService(
   const auditService = {
     record: vi.fn().mockResolvedValue({}),
   } as unknown as AuditService;
+  const publishService = {
+    publishVersion: vi.fn().mockResolvedValue({
+      id: VERSION_ID,
+      semestreId: SEMESTRE_ID,
+      anneeId: '33333333-3333-3333-3333-333333333333',
+      etat: 'publie',
+      snapshotId: null,
+      datePublication: '2026-06-15T10:00:00.000Z',
+      publiePar: UTILISATEUR_ID,
+      createdAt: ISO_CREATED,
+      updatedAt: ISO_UPDATED,
+    }),
+  } as unknown as PublishService;
 
   return {
-    service: new WorkflowService(prisma, auditService, gardeCouverture),
+    service: new WorkflowService(prisma, auditService, gardeCouverture, publishService),
     auditService,
     gardeCouverture,
+    publishService,
   };
 }
 
@@ -100,10 +115,11 @@ describe('WorkflowService (TAKT-L06-02)', () => {
   let service: WorkflowService;
   let auditService: AuditService;
   let gardeCouverture: IGardeCouverture;
+  let publishService: PublishService;
 
   beforeEach(() => {
     prisma = creerPrismaMock();
-    ({ service, auditService, gardeCouverture } = creerService(prisma));
+    ({ service, auditService, gardeCouverture, publishService } = creerService(prisma));
   });
 
   /*──────────────────────────────────────────────────────────────────────────
@@ -275,15 +291,13 @@ describe('WorkflowService (TAKT-L06-02)', () => {
     });
   });
 
-  it('applique publier et remplit datePublication / publiePar', async () => {
+  it('applique publier : délègue à PublishService (pas d’écriture inline)', async () => {
     (prisma.version.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(
       versionGarde('valide'),
     );
-    (prisma.version.update as ReturnType<typeof vi.fn>).mockResolvedValue({
-      ...versionTransition('publie'),
-      datePublication: new Date(),
-      publiePar: UTILISATEUR_ID,
-    });
+    (prisma.version.update as ReturnType<typeof vi.fn>).mockResolvedValue(
+      versionTransition('publie'),
+    );
 
     const resultat = await service.transitionner(
       VERSION_ID,
@@ -293,17 +307,14 @@ describe('WorkflowService (TAKT-L06-02)', () => {
       UTILISATEUR_ID,
     );
 
-    expect(resultat.etat).toBe('publie');
-    expect(prisma.version.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: VERSION_ID },
-        data: {
-          etat: 'publie',
-          datePublication: expect.any(Date),
-          publiePar: UTILISATEUR_ID,
-        },
-      }),
+    // Délégation à PublishService : pas d’update inline de WorkflowService.
+    expect(prisma.version.update).not.toHaveBeenCalled();
+    expect(publishService.publishVersion).toHaveBeenCalledWith(
+      VERSION_ID,
+      UTILISATEUR_ID,
+      'gest',
     );
+    expect(resultat.etat).toBe('publie');
   });
 
   /*──────────────────────────────────────────────────────────────────────────

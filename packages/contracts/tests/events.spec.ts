@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from 'vitest';
-import { zEvenementApplicatif } from '../src/events';
+import { zEvenementApplicatif, type EvenementVersionPubliee } from '../src/events';
 
 describe('contrats d’événements', () => {
-  it('accepte les quatre types d’événements canoniques', () => {
+  it('accepte les types d’événements canoniques', () => {
     const evenements = [
       {
         type: 'generation.progress',
@@ -25,11 +25,29 @@ describe('contrats d’événements', () => {
         titre: 'Information',
         message: 'Traitement terminé',
       },
+      {
+        type: 'version.published',
+        versionId: '44444444-4444-4444-8444-444444444444',
+        semestreId: '55555555-5555-4555-8555-555555555555',
+        anneeId: '66666666-6666-4666-8666-666666666666',
+        datePublication: '2026-06-15T10:00:00.000Z',
+      },
     ];
 
     for (const evenement of evenements) {
       expect(zEvenementApplicatif.parse(evenement)).toEqual(evenement);
     }
+  });
+
+  it('version.published : inférence du type TypeScript', () => {
+    const e: EvenementVersionPubliee = {
+      type: 'version.published',
+      versionId: '44444444-4444-4444-8444-444444444444',
+      semestreId: '55555555-5555-4555-8555-555555555555',
+      anneeId: '66666666-6666-4666-8666-666666666666',
+      datePublication: '2026-06-15T10:00:00.000Z',
+    };
+    expect(e.type).toBe('version.published');
   });
 
   it('refuse un type inconnu', () => {
