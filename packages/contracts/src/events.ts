@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { z } from 'zod';
-import { zUuid } from './common';
+import { zDateIso, zUuid } from './common';
 
 /** Types d'événements applicatifs diffusés par le canal SSE. */
 export const TYPES_EVENEMENT = [
@@ -12,6 +12,7 @@ export const TYPES_EVENEMENT = [
   'generation.cancelled',
   'export.ready',
   'notification',
+  'version.published',
 ] as const;
 
 /** Type d'un événement applicatif diffusé par SSE. */
@@ -43,12 +44,23 @@ export const zEvenementNotification = z.object({
   message: z.string().min(1),
 });
 
+/** Charge utile d'un événement de publication de version. */
+export const zEvenementVersionPubliee = z.object({
+  type: z.literal('version.published'),
+  versionId: zUuid,
+  semestreId: zUuid,
+  anneeId: zUuid,
+  datePublication: zDateIso,
+});
+
 /** Union discriminée de tous les événements applicatifs. */
 export const zEvenementApplicatif = z.discriminatedUnion('type', [
   zEvenementGeneration,
   zEvenementExport,
   zEvenementNotification,
+  zEvenementVersionPubliee,
 ]);
 
 export type TypeEvenement = z.infer<typeof zTypeEvenement>;
 export type EvenementApplicatif = z.infer<typeof zEvenementApplicatif>;
+export type EvenementVersionPubliee = z.infer<typeof zEvenementVersionPubliee>;

@@ -12,6 +12,7 @@ import { RbacModule } from './rbac/rbac.module';
 import { Reflector } from '@nestjs/core';
 import { StockageFichiersLocal } from './storage/stockage-fichiers.local';
 import { STOCKAGE_FICHIERS } from './di/stockage-fichiers.token';
+import { PgBossService } from './queue/pg-boss.service';
 
 /** Module transverse exposant les endpoints opérationnels de l'API. */
 @Module({
@@ -21,9 +22,10 @@ import { STOCKAGE_FICHIERS } from './di/stockage-fichiers.token';
     HealthService,
     PrismaService,
     Reflector,
+    PgBossService,
     { provide: PRISMA, useFactory: (prisma: PrismaService) => prisma.client, inject: [PrismaService] },
     { provide: STOCKAGE_FICHIERS, useClass: StockageFichiersLocal },
   ],
-  exports: [PrismaModule, PRISMA, RbacModule, Reflector, STOCKAGE_FICHIERS],
+  exports: [PrismaModule, PRISMA, RbacModule, Reflector, STOCKAGE_FICHIERS, PgBossService],
 })
 export class CommonModule {}

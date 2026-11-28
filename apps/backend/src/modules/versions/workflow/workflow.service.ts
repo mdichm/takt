@@ -10,6 +10,7 @@ import {
   canTransition,
   type TransitionContexte,
 } from './workflow-machine';
+import { PublishService } from './publish';
 import { type ActionTransition, type CodeErreurApi, type RoleCode, type VersionItem } from '@takt/contracts';
 import { GARDE_COUVERTURE, type IGardeCouverture } from '../../common/di/garde-couverture.token';
 
@@ -32,6 +33,7 @@ export class WorkflowService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(AuditService) private readonly auditService: AuditService,
     @Inject(GARDE_COUVERTURE) private readonly gardeCouverture: IGardeCouverture,
+    @Inject(PublishService) private readonly publishService: PublishService,
   ) {}
 
   /**
@@ -93,17 +95,20 @@ export class WorkflowService {
     }
 
     const { regle } = resultat;
+
+    // Délégation : publication complète (exports, notifications, SSE, audit PUBLICATION).
+    // L'inline `publier` ci-dessous n'est plus exécuté pour cette action.
+    if (action === 'publier') {
+      return this.publishService.publishVersion(id, utilisateurId, role);
+    }
+
     // Garde de couverture pédagogique pour la soumission à la validation (TAKT-L06-09).
     // Appelée après canTransition (priorité au 409) et avant toute écriture.
     if (action === 'soumettreValidation') {
       await this.gardeCouverture.verifierSoumission(id);
     }
-    // Mise à jour de l’état et, le cas échéant, des champs de publication.
+    // Mise à jour de l’état (la publication est déléguée à PublishService ci-dessus).
     const data: Record<string, unknown> = { etat: regle.to };
-    if (regle.action === 'publier') {
-      data.datePublication = new Date();
-      data.publiePar = utilisateurId;
-    }
 
     const miseAJour = await this.prisma.version.update({
       where: { id },
