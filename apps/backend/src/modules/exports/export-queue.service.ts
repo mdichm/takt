@@ -74,6 +74,26 @@ export class ExportQueueService implements OnModuleInit {
     return id as string;
   }
 
+  /** Enfile un job d'export PDF. */
+  async enfilerExportPdf(donnees: {
+    exportId: string;
+    versionId: string;
+    utilisateurId?: string;
+  }): Promise<string> {
+    if (!this.boss) {
+      this.logger.warn('pg-boss non disponible : job export.pdf non enfile');
+      return '';
+    }
+
+    const id = await this.boss.send(QUEUE_EXPORT_PDF, donnees, {
+      retryLimit: 3,
+      retryBackoff: true,
+      expireInSeconds: 3600,
+    });
+    this.logger.log(`Job export.pdf enfile : ${id} (export ${donnees.exportId})`);
+    return id as string;
+  }
+
   get estPret(): boolean {
     return this.boss !== null;
   }

@@ -21,6 +21,7 @@ import { ExportDownloadController } from './export-download.controller';
 import { ExportsService } from './exports.service';
 import type { ExportQueueService } from './export-queue.service';
 import type { ExportXlsxService } from './xlsx/export-xlsx.service';
+import type { ExportPdfService } from './pdf/export-pdf.service';
 import { ExportUrlService } from './export-url.service';
 import { STOCKAGE_FICHIERS } from '../common/di/stockage-fichiers.token';
 import { VERIFICATEUR_JWT } from '../common/guards/jwt-verificateur.interface';
@@ -69,6 +70,7 @@ describe('POST /api/v1/exports + GET /api/v1/exports/:id/telechargement (TAKT-L1
       prismaClient,
       { enfilerExportXlsx: () => Promise.resolve('job-test') } as unknown as ExportQueueService,
       { calculerStatut: () => 'en_cours' as const } as unknown as ExportXlsxService,
+      { generer: () => Promise.resolve({ url: '', expiresAt: new Date(), tailleOctets: 0, statut: 'pret' }) } as unknown as ExportPdfService,
     );
 
     moduleRef = await Test.createTestingModule({

@@ -11,6 +11,7 @@ import {
 } from '@takt/contracts';
 import { ExportQueueService } from './export-queue.service';
 import { ExportXlsxService } from './xlsx/export-xlsx.service';
+import { ExportPdfService } from './pdf/export-pdf.service';
 
 /**
  * Service d'orchestration des exports.
@@ -30,6 +31,7 @@ export class ExportsService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     private readonly exportQueueService: ExportQueueService,
     private readonly exportXlsxService: ExportXlsxService,
+    private readonly exportPdfService: ExportPdfService,
   ) {}
 
   /**
@@ -119,9 +121,15 @@ export class ExportsService {
       select: { id: true },
     });
 
-    // Enfile le job pg-boss (uniquement pour xlsx pour l'instant ; pdf/ics a implémenter)
+    // Enfile le job pg-boss selon le format (xlsx et pdf implémentes ; ics a implémenter)
     if (corps.format === 'xlsx') {
       await this.exportQueueService.enfilerExportXlsx({
+        exportId: exportLigne.id,
+        versionId: corps.versionId,
+        utilisateurId: utilisateurId ?? undefined,
+      });
+    } else if (corps.format === 'pdf') {
+      await this.exportQueueService.enfilerExportPdf({
         exportId: exportLigne.id,
         versionId: corps.versionId,
         utilisateurId: utilisateurId ?? undefined,

@@ -14,6 +14,8 @@ import { ExportsService } from './exports.service';
 import { ExportQueueService } from './export-queue.service';
 import { ExportXlsxService } from './xlsx/export-xlsx.service';
 import { ExportXlsxWorker } from './xlsx/export-xlsx.worker';
+import { ExportPdfService } from './pdf/export-pdf.service';
+import { ExportPdfWorker } from './pdf/export-pdf.worker';
 import { ExportUrlService } from './export-url.service';
 
 /**
@@ -39,6 +41,8 @@ import { ExportUrlService } from './export-url.service';
     ExportQueueService,
     ExportXlsxService,
     ExportXlsxWorker,
+    ExportPdfService,
+    ExportPdfWorker,
     ExportUrlService,
     {
       provide: EXPORT_PUBLICATION,
@@ -51,6 +55,7 @@ import { ExportUrlService } from './export-url.service';
     ExportsService,
     ExportQueueService,
     ExportXlsxService,
+    ExportPdfService,
     ExportUrlService,
   ],
 })
