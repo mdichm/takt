@@ -744,7 +744,7 @@ TICKETS: List[Ticket] = [
         lot="L10",
         titre="Générer l'export PDF (Playwright/Chromium) de la grille EDT",
         sp=8,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L10-01'],
         exigences=['EX-EXP-02', 'EX-EXP-04', 'SPK-03'],
     ),
