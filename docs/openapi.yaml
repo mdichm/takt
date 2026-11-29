@@ -1373,6 +1373,87 @@ paths:
       security:
         - bearerAuth: []
       summary: S’abonner aux événements temps réel de l’utilisateur
+  /api/v1/exports:
+    get:
+      operationId: ExportsController_lister
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            type: integer
+        - in: query
+          name: pageSize
+          required: false
+          schema:
+            type: integer
+        - in: query
+          name: versionId
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liste paginée des exports
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+      security:
+        - bearerAuth: []
+      summary: Liste paginée des exports
+      tags:
+        - Exports
+    post:
+      operationId: ExportsController_demander
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportRequest'
+        required: true
+      responses:
+        '202':
+          description: Export lancé (traitement asynchrone)
+        '400':
+          description: Requête invalide
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+        '404':
+          description: Version introuvable ou non publiée
+      security:
+        - bearerAuth: []
+      summary: Lancement d’un export (XLSX/PDF/ICS)
+      tags:
+        - Exports
+  /api/v1/exports/{id}/telechargement:
+    get:
+      operationId: ExportDownloadController_telecharger
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fichier XLSX/PDF/ICS
+        '403':
+          description: Jeton invalide ou expiré
+        '404':
+          description: Export introuvable
+      security: []
+      summary: Téléchargement d’un export via URL pré-signée
+      tags:
+        - Exports
   /api/v1/generations:
     get:
       operationId: GenerationsController_lister
