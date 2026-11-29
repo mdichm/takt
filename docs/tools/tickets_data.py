@@ -735,7 +735,7 @@ TICKETS: List[Ticket] = [
         lot="L10",
         titre="Générer l'export Excel (XLSX) de la grille EDT",
         sp=6,
-        status="À faire",
+        status="En cours",
         deps=['TAKT-L10-01'],
         exigences=['EX-EXP-01', 'EX-EXP-04', 'EC-GES-11', 'IX-GES-15'],
     ),
