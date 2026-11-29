@@ -15,6 +15,7 @@ export * from './common';
 export * from './contraintes';
 export * from './couverture';
 export * from './events';
+export * from './exports';
 export * from './generation';
 export * from './locks';
 export * from './profil';
