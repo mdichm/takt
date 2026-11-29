@@ -159,12 +159,6 @@ export const zScenarioSelect = z.object({
   scenarioId: zUuid,
 });
 
-/** Lancement d’un export. */
-export const zExport = z.object({
-  versionId: zUuid,
-  format: z.enum(['xlsx', 'pdf', 'ics']),
-});
-
 /** Filtres du journal d’audit. */
 export const zAudit = z
   .object({
@@ -202,7 +196,6 @@ export type VersionListe = z.infer<typeof zVersionListe>;
 export type GenerationInput = z.infer<typeof zGeneration>;
 export type Scenario = z.infer<typeof zScenario>;
 export type ScenarioSelectInput = z.infer<typeof zScenarioSelect>;
-export type ExportInput = z.infer<typeof zExport>;
 export type AuditFilters = z.infer<typeof zAudit>;
 
 /** Données d’initialisation d’un nouveau semestre (année + semestre + version initiale). */
