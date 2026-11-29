@@ -1377,26 +1377,27 @@ paths:
     get:
       operationId: ExportsController_lister
       parameters:
-        - in: query
-          name: page
-          required: false
-          schema:
-            type: integer
-        - in: query
-          name: pageSize
-          required: false
-          schema:
-            type: integer
-        - in: query
+        - description: Filtrer par version
+          in: query
           name: versionId
           required: false
           schema:
             type: string
+        - in: query
+          name: pageSize
+          required: false
+          schema:
+            type: number
+        - in: query
+          name: page
+          required: false
+          schema:
+            type: number
       responses:
         '200':
-          description: Liste paginée des exports
+          description: Liste des exports
         '401':
-          description: Non authentifié
+          description: Non authentifie
         '403':
           description: Interdit
       security:
@@ -1407,23 +1408,17 @@ paths:
     post:
       operationId: ExportsController_demander
       parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ExportRequest'
-        required: true
       responses:
         '202':
-          description: Export lancé (traitement asynchrone)
+          description: Export lance (traitement asynchrone)
         '400':
           description: Requête invalide
         '401':
-          description: Non authentifié
+          description: Non authentifie
         '403':
           description: Interdit
         '404':
-          description: Version introuvable ou non publiée
+          description: Version introuvable ou non publiee
       security:
         - bearerAuth: []
       summary: Lancement d’un export (XLSX/PDF/ICS)
@@ -1438,7 +1433,8 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
+        - description: Jeton pre-signe (export-download, 24 h)
+          in: query
           name: token
           required: true
           schema:
@@ -1447,11 +1443,12 @@ paths:
         '200':
           description: Fichier XLSX/PDF/ICS
         '403':
-          description: Jeton invalide ou expiré
+          description: Jeton invalide ou expire
         '404':
           description: Export introuvable
-      security: []
-      summary: Téléchargement d’un export via URL pré-signée
+      security:
+        - bearerAuth: []
+      summary: Telechargement d’un export via URL pre-signee
       tags:
         - Exports
   /api/v1/generations:
