@@ -16,7 +16,7 @@ export async function genererDocumentOpenApi(): Promise<string> {
 
   try {
     application.setGlobalPrefix(config.get<string>('API_PREFIX') ?? 'api/v1', {
-      exclude: ['health'],
+      exclude: ['health', 'metrics'],
     });
     return serialiserDocumentOpenApi(construireDocumentOpenApi(application));
   } finally {

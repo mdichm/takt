@@ -1,0 +1,59 @@
+{
+  "id": null,
+  "uid": "takt-business",
+  "title": "Takt — Métier",
+  "timezone": "Europe/Paris",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "graph",
+      "title": "Générations lancées / réussies / échouées",
+      "datasource": "Prometheus",
+      "targets": [
+        { "expr": "rate(takt_generations_started_total[1m])", "refId": "A" },
+        { "expr": "rate(takt_generations_completed_total[1m])", "refId": "B" },
+        { "expr": "rate(takt_generations_failed_total[1m])", "refId": "C" }
+      ],
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 0 }
+    },
+    {
+      "type": "stat",
+      "title": "Taux de couverture moyen",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "avg(takt_coverage_ratio)", "refId": "A" } ],
+      "gridPos": { "h": 4, "w": 12, "x": 0, "y": 7 }
+    },
+    {
+      "type": "stat",
+      "title": "Versions bloquées > 24h",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "takt_versions_stuck_24h", "refId": "A" } ],
+      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 7 }
+    },
+    {
+      "type": "graph",
+      "title": "Durée moyenne de génération (s)",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "rate(takt_generation_duration_seconds_sum[5m]) / rate(takt_generation_duration_seconds_count[5m])", "refId": "A" } ],
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 11 }
+    },
+    {
+      "type": "stat",
+      "title": "Bails d’édition actifs",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "takt_active_edition_locks", "refId": "A" } ],
+      "gridPos": { "h": 4, "w": 12, "x": 0, "y": 18 }
+    },
+    {
+      "type": "stat",
+      "title": "Verrous incompatibles détectés",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "rate(takt_incompatible_locks_detected_total[5m])", "refId": "A" } ],
+      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 18 }
+    }
+  ],
+  "templating": { "list": [] },
+  "annotations": { "list": [] }
+}

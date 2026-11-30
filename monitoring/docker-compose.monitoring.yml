@@ -1,0 +1,116 @@
+# ============================================================================
+# TAKT — Stack Monitoring autonome (Prometheus, Grafana, Alertmanager)
+# Fichier : monitoring/docker-compose.monitoring.yml
+# Ticket : TAKT-L11-02
+#
+# Stack d'observation exécutable à côté de la stack applicative
+# (docker-compose.prod.yml, hors périmètre de ce ticket).
+#
+#   docker compose -f monitoring/docker-compose.monitoring.yml up -d
+#
+# Exposé :
+#   - Prometheus   : http://localhost:9090
+#   - Grafana      : http://localhost:3001  (admin / mot de passe via GF_SECURITY_ADMIN_PASSWORD)
+#   - Alertmanager : http://localhost:9093
+# ============================================================================
+
+version: '3.8'
+
+services:
+  # ------------------------------------------------------------
+  # Prometheus — collecte, stockage TSDB, règles d’alerte
+  # ------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    container_name: takt-prometheus
+    restart: unless-stopped
+    ports:
+      - '9090:9090'
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+    networks:
+      - takt-monitoring
+
+  # ------------------------------------------------------------
+  # Alertmanager — routage, déduplication, notification
+  # ------------------------------------------------------------
+  alertmanager:
+    image: prom/alertmanager:v0.26.0
+    container_name: takt-alertmanager
+    restart: unless-stopped
+    ports:
+      - '9093:9093'
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+    networks:
+      - takt-monitoring
+
+  # ------------------------------------------------------------
+  # Grafana — dashboards, exploration, UI d’alerte
+  # ------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:10.2.3
+    container_name: takt-grafana
+    restart: unless-stopped
+    ports:
+      - '3001:3000'
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    networks:
+      - takt-monitoring
+
+  # ------------------------------------------------------------
+  # Exporters d’infrastructure
+  # ------------------------------------------------------------
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.15.0
+    container_name: takt-postgres-exporter
+    restart: unless-stopped
+    environment:
+      - DATA_SOURCE_NAME=postgresql://takt:${POSTGRES_PASSWORD:-takt}@postgres:5432/takt?sslmode=disable
+    networks:
+      - takt-monitoring
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: takt-node-exporter
+    restart: unless-stopped
+    pid: 'host'
+    networks:
+      - takt-monitoring
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: takt-blackbox-exporter
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/blackbox/blackbox.yml'
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    networks:
+      - takt-monitoring
+
+networks:
+  takt-monitoring:
+    driver: bridge
+
+volumes:
+  prometheus-data:
+  grafana-data:
