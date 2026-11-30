@@ -780,7 +780,7 @@ TICKETS: List[Ticket] = [
         lot="L10",
         titre="Dupliquer une version archivée vers `initial` (nouveau semestre)",
         sp=5,
-        status="À faire",
+        status="En cours",
         deps=['TAKT-L06-01', 'TAKT-L06-10', 'TAKT-L09-11'],
         exigences=['EX-WKF-06', 'EX-OUV-02', 'WF-02', 'EC-GES-14', 'UF-GES-08'],
     ),
