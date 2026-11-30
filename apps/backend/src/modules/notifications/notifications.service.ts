@@ -5,6 +5,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PRISMA } from '../common/di/prisma.token';
 import { PrismaClient } from '@takt/db';
 import { EventsHubService } from '../events/events-hub.service';
+import { type NotificationParams } from '@takt/contracts';
 
 /** Types d’événements de notification liés à la revalidation ciblée (TAKT-L05-05). */
 export const NOTIFICATION_TYPE_REVALIDATION_DEMANDEE = 'REVALIDATION_DEMANDEE';
@@ -173,5 +174,90 @@ export class NotificationsService {
     );
 
     return { count: utilisateurIds.length, utilisateurIds };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Gestion des notifications (liste, lecture) — TAKT-L10-05           */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Liste paginée des notifications d'un utilisateur.
+   */
+  async listerNotifications(
+    utilisateurId: string,
+    params: NotificationParams,
+  ): Promise<{ data: unknown[]; meta: { page: number; pageSize: number; total: number } }> {
+    const where: Record<string, unknown> = { utilisateurId };
+    if (params.lue !== undefined) where.lue = params.lue;
+    if (params.type) where.type = params.type;
+
+    const page = Math.max(params.page ?? 1, 1);
+    const pageSize = Math.min(Math.max(params.pageSize ?? 20, 1), 100);
+    const skip = (page - 1) * pageSize;
+
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.notification.findMany({
+        where,
+        select: {
+          id: true,
+          utilisateurId: true,
+          type: true,
+          titre: true,
+          message: true,
+          lue: true,
+          luAt: true,
+          payload: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: pageSize,
+      }),
+      this.prisma.notification.count({ where }),
+    ]);
+
+    return {
+      data,
+      meta: { page, pageSize, total },
+    };
+  }
+
+  /**
+   * Marque une notification comme lue (ou non lue).
+   * Retourne false si la notification n'appartient pas à l'utilisateur.
+   */
+  async marquerLue(
+    notificationId: string,
+    utilisateurId: string,
+    lue: boolean,
+  ): Promise<boolean> {
+    const notification = await this.prisma.notification.findUnique({
+      where: { id: notificationId },
+    });
+    if (!notification || notification.utilisateurId !== utilisateurId) {
+      return false;
+    }
+
+    await this.prisma.notification.update({
+      where: { id: notificationId },
+      data: {
+        lue,
+        luAt: lue ? new Date() : null,
+      },
+    });
+
+    return true;
+  }
+
+  /**
+   * Marque toutes les notifications non lues d'un utilisateur comme lues.
+   * Retourne le nombre de notifications marquees.
+   */
+  async marquerToutesLues(utilisateurId: string): Promise<number> {
+    const resultat = await this.prisma.notification.updateMany({
+      where: { utilisateurId, lue: false },
+      data: { lue: true, luAt: new Date() },
+    });
+    return resultat.count;
   }
 }

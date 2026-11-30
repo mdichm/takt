@@ -7,7 +7,10 @@ import { validerReponseApi } from './validation';
 import {
   zVersionItem,
   zVersionListe,
+  zApercuDuplication,
   type ActionTransition,
+  type ApercuDuplication,
+  type DuplicationVersion,
   type EtatVersion,
   type ExportInput,
   type VersionItem,
@@ -159,6 +162,34 @@ export const publicationApi = {
     return validerReponseApi(zVersionItem, reponse.data);
   },
 
+  /** Duplique une version archivée vers une nouvelle année/semestre (POST avec corps). */
+  async dupliquerVersionArchiveeAvecCible(
+    id: string,
+    cible: DuplicationVersion,
+  ): Promise<VersionItem> {
+    const reponse = await api.post<VersionItem>(
+      `/versions/${encodeURIComponent(id)}/dupliquer`,
+      cible,
+      { schema: zEnveloppeExport(zVersionItem) },
+    );
+    if (!reponse.data) {
+      throw new Error('Aucune version retournée par la duplication.');
+    }
+    return validerReponseApi(zVersionItem, reponse.data);
+  },
+
+  /** Aperçu du volume à dupliquer (GET /api/v1/versions/:id/dupliquer/apercu). */
+  async apercuDuplication(id: string): Promise<ApercuDuplication> {
+    const reponse = await api.get<unknown>(
+      `/versions/${encodeURIComponent(id)}/dupliquer/apercu`,
+      { schema: zEnveloppeExport(zApercuDuplication) },
+    );
+    if (!reponse.data) {
+      throw new Error('Aucun aperçu retourné.');
+    }
+    return validerReponseApi(zApercuDuplication, reponse.data);
+  },
+
   /*───── Exports ─────*/
 
   /** Demande la génération d'un export (POST /api/v1/exports). */
@@ -230,4 +261,4 @@ export const publicationApi = {
   },
 };
 
-export type { VersionItem, ExportInput, ActionTransition, EtatVersion };
+export type { VersionItem, ExportInput, ActionTransition, EtatVersion, DuplicationVersion, ApercuDuplication };

@@ -12,14 +12,14 @@ import { AuditEntree, AuditFiltres, SecurityEventEntree, SecurityEventFiltres } 
  * Lecture seule : aucun endpoint de modification n'est exposé (le journal est immuable, GG-07).
  * L'accès est réservé au rôle 'admin' (EX-DAT-05) — le guard RolesGuard est appliqué au controller.
  *
- * Rétention : les entrées âgées de plus de 3 ans ne sont jamais retournées (EX-DAT-05, conservation 3/5 ans).
+ * Rétention : les entrées âgées de plus de 5 ans ne sont jamais retournées (EX-DAT-05, conservation 5 ans).
  */
 @Injectable()
 export class AuditReadService {
   private readonly logger = new Logger(AuditReadService.name);
 
-  // Seuil de rétention : 3 ans (EX-DAT-05)
-  private readonly RETENTION_DAYS = 3 * 365;
+  // Seuil de rétention : 5 ans (EX-DAT-05)
+  private readonly RETENTION_DAYS = 5 * 365;
 
   constructor(@Inject(PRISMA) private readonly prisma: PrismaClient) {}
 
@@ -266,5 +266,36 @@ export class AuditReadService {
       return `"${valeur.replace(/"/g, '""')}"`;
     }
     return valeur;
+  }
+
+  /**
+   * Purge les entrées âgées de plus de 5 ans (rétention EX-DAT-05).
+   * Idempotente : sans effet si aucune entrée n'a dépassé le seuil.
+   * Appelée par une tâche planifiée (cron) ou manuellement par un admin.
+   */
+  async purgeDonneesAnciennes(): Promise<{
+    journalAudit: number;
+    securityEvent: number;
+  }> {
+    const dateLimite = new Date();
+    dateLimite.setDate(dateLimite.getDate() - this.RETENTION_DAYS);
+
+    const [resultatJournal, resultatsSecurity] = await this.prisma.$transaction([
+      this.prisma.journalAudit.deleteMany({
+        where: { horodatage: { lt: dateLimite } },
+      }),
+      this.prisma.securityEvent.deleteMany({
+        where: { createdAt: { lt: dateLimite } },
+      }),
+    ]);
+
+    this.logger.log(
+      `Purge rétention 5 ans : ${resultatJournal.count} entrées JournalAudit, ${resultatsSecurity.count} événements SecurityEvent`,
+    );
+
+    return {
+      journalAudit: resultatJournal.count,
+      securityEvent: resultatsSecurity.count,
+    };
   }
 }

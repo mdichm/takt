@@ -37,7 +37,23 @@ export const zVersionList = zPaginationQuery
     departementId: zUuid.optional(),
   });
 
-/** Item de version en lecture seule (miroir du select Prisma de l'endpoint liste). */
+/**
+ * Item de version en lecture seule (miroir du select Prisma de l'endpoint liste et de la transition).
+ *
+ * TAKT-L06-11 : ce contrat exige exactement 9 champs, tous retournés par le backend :
+ *   1. id            (UUID, obligatoire)
+ *   2. semestreId    (UUID, obligatoire)
+ *   3. anneeId       (UUID, obligatoire — manquait dans la réponse de `update`)
+ *   4. etat          (EtatVersion, obligatoire)
+ *   5. snapshotId    (UUID | null, nullish)
+ *   6. datePublication (DateISO | null, nullish)
+ *   7. publiePar     (UUID | null, nullish)
+ *   8. createdAt     (DateISO, obligatoire — manquait dans la réponse de `update`)
+ *   9. updatedAt     (DateISO, obligatoire)
+ *
+ * Le select Prisma de `workflow.service.ts` (transition `update`) doit inclure ces 9 champs.
+ * Aucun fallback `?? ''` n'est autorisé côté frontend (cf. direction.api.ts).
+ */
 export const zVersionItem = z.object({
   id: zUuid,
   semestreId: zUuid,
@@ -143,12 +159,6 @@ export const zScenarioSelect = z.object({
   scenarioId: zUuid,
 });
 
-/** Lancement d’un export. */
-export const zExport = z.object({
-  versionId: zUuid,
-  format: z.enum(['xlsx', 'pdf', 'ics']),
-});
-
 /** Filtres du journal d’audit. */
 export const zAudit = z
   .object({
@@ -186,7 +196,6 @@ export type VersionListe = z.infer<typeof zVersionListe>;
 export type GenerationInput = z.infer<typeof zGeneration>;
 export type Scenario = z.infer<typeof zScenario>;
 export type ScenarioSelectInput = z.infer<typeof zScenarioSelect>;
-export type ExportInput = z.infer<typeof zExport>;
 export type AuditFilters = z.infer<typeof zAudit>;
 
 /** Données d’initialisation d’un nouveau semestre (année + semestre + version initiale). */
@@ -200,6 +209,29 @@ export const zInitialisationInput = z.object({
 });
 
 export type InitialisationInput = z.infer<typeof zInitialisationInput>;
+
+/** Corps de la requête de duplication : nouvelle année/semestre cible. */
+export const zDuplicationVersion = z.object({
+  libelleAnnee: z.string().trim().min(1, 'Le libellé de l’année universitaire est obligatoire'),
+  numeroSemestre: z.number().int().min(1, 'Le numéro de semestre doit être 1 ou 2').max(2, 'Le numéro de semestre doit être 1 ou 2'),
+  dateDebutAnnee: zDateIso,
+  dateFinAnnee: zDateIso,
+  dateDebutSemestre: zDateIso,
+  dateFinSemestre: zDateIso,
+});
+
+export type DuplicationVersion = z.infer<typeof zDuplicationVersion>;
+
+/** Aperçu du volume à dupliquer pour une version archivée source. */
+export const zApercuDuplication = z.object({
+  nombreAffectations: z.number().int().nonnegative(),
+  nombreSeances: z.number().int().nonnegative(),
+  nombreVerrous: z.number().int().nonnegative(),
+  nombreContraintes: z.number().int().nonnegative(),
+  nombreSnapshots: z.number().int().nonnegative(),
+});
+
+export type ApercuDuplication = z.infer<typeof zApercuDuplication>;
 
 /** Résultat de l’initialisation (version créée en état `initial`). */
 export const zInitialisationOutput = z.object({

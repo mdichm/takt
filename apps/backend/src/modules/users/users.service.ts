@@ -10,6 +10,8 @@ import { CODES_ERREUR_API, ApiError } from '../common/http/api-error';
 import { appliquerFiltreDepartement } from '../common/rbac/filtre-departement.util';
 import { AuditService } from '../audit/audit.service';
 import { PasswordService } from '../auth/password.service';
+import { SECURITY_EVENT } from '../common/di/security-event.token';
+import { ISecurityEventEmitter } from '../common/di/security-event.token';
 
 /**
  * Service de gestion des utilisateurs et de leurs rôles.
@@ -26,6 +28,8 @@ export class UsersService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(AuditService) private readonly auditService: AuditService,
     @Inject(PasswordService) private readonly passwordService: PasswordService,
+    @Inject(SECURITY_EVENT)
+    private readonly securityEvent: ISecurityEventEmitter,
   ) {}
 
   /** Rôle administrateur, protégé contre la désactivation par soi-même. */
@@ -328,6 +332,13 @@ export class UsersService {
       },
     });
 
+    if (donnees.roleId !== undefined) {
+      await this.securityEvent.enregistrer('ROLE_CHANGED', {
+        utilisateurId: donnees.utilisateurIdModifiePar,
+        details: { utilisateurId: id, nouveauRoleId: donnees.roleId },
+      });
+    }
+
     this.logger.log(`Utilisateur modifi\u00e9 : ${miseAJour.email}`);
     return {
       id: miseAJour.id,
@@ -482,6 +493,9 @@ export class UsersService {
         nom: true,
         prenom: true,
         estActif: true,
+        // Préférences de notification (TAKT-L10-05)
+        notificationsEmail: true,
+        notificationsInApp: true,
         createdAt: true,
         updatedAt: true,
         role: { select: { code: true } },
@@ -504,6 +518,9 @@ export class UsersService {
       departementId: utilisateur.departement?.id ?? null,
       departementCode: utilisateur.departement?.code ?? null,
       estActif: utilisateur.estActif,
+      // Préférences de notification (TAKT-L10-05)
+      notificationsEmail: utilisateur.notificationsEmail,
+      notificationsInApp: utilisateur.notificationsInApp,
       createdAt: utilisateur.createdAt,
       updatedAt: utilisateur.updatedAt,
     };
@@ -517,6 +534,9 @@ export class UsersService {
       prenom?: string;
       email?: string;
       departementId?: string | null;
+      // Préférences de notification (TAKT-L10-05)
+      notificationsEmail?: boolean;
+      notificationsInApp?: boolean;
     },
     contexte: { utilisateurIdDemandeur: string },
   ) {
@@ -572,11 +592,16 @@ export class UsersService {
       prenom?: string;
       email?: string;
       departementId?: string | null;
+      notificationsEmail?: boolean;
+      notificationsInApp?: boolean;
     } = {};
     if (donnees.nom !== undefined) miseAJour.nom = donnees.nom;
     if (donnees.prenom !== undefined) miseAJour.prenom = donnees.prenom;
     if (donnees.email !== undefined) miseAJour.email = donnees.email;
     if (donnees.departementId !== undefined) miseAJour.departementId = donnees.departementId;
+    // Préférences de notification (TAKT-L10-05)
+    if (donnees.notificationsEmail !== undefined) miseAJour.notificationsEmail = donnees.notificationsEmail;
+    if (donnees.notificationsInApp !== undefined) miseAJour.notificationsInApp = donnees.notificationsInApp;
 
     const modifie = await this.prisma.utilisateur.update({
       where: { id: utilisateurId },
@@ -587,6 +612,9 @@ export class UsersService {
         nom: true,
         prenom: true,
         estActif: true,
+        // Préférences de notification (TAKT-L10-05)
+        notificationsEmail: true,
+        notificationsInApp: true,
         createdAt: true,
         updatedAt: true,
         role: { select: { code: true } },
@@ -616,6 +644,9 @@ export class UsersService {
       departementId: modifie.departement?.id ?? null,
       departementCode: modifie.departement?.code ?? null,
       estActif: modifie.estActif,
+      // Préférences de notification (TAKT-L10-05)
+      notificationsEmail: modifie.notificationsEmail,
+      notificationsInApp: modifie.notificationsInApp,
       createdAt: modifie.createdAt,
       updatedAt: modifie.updatedAt,
     };
@@ -676,6 +707,11 @@ export class UsersService {
       entite: 'Utilisateur',
       entiteId: utilisateurId,
       metadonnees: { email: utilisateur.email },
+    });
+
+    await this.securityEvent.enregistrer('PASSWORD_CHANGED', {
+      utilisateurId,
+      details: { email: utilisateur.email },
     });
 
     this.logger.log(`Mot de passe changé : ${utilisateur.email}`);

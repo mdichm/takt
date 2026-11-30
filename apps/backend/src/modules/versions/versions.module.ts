@@ -9,13 +9,15 @@ import { ReferentielsModule } from '../referentiels/referentiels.module';
 import { VersionsController } from './versions.controller';
 import { VersionsService } from './versions.service';
 import { WorkflowService } from './workflow/workflow.service';
+import { PublishService } from './workflow/publish';
+import { VersionDuplicateService } from './duplicate';
 import { SnapshotModule } from './snapshot/snapshot.module';
 
 /** Module du cycle de vie des versions de planning. */
 @Module({
   imports: [CommonModule, ReferentielsModule, AuditModule, InitialisationModule, SnapshotModule],
   controllers: [VersionsController],
-  providers: [VersionsService, WorkflowService],
-  exports: [VersionsService, WorkflowService, SnapshotModule, InitialisationModule],
+  providers: [VersionsService, WorkflowService, PublishService, VersionDuplicateService],
+  exports: [VersionsService, WorkflowService, PublishService, VersionDuplicateService, SnapshotModule, InitialisationModule],
 })
 export class VersionsModule {}

@@ -188,6 +188,77 @@ export class InitialisationService {
   }
 
   /**
+   * Résout (ou crée) l’année universitaire et le semestre cible, et vérifie
+   * qu’aucune version non archivée n’y existe déjà.
+   *
+   * Utilisé par la duplication (`nouvelleVersionArchive`) ainsi que par
+   * l’initialisation classique. Ne crée pas de version.
+   *
+   * @throws ApiError 409 si une version non archivée existe déjà sur le semestre.
+   */
+  async assurerSemestre(donnees: InitialisationInput): Promise<{ anneeId: string; semestreId: string }> {
+    // Verification de l’unicite : pas de version non archifiee pour ce semestre
+    const anneeExistante = await this.prisma.anneeUniversitaire.findUnique({
+      where: { libelle: donnees.libelleAnnee },
+    });
+
+    let anneeId: string;
+    if (anneeExistante) {
+      anneeId = anneeExistante.id;
+    } else {
+      const annee = await this.prisma.anneeUniversitaire.create({
+        data: {
+          libelle: donnees.libelleAnnee,
+          dateDebut: new Date(donnees.dateDebutAnnee),
+          dateFin: new Date(donnees.dateFinAnnee),
+        },
+      });
+      anneeId = annee.id;
+    }
+
+    // Verification d’unicite du semestre (numero unique par annee)
+    const semestreExistante = await this.prisma.semestre.findUnique({
+      where: {
+        anneeUniversitaireId_numero: {
+          anneeUniversitaireId: anneeId,
+          numero: donnees.numeroSemestre,
+        },
+      },
+    });
+
+    if (semestreExistante) {
+      // Verifier si une version non archivee existe deja pour ce semestre
+      const versionNonArchivee = await this.prisma.version.findFirst({
+        where: {
+          semestreId: semestreExistante.id,
+          etat: { not: 'archive' },
+        },
+      });
+      if (versionNonArchivee) {
+        throw new ApiError(
+          CODES_ERREUR_API.CONFLICT,
+          409,
+          'Une version non archivee existe deja pour ce semestre',
+          { semestreId: semestreExistante.id, versionId: versionNonArchivee.id },
+        );
+      }
+      return { anneeId, semestreId: semestreExistante.id };
+    }
+
+    // Creation du semestre
+    const semestre = await this.prisma.semestre.create({
+      data: {
+        numero: donnees.numeroSemestre,
+        anneeUniversitaireId: anneeId,
+        dateDebut: new Date(donnees.dateDebutSemestre),
+        dateFin: new Date(donnees.dateFinSemestre),
+      },
+    });
+
+    return { anneeId, semestreId: semestre.id };
+  }
+
+  /**
    * Liste paginée des années universitaires avec leurs semestres et l’état
    * de la version associée (le cas échéant).
    */

@@ -5,6 +5,8 @@ import { Inject, Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nest
 import { PRISMA } from '../../common/di/prisma.token';
 import { PrismaClient, Prisma } from '@takt/db';
 import { CODES_ERREUR_API, ApiError } from '../../common/http/api-error';
+import { SECURITY_EVENT } from '../../common/di/security-event.token';
+import { ISecurityEventEmitter } from '../../common/di/security-event.token';
 
 const PURGE_INTERVALLE_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -48,7 +50,11 @@ export class BailService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(BailService.name);
   timerPurge?: NodeJS.Timeout;
 
-  constructor(@Inject(PRISMA) private readonly prisma: PrismaClient) {}
+  constructor(
+    @Inject(PRISMA) private readonly prisma: PrismaClient,
+    @Inject(SECURITY_EVENT)
+    private readonly securityEvent: ISecurityEventEmitter,
+  ) {}
 
   onModuleInit() {
     // Tâche planifiée de purge des baux expirés (toutes les 5 min).
@@ -238,6 +244,15 @@ export class BailService implements OnModuleInit, OnModuleDestroy {
     await this.audit('FORCAGE_BAIL', utilisateurId, 'BailEdition', bailAvecDetenteur.id, {
       versionId: bailAvecDetenteur.versionId,
       detenteurForce: `${bailAvecDetenteur.utilisateur.prenom} ${bailAvecDetenteur.utilisateur.nom}`,
+    });
+
+    await this.securityEvent.enregistrer('FORCE_LOCK_RELEASE', {
+      utilisateurId,
+      details: {
+        bailId: bailAvecDetenteur.id,
+        versionId: bailAvecDetenteur.versionId,
+        detenteurForce: `${bailAvecDetenteur.utilisateur.prenom} ${bailAvecDetenteur.utilisateur.nom}`,
+      },
     });
 
     return { id: bailAvecDetenteur.id };

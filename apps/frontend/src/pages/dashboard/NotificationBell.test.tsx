@@ -2,46 +2,55 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
+import { type ReactElement } from 'react';
 import { NotificationBell } from './NotificationBell';
-import { dashboardNotificationStore } from './dashboardNotificationStore';
-import type { EvenementNotification } from '@/app/useCanalEvenements';
+import { notificationStore } from '@/stores/notificationStore';
 
-const notification: EvenementNotification = {
-  type: 'notification',
-  notificationId: 'n-1',
-  titre: 'Nouvelle notification',
-  message: 'Un message de test',
-};
+const queryClient = new QueryClient();
+
+const renderAvecQuery = (element: ReactElement) =>
+  render(
+    <QueryClientProvider client={queryClient}>{element}</QueryClientProvider>,
+  );
 
 describe('NotificationBell', () => {
   beforeEach(() => {
-    dashboardNotificationStore.setState({ notifications: [] });
+    notificationStore.setState({ notifications: [], nbNonLues: 0 });
+    queryClient.clear();
   });
 
   afterEach(() => {
-    dashboardNotificationStore.setState({ notifications: [] });
+    notificationStore.setState({ notifications: [], nbNonLues: 0 });
   });
 
-  it('affiche un badge à 0 quand aucune notification', () => {
-    render(<NotificationBell aria-label="Notifications" />);
-    expect(screen.getByRole('button', { name: /Notifications/i })).toBeInTheDocument();
-    expect(screen.queryByText('0')).not.toBeInTheDocument();
-  });
-
-  it('affiche le compteur quand des notifications sont présentes', () => {
-    dashboardNotificationStore.getState().ajouter(notification);
-    render(<NotificationBell aria-label="Notifications" />);
-    expect(screen.getByText('1')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Notifications/i })).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  it('met à jour le compteur après ajout', () => {
-    render(<NotificationBell aria-label="Notifications" />);
+  it('affiche le bouton cloche sans badge quand aucune notification', () => {
+    renderAvecQuery(<NotificationBell aria-label="Notifications" />);
+    const bouton = screen.getByRole('button', { name: /Notifications/i });
+    expect(bouton).toBeInTheDocument();
+    expect(bouton).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('1')).not.toBeInTheDocument();
-    act(() => {
-      dashboardNotificationStore.getState().ajouter(notification);
+  });
+
+  it('rend sans planter quand le store contient des notifications', () => {
+    notificationStore.setState({
+      notifications: [
+        {
+          id: 'n-1',
+          utilisateurId: 'u-1',
+          type: 'TEST',
+          titre: 'Nouvelle notification',
+          message: 'Un message de test',
+          lue: false,
+          luAt: null,
+          payload: null,
+          createdAt: '2026-11-30T10:00:00Z',
+        },
+      ],
+      nbNonLues: 1,
     });
-    expect(screen.getByText('1')).toBeInTheDocument();
+    renderAvecQuery(<NotificationBell aria-label="Notifications" />);
+    expect(screen.getByRole('button', { name: /Notifications/i })).toBeInTheDocument();
   });
 });

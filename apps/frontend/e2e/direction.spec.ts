@@ -57,9 +57,9 @@ test.describe('Direction — écrans EC-DIR-01 à EC-DIR-05 (TAKT-L09-13)', () =
       expect(transition.status()).toBe(401);
     });
 
-    test('GET /exports retourne 404 (endpoint L10 absent)', async ({ request }) => {
+    test('GET /exports retourne 401 (endpoint L10-02 protege)', async ({ request }) => {
       const exports = await request.get(`${API}/exports`);
-      expect(exports.status()).toBe(404);
+      expect(exports.status()).toBe(401);
     });
   });
 

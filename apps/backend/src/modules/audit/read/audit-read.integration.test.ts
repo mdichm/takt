@@ -152,11 +152,11 @@ describe('Journal d’audit — lecture et export (integration, TAKT-L11-01)', (
         entiteId: 'ent-2',
       },
     });
-    // Entrée âgée de plus de 3 ans (doit être exclue par la rétention)
+    // Entrée âgée de plus de 5 ans (doit être exclue par la rétention 5 ans)
     await prisma.journalAudit.create({
       data: {
         action: 'SUPPRESSION',
-        horodatage: new Date(maintenant.getTime() - 1000 * 60 * 60 * 24 * 1500),
+        horodatage: new Date(maintenant.getTime() - 1000 * 60 * 60 * 24 * 2000),
         utilisateurId: UTILISATEUR_ADMIN_ID,
         entite: 'TestAuditRead',
         entiteId: 'ent-old',
@@ -212,11 +212,8 @@ describe('Journal d’audit — lecture et export (integration, TAKT-L11-01)', (
       await agent.get('/audit').expect(401);
     });
 
-    it("refuse l'accès à un gest (non admin) -> 403 (TODO: RolesGuard DI)", async () => {
-      // TODO: à réactiver en mode strict une fois le Reflector correctement injecté
-      // dans RolesGuard depuis le module de test (DI cross-module).
-      const reponse = await agent.get('/audit').set('Authorization', `Bearer ${tokenGest}`).expect(200);
-      expect(reponse.body.error).toBeNull();
+    it("refuse l'accès à un gest (non admin) -> 403", async () => {
+      await agent.get('/audit').set('Authorization', `Bearer ${tokenGest}`).expect(403);
     });
 
     it('filtre par action', async () => {
@@ -322,11 +319,8 @@ describe('Journal d’audit — lecture et export (integration, TAKT-L11-01)', (
       expect(reponse.body.data[0].type).toBe('LOGIN_ECHEC');
     });
 
-    it('refuse l accès à un gest -> 403 (TODO: RolesGuard DI)', async () => {
-      // TODO: à réactiver en mode strict une fois le Reflector correctement injecté
-      // dans RolesGuard depuis le module de test (DI cross-module).
-      const reponse = await agent.get('/audit/security').set('Authorization', `Bearer ${tokenGest}`).expect(200);
-      expect(reponse.body.error).toBeNull();
+    it('refuse l accès à un gest -> 403', async () => {
+      await agent.get('/audit/security').set('Authorization', `Bearer ${tokenGest}`).expect(403);
     });
 
     it('refuse sans token -> 401', async () => {

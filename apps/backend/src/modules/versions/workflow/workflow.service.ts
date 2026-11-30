@@ -10,7 +10,8 @@ import {
   canTransition,
   type TransitionContexte,
 } from './workflow-machine';
-import { type ActionTransition, type CodeErreurApi, type RoleCode } from '@takt/contracts';
+import { PublishService } from './publish';
+import { type ActionTransition, type CodeErreurApi, type RoleCode, type VersionItem } from '@takt/contracts';
 import { GARDE_COUVERTURE, type IGardeCouverture } from '../../common/di/garde-couverture.token';
 
 /**
@@ -32,6 +33,7 @@ export class WorkflowService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(AuditService) private readonly auditService: AuditService,
     @Inject(GARDE_COUVERTURE) private readonly gardeCouverture: IGardeCouverture,
+    @Inject(PublishService) private readonly publishService: PublishService,
   ) {}
 
   /**
@@ -48,7 +50,7 @@ export class WorkflowService {
     role: RoleCode,
     contexte: TransitionContexte,
     utilisateurId: string,
-  ) {
+  ): Promise<VersionItem> {
     const version = await this.prisma.version.findUnique({
       where: { id },
       select: {
@@ -93,17 +95,32 @@ export class WorkflowService {
     }
 
     const { regle } = resultat;
+
+    // Délégation : publication complète (exports, notifications, SSE, audit PUBLICATION).
+    // L'inline `publier` ci-dessous n'est plus exécuté pour cette action.
+    if (action === 'publier') {
+      return this.publishService.publishVersion(id, utilisateurId, role);
+    }
+
+    // `nouvelleVersionArchive` ne doit PAS muter la version archivée (EX-WKF-06 :
+    // l'originale reste consultable). La duplication vers une nouvelle année/semestre
+    // se fait via l'endpoint dédié POST /versions/:id/dupliquer, qui reçoit le cible.
+    if (action === 'nouvelleVersionArchive') {
+      throw new ApiError(
+        CODES_ERREUR_API.CONFLICT,
+        409,
+        "Utilisez POST /versions/:id/dupliquer pour créer une nouvelle version depuis une archive",
+        { versionId: id, action },
+      );
+    }
+
     // Garde de couverture pédagogique pour la soumission à la validation (TAKT-L06-09).
     // Appelée après canTransition (priorité au 409) et avant toute écriture.
     if (action === 'soumettreValidation') {
       await this.gardeCouverture.verifierSoumission(id);
     }
-    // Mise à jour de l’état et, le cas échéant, des champs de publication.
+    // Mise à jour de l’état (la publication est déléguée à PublishService ci-dessus).
     const data: Record<string, unknown> = { etat: regle.to };
-    if (regle.action === 'publier') {
-      data.datePublication = new Date();
-      data.publiePar = utilisateurId;
-    }
 
     const miseAJour = await this.prisma.version.update({
       where: { id },
@@ -111,9 +128,12 @@ export class WorkflowService {
       select: {
         id: true,
         semestreId: true,
+        anneeId: true,
         etat: true,
+        snapshotId: true,
         datePublication: true,
         publiePar: true,
+        createdAt: true,
         updatedAt: true,
       },
     });
@@ -138,6 +158,22 @@ export class WorkflowService {
       `Transition '${action}' appliquée sur la version ${id} : ${version.etat} -> ${regle.to}`,
     );
 
-    return miseAJour;
+    const toIso = (v: Date | string | null | undefined): string | null | undefined => {
+      if (v === null || v === undefined) return v;
+      if (typeof v === 'string') return v;
+      return v.toISOString();
+    };
+
+    return {
+      id: miseAJour.id,
+      semestreId: miseAJour.semestreId,
+      anneeId: miseAJour.anneeId,
+      etat: miseAJour.etat,
+      snapshotId: miseAJour.snapshotId ?? null,
+      datePublication: miseAJour.datePublication ? toIso(miseAJour.datePublication) : null,
+      publiePar: miseAJour.publiePar ?? null,
+      createdAt: toIso(miseAJour.createdAt) as string,
+      updatedAt: toIso(miseAJour.updatedAt) as string,
+    } as VersionItem;
   }
 }

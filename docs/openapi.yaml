@@ -1373,6 +1373,84 @@ paths:
       security:
         - bearerAuth: []
       summary: S’abonner aux événements temps réel de l’utilisateur
+  /api/v1/exports:
+    get:
+      operationId: ExportsController_lister
+      parameters:
+        - description: Filtrer par version
+          in: query
+          name: versionId
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: pageSize
+          required: false
+          schema:
+            type: number
+        - in: query
+          name: page
+          required: false
+          schema:
+            type: number
+      responses:
+        '200':
+          description: Liste des exports
+        '401':
+          description: Non authentifie
+        '403':
+          description: Interdit
+      security:
+        - bearerAuth: []
+      summary: Liste paginée des exports
+      tags:
+        - Exports
+    post:
+      operationId: ExportsController_demander
+      parameters: []
+      responses:
+        '202':
+          description: Export lance (traitement asynchrone)
+        '400':
+          description: Requête invalide
+        '401':
+          description: Non authentifie
+        '403':
+          description: Interdit
+        '404':
+          description: Version introuvable ou non publiee
+      security:
+        - bearerAuth: []
+      summary: Lancement d’un export (XLSX/PDF/ICS)
+      tags:
+        - Exports
+  /api/v1/exports/{id}/telechargement:
+    get:
+      operationId: ExportDownloadController_telecharger
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: Jeton pre-signe (export-download, 24 h)
+          in: query
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fichier XLSX/PDF/ICS
+        '403':
+          description: Jeton invalide ou expire
+        '404':
+          description: Export introuvable
+      security:
+        - bearerAuth: []
+      summary: Telechargement d’un export via URL pre-signee
+      tags:
+        - Exports
   /api/v1/generations:
     get:
       operationId: GenerationsController_lister
@@ -4165,6 +4243,8 @@ paths:
       responses:
         '201':
           description: Version dupliquee
+        '400':
+          description: Requête invalide
         '401':
           description: Non authentifié
         '403':
@@ -4176,6 +4256,26 @@ paths:
       security:
         - bearerAuth: []
       summary: Duplique une version archivee
+      tags:
+        - Versions
+  /api/v1/versions/{id}/dupliquer/apercu:
+    get:
+      operationId: VersionsController_apercu
+      parameters: []
+      responses:
+        '200':
+          description: Aperçu du volume à dupliquer
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+        '404':
+          description: Version introuvable
+        '409':
+          description: Conflit (source non archivée)
+      security:
+        - bearerAuth: []
+      summary: Aperçu du volume à dupliquer pour une version archivée
       tags:
         - Versions
   /api/v1/versions/{id}/transition:

@@ -160,7 +160,7 @@
 
 | Table                    | Description                                                   | Clé primaire | Contraintes clés                                                                              |
 | ------------------------ | ------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------- |
-| `Utilisateur`            | Comptes applicatifs (admin, gest, rdep, dir)                  | `id` (UUID)  | email unique, rôle, département_id (nullable), motDePasseHash (argon2id, nullable)            |
+| `Utilisateur`            | Comptes applicatifs (admin, gest, rdep, dir)                  | `id` (UUID)  | email unique, rôle, département_id (nullable), motDePasseHash (argon2id, nullable), notificationsEmail (booléen), notificationsInApp (booléen) |
 | `Role`                   | Référentiel des rôles                                         | `id` (UUID)  | code unique (`admin`, `gest`, `rdep`, `dir`)                                                  |
 | `Departement`            | Référentiel des départements                                  | `id` (UUID)  | code unique, libellé                                                                          |
 | `AnneeUniversitaire`     | Années académiques                                            | `id` (UUID)  | libellé unique, dates début/fin                                                               |
@@ -323,6 +323,8 @@ model JournalAudit {
 | Versions     | `/api/v1/versions/:id`              | GET/PUT/DELETE   | Détail / modification / suppression         | `zVersion`        |
 | Versions     | `/api/v1/versions/:id/transition`   | POST             | Transition d'état (workflow 18 transitions) | `zTransition`     |
 | Versions     | `/api/v1/versions/:id/couverture`   | GET              | Taux de couverture pédagogique d'une version | `zCouverture`     |
+| Versions     | `/api/v1/versions/:id/dupliquer`    | POST             | Duplique une version archivée vers nouvel état initial | `zDuplicationVersion` |
+| Versions     | `/api/v1/versions/:id/dupliquer/apercu` | GET          | Aperçu du volume à dupliquer pour une version archivée | `zApercuDuplication` |
 | Séances      | `/api/v1/seances`                   | GET              | Liste des séances d'une version             | `zSeanceList`     |
 | Séances      | `/api/v1/seances`                   | POST             | Création d'une séance                       | `zSeance`         |
 | Séances      | `/api/v1/seances/:id`               | PUT/PATCH/DELETE | Modification / suppression d'une séance     | `zSeance`         |
@@ -334,6 +336,9 @@ model JournalAudit {
 | Générations  | `/api/v1/generations/:id/select`    | POST             | Sélection d'un scénario                     | `zScenarioSelect` |
 | Exports      | `/api/v1/exports`                   | GET/POST         | Liste / lancement d'un export               | `zExport`         |
 | Audit        | `/api/v1/audit`                     | GET              | Journal d'audit (filtres)                   | `zAudit`          |
+| Notifications| `/api/v1/notifications`             | GET              | Liste paginée des notifications utilisateur | `zNotificationParams` |
+| Notifications| `/api/v1/notifications/:id/lue`     | PATCH            | Marquer une notification lue / non lue      | `zNotificationLue` |
+| Notifications| `/api/v1/notifications/lu-tout`     | PATCH            | Marquer toutes les notifications lues       | `zNotificationLue` |
 
 ### 3.3 Enveloppe de réponse
 
@@ -487,15 +492,17 @@ La couverture 100 % signifie que chaque séance planifiée correspond à une aff
 | `publie`      | Voir, exporter, archiver                  | Voir, exporter    | Voir, exporter    | Tous            |
 | `archive`     | Voir                                      | Voir              | Voir              | Tous, réactiver |
 
-### 5.4 Journal d'audit
+### 5.4 Journal d'audit et journal de sécurité
 
 | Élément          | Description                                                                               |
 | ---------------- | ----------------------------------------------------------------------------------------- |
-| Entités auditées | `Version`, `Seance`, `VerrouSeance`, `Generation`, `Export`, `Utilisateur`                |
+| Entités auditées | `Version`, `Seance`, `VerrouSeance`, `Generation`, `Export`, `Utilisateur` (`JournalAudit`) |
+| Journal de sécurité | `SecurityEvent` : `LOGIN_FAILED`, `LOGIN_SUCCESS`, `PASSWORD_CHANGED`, `ROLE_CHANGED`, `FORCE_LOCK_RELEASE`, `EXPORT_DOWNLOAD` |
 | Actions auditées | `CREATE`, `UPDATE`, `DELETE`, `TRANSITION`, `LOCK`, `UNLOCK`, `EXPORT`, `LOGIN`, `LOGOUT` |
 | Champs           | `action`, `horodatage`, `utilisateur_id`, `entite`, `entite_id`, `metadonnees` (JSONB)    |
-| Immutabilité     | Pas de DELETE, pas de UPDATE sur `JournalAudit`                                           |
-| Rétention        | 3 ans minimum                                                                             |
+| Immutabilité     | Pas de DELETE, pas de UPDATE sur `JournalAudit` ; `SecurityEvent` en insertion seule      |
+| Rétention        | 5 ans minimum (purge via `AuditReadService.purgeDonneesAnciennes`)                        |
+
 
 ### 5.5 Sécurité réseau et hébergement
 
