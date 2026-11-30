@@ -210,6 +210,29 @@ export const zInitialisationInput = z.object({
 
 export type InitialisationInput = z.infer<typeof zInitialisationInput>;
 
+/** Corps de la requête de duplication : nouvelle année/semestre cible. */
+export const zDuplicationVersion = z.object({
+  libelleAnnee: z.string().trim().min(1, 'Le libellé de l’année universitaire est obligatoire'),
+  numeroSemestre: z.number().int().min(1, 'Le numéro de semestre doit être 1 ou 2').max(2, 'Le numéro de semestre doit être 1 ou 2'),
+  dateDebutAnnee: zDateIso,
+  dateFinAnnee: zDateIso,
+  dateDebutSemestre: zDateIso,
+  dateFinSemestre: zDateIso,
+});
+
+export type DuplicationVersion = z.infer<typeof zDuplicationVersion>;
+
+/** Aperçu du volume à dupliquer pour une version archivée source. */
+export const zApercuDuplication = z.object({
+  nombreAffectations: z.number().int().nonnegative(),
+  nombreSeances: z.number().int().nonnegative(),
+  nombreVerrous: z.number().int().nonnegative(),
+  nombreContraintes: z.number().int().nonnegative(),
+  nombreSnapshots: z.number().int().nonnegative(),
+});
+
+export type ApercuDuplication = z.infer<typeof zApercuDuplication>;
+
 /** Résultat de l’initialisation (version créée en état `initial`). */
 export const zInitialisationOutput = z.object({
   id: zUuid,

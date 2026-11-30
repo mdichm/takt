@@ -1116,8 +1116,8 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif** : Permettre la création d'un nouveau semestre à partir d'une version archivée.
 - **Exigences** : `EX-WKF-06`, `EX-OUV-02`, `WF-02`, `EC-GES-14`, `UF-GES-08`.
 - **Périmètre** : `apps/backend/src/modules/versions/duplicate.ts`, `apps/frontend/src/pages/ges/DuplicateVersionPage.tsx`. **Hors périmètre** : modification de l'archive.
-- **Livrables** : Endpoint `POST /api/v1/versions/:id/duplicate` : copie de la version archivée (séances, affectations, verrous, snapshots) vers nouvelle version `initial` (nouvelle année/semestre) ; conservation de l'archive ; audit `DUPLICATION` ; UI : sélection version source, saisie nouvelle année/semestre, aperçu du volume à dupliquer.
-- **Critères** : _Given_ version `archive`, _When_ duplication, _Then_ nouvelle version `initial` créée avec même contenu. _Given_ tentative duplication d'une version non archivée, _Then_ 400.
+- **Livrables** : Endpoint `POST /api/v1/versions/:id/dupliquer` : copie de la version archivée (séances, affectations, verrous, snapshots) vers nouvelle version `initial` (nouvelle année/semestre) ; conservation de l'archive ; audit `DUPLICATION` ; UI : sélection version source, saisie nouvelle année/semestre, aperçu du volume à dupliquer.
+- **Critères** : _Given_ version `archive`, _When_ duplication, _Then_ nouvelle version `initial` créée avec même contenu. _Given_ tentative duplication d'une version non archivée, _Then_ 409.
 - **DoD** : Duplication fonctionnelle, archive inchangée, audit, UI complète.
 - **Tests exigés** : tests d'intégration (duplication, intégrité données, audit).
 - **SP** : 5 · **Dépend de** : `TAKT-L06-01`, `TAKT-L06-10`, `TAKT-L09-11` · **Bloque** : —

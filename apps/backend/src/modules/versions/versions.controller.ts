@@ -19,7 +19,9 @@ import {
   zVersionList,
   zVersionParams,
   zTransition,
+  zDuplicationVersion,
   type VersionInput,
+  type DuplicationVersion,
   type VersionListFilters,
   type VersionParams,
   type TransitionInput,
@@ -28,7 +30,9 @@ import {
 } from '@takt/contracts';
 import { ZodValidation } from '../common/pipes/zod-validation.decorator';
 import { VersionsService } from './versions.service';
+import { VersionDuplicateService } from './duplicate';
 import { WorkflowService } from './workflow/workflow.service';
+
 import { JwtAuthGuard, UtilisateurConnecte } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { DepartmentScopeGuard } from '../common/guards/department-scope.guard';
@@ -49,6 +53,8 @@ export class VersionsController {
   constructor(
     @Inject(VersionsService) private readonly versionsService: VersionsService,
     @Inject(WorkflowService) private readonly workflowService: WorkflowService,
+    @Inject(VersionDuplicateService)
+    private readonly versionDuplicateService: VersionDuplicateService,
   ) {}
 
   /** Liste paginée des versions (GET /api/v1/versions). */
@@ -115,17 +121,38 @@ export class VersionsController {
   @Roles('admin', 'gest')
   @HttpCode(HttpStatus.CREATED)
   @ZodValidation({ params: zVersionParams })
+  @ZodValidation({ body: zDuplicationVersion.partial() })
   @ApiOperation({ summary: 'Duplique une version archivee' })
   @ApiResponse({ status: 201, description: 'Version dupliquee' })
+  @ApiResponse({ status: 400, description: 'Requête invalide' })
   @ApiResponse({ status: 401, description: 'Non authentifié' })
   @ApiResponse({ status: 403, description: 'Interdit' })
   @ApiResponse({ status: 404, description: 'Version introuvable' })
   @ApiResponse({ status: 409, description: 'Conflit (source non archivee ou publiee deja existante)' })
   async dupliquer(
     @Param() params: VersionParams,
+    @Body() corps: Partial<DuplicationVersion>,
     @Req() req: RequeteAvecUtilisateur,
   ): Promise<unknown> {
-    return this.versionsService.dupliquer(params.id, req.user!.sub);
+    // Aucun champ de cible fourni : comportement historique (même semestre, version vide)
+    const cible = corps && Object.keys(corps).length > 0 ? (corps as DuplicationVersion) : undefined;
+    return this.versionsService.dupliquer(params.id, req.user!.sub, cible);
+  }
+
+  /** Aperçu du volume à dupliquer (GET /api/v1/versions/:id/dupliquer/apercu). */
+  @Get(':id/dupliquer/apercu')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'gest')
+  @HttpCode(HttpStatus.OK)
+  @ZodValidation({ params: zVersionParams })
+  @ApiOperation({ summary: 'Aperçu du volume à dupliquer pour une version archivée' })
+  @ApiResponse({ status: 200, description: 'Aperçu du volume à dupliquer' })
+  @ApiResponse({ status: 401, description: 'Non authentifié' })
+  @ApiResponse({ status: 403, description: 'Interdit' })
+  @ApiResponse({ status: 404, description: 'Version introuvable' })
+  @ApiResponse({ status: 409, description: 'Conflit (source non archivée)' })
+  async apercu(@Param() params: VersionParams): Promise<unknown> {
+    return this.versionDuplicateService.apercu(params.id);
   }
 
   /** Transition d’état d’une version (POST /api/v1/versions/:id/transition). */

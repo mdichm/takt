@@ -323,6 +323,8 @@ model JournalAudit {
 | Versions     | `/api/v1/versions/:id`              | GET/PUT/DELETE   | Détail / modification / suppression         | `zVersion`        |
 | Versions     | `/api/v1/versions/:id/transition`   | POST             | Transition d'état (workflow 18 transitions) | `zTransition`     |
 | Versions     | `/api/v1/versions/:id/couverture`   | GET              | Taux de couverture pédagogique d'une version | `zCouverture`     |
+| Versions     | `/api/v1/versions/:id/dupliquer`    | POST             | Duplique une version archivée vers nouvel état initial | `zDuplicationVersion` |
+| Versions     | `/api/v1/versions/:id/dupliquer/apercu` | GET          | Aperçu du volume à dupliquer pour une version archivée | `zApercuDuplication` |
 | Séances      | `/api/v1/seances`                   | GET              | Liste des séances d'une version             | `zSeanceList`     |
 | Séances      | `/api/v1/seances`                   | POST             | Création d'une séance                       | `zSeance`         |
 | Séances      | `/api/v1/seances/:id`               | PUT/PATCH/DELETE | Modification / suppression d'une séance     | `zSeance`         |

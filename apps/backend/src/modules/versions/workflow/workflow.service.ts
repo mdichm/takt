@@ -102,6 +102,18 @@ export class WorkflowService {
       return this.publishService.publishVersion(id, utilisateurId, role);
     }
 
+    // `nouvelleVersionArchive` ne doit PAS muter la version archivée (EX-WKF-06 :
+    // l'originale reste consultable). La duplication vers une nouvelle année/semestre
+    // se fait via l'endpoint dédié POST /versions/:id/dupliquer, qui reçoit le cible.
+    if (action === 'nouvelleVersionArchive') {
+      throw new ApiError(
+        CODES_ERREUR_API.CONFLICT,
+        409,
+        "Utilisez POST /versions/:id/dupliquer pour créer une nouvelle version depuis une archive",
+        { versionId: id, action },
+      );
+    }
+
     // Garde de couverture pédagogique pour la soumission à la validation (TAKT-L06-09).
     // Appelée après canTransition (priorité au 409) et avant toute écriture.
     if (action === 'soumettreValidation') {
