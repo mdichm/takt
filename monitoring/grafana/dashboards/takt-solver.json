@@ -1,0 +1,48 @@
+{
+  "id": null,
+  "uid": "takt-solver",
+  "title": "Takt — Solver CP-SAT",
+  "timezone": "Europe/Paris",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Jobs solver en file d’attente",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "takt_solver_queue_depth", "refId": "A" } ],
+      "gridPos": { "h": 4, "w": 12, "x": 0, "y": 0 }
+    },
+    {
+      "type": "graph",
+      "title": "Temps de résolution moyen (s)",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "rate(takt_solver_solve_duration_seconds_sum[5m]) / rate(takt_solver_solve_duration_seconds_count[5m])", "refId": "A" } ],
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 4 }
+    },
+    {
+      "type": "graph",
+      "title": "Temps d’attente en file (s)",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "rate(takt_solver_queue_wait_seconds_sum[5m]) / rate(takt_solver_queue_wait_seconds_count[5m])", "refId": "A" } ],
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 4 }
+    },
+    {
+      "type": "stat",
+      "title": "Statut solver (OPTIMAL=5 … INFEASIBLE=1)",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "takt_solver_status", "refId": "A" } ],
+      "gridPos": { "h": 4, "w": 12, "x": 0, "y": 11 }
+    },
+    {
+      "type": "graph",
+      "title": "Mémoire solver (octets)",
+      "datasource": "Prometheus",
+      "targets": [ { "expr": "takt_solver_memory_bytes", "refId": "A" } ],
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 15 }
+    }
+  ],
+  "templating": { "list": [] },
+  "annotations": { "list": [] }
+}

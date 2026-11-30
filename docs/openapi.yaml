@@ -4883,6 +4883,22 @@ paths:
       summary: Lever un verrou
       tags:
         - Verrous
+  /metrics:
+    get:
+      operationId: MetricsController_getMetrics
+      parameters: []
+      responses:
+        '200':
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Métriques au format texte Prometheus
+      security:
+        - bearerAuth: []
+      summary: Métriques Prometheus de l’application
+      tags:
+        - monitoring
   /seances:
     get:
       description: Retourne la liste des séances d'une version avec filtres.
