@@ -22,6 +22,7 @@ import { ExportsService } from './exports.service';
 import type { ExportQueueService } from './export-queue.service';
 import type { ExportXlsxService } from './xlsx/export-xlsx.service';
 import type { ExportPdfService } from './pdf/export-pdf.service';
+import type { ExportIcsService } from './ics/export-ics.service';
 import { ExportUrlService } from './export-url.service';
 import { STOCKAGE_FICHIERS } from '../common/di/stockage-fichiers.token';
 import { VERIFICATEUR_JWT } from '../common/guards/jwt-verificateur.interface';
@@ -68,9 +69,10 @@ describe('POST /api/v1/exports + GET /api/v1/exports/:id/telechargement (TAKT-L1
     const prismaClient = creerPrismaClient(process.env.DATABASE_URL!);
     const exportsService = new ExportsService(
       prismaClient,
-      { enfilerExportXlsx: () => Promise.resolve('job-test') } as unknown as ExportQueueService,
+      { enfilerExportXlsx: () => Promise.resolve('job-test'), enfilerExportIcs: () => Promise.resolve('job-ics') } as unknown as ExportQueueService,
       { calculerStatut: () => 'en_cours' as const } as unknown as ExportXlsxService,
       { generer: () => Promise.resolve({ url: '', expiresAt: new Date(), tailleOctets: 0, statut: 'pret' }) } as unknown as ExportPdfService,
+      { generer: () => Promise.resolve({ url: '', expiresAt: new Date(), tailleOctets: 0, statut: 'pret' }), calculerStatut: () => 'en_cours' as const } as unknown as ExportIcsService,
     );
 
     moduleRef = await Test.createTestingModule({
@@ -193,6 +195,18 @@ describe('POST /api/v1/exports + GET /api/v1/exports/:id/telechargement (TAKT-L1
     expect(reponse.body.data.exportId).toBeTypeOf('string');
     expect(reponse.body.data.statut).toBe('en_cours');
     idExport = reponse.body.data.exportId;
+  });
+
+  it('crée un export ICS pour une version publiée (202 Accepted)', async () => {
+    const reponse = await agent
+      .post('/api/v1/exports')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ versionId: idVersionPubliee, format: 'ics' })
+      .expect(202);
+
+    expect(reponse.body.error).toBeNull();
+    expect(reponse.body.data.exportId).toBeTypeOf('string');
+    expect(reponse.body.data.statut).toBe('en_cours');
   });
 
   it('rejette une version non publiée (400)', async () => {
