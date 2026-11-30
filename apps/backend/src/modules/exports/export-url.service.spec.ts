@@ -38,13 +38,19 @@ describe('ExportUrlService', () => {
   let dossierCles: string;
   let service: ExportUrlService;
 
+  // Instant figé avant l'echeance du jeton (generation + 24 h = 2026-11-30T10:00:00Z)
+  // evite le test "bombe a retardement" qui echouait apres cette date.
+  const INSTANT_REFERENCE = new Date('2026-11-29T10:00:00.000Z');
+
   beforeEach(() => {
+    vi.useFakeTimers().setSystemTime(INSTANT_REFERENCE);
     dossierCles = mkdtempSync(join(tmpdir(), 'takt-export-keys-'));
     ecrireCles(dossierCles);
     service = new ExportUrlService(creerConfig(dossierCles));
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     rmSync(dossierCles, { recursive: true, force: true });
   });
 
