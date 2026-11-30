@@ -12,6 +12,7 @@ import {
 import { ExportQueueService } from './export-queue.service';
 import { ExportXlsxService } from './xlsx/export-xlsx.service';
 import { ExportPdfService } from './pdf/export-pdf.service';
+import { ExportIcsService } from './ics/export-ics.service';
 
 /**
  * Service d'orchestration des exports.
@@ -32,6 +33,7 @@ export class ExportsService {
     private readonly exportQueueService: ExportQueueService,
     private readonly exportXlsxService: ExportXlsxService,
     private readonly exportPdfService: ExportPdfService,
+    private readonly exportIcsService: ExportIcsService,
   ) {}
 
   /**
@@ -130,6 +132,12 @@ export class ExportsService {
       });
     } else if (corps.format === 'pdf') {
       await this.exportQueueService.enfilerExportPdf({
+        exportId: exportLigne.id,
+        versionId: corps.versionId,
+        utilisateurId: utilisateurId ?? undefined,
+      });
+    } else if (corps.format === 'ics') {
+      await this.exportQueueService.enfilerExportIcs({
         exportId: exportLigne.id,
         versionId: corps.versionId,
         utilisateurId: utilisateurId ?? undefined,

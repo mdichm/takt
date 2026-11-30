@@ -94,6 +94,26 @@ export class ExportQueueService implements OnModuleInit {
     return id as string;
   }
 
+  /** Enfile un job d'export ICS. */
+  async enfilerExportIcs(donnees: {
+    exportId: string;
+    versionId: string;
+    utilisateurId?: string;
+  }): Promise<string> {
+    if (!this.boss) {
+      this.logger.warn('pg-boss non disponible : job export.ics non enfile');
+      return '';
+    }
+
+    const id = await this.boss.send(QUEUE_EXPORT_ICS, donnees, {
+      retryLimit: 3,
+      retryBackoff: true,
+      expireInSeconds: 3600,
+    });
+    this.logger.log(`Job export.ics enfile : ${id} (export ${donnees.exportId})`);
+    return id as string;
+  }
+
   get estPret(): boolean {
     return this.boss !== null;
   }

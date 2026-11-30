@@ -753,7 +753,7 @@ TICKETS: List[Ticket] = [
         lot="L10",
         titre="Générer l'export calendrier (.ics) pour intégration personnelle",
         sp=6,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L10-01'],
         exigences=['EX-EXP-03', 'EX-EXP-04', 'IX-GES-15'],
     ),
