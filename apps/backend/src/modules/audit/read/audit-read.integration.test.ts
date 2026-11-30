@@ -152,11 +152,11 @@ describe('Journal d’audit — lecture et export (integration, TAKT-L11-01)', (
         entiteId: 'ent-2',
       },
     });
-    // Entrée âgée de plus de 3 ans (doit être exclue par la rétention)
+    // Entrée âgée de plus de 5 ans (doit être exclue par la rétention 5 ans)
     await prisma.journalAudit.create({
       data: {
         action: 'SUPPRESSION',
-        horodatage: new Date(maintenant.getTime() - 1000 * 60 * 60 * 24 * 1500),
+        horodatage: new Date(maintenant.getTime() - 1000 * 60 * 60 * 24 * 2000),
         utilisateurId: UTILISATEUR_ADMIN_ID,
         entite: 'TestAuditRead',
         entiteId: 'ent-old',

@@ -9,6 +9,8 @@ import { TokenService, IdentiteAccessToken } from './token.service';
 import { SessionRefreshStore } from './session-refresh.store';
 import { ApiError, CODES_ERREUR_API } from '../common/http/api-error';
 import { AuditService } from '../audit/audit.service';
+import { SECURITY_EVENT } from '../common/di/security-event.token';
+import { ISecurityEventEmitter } from '../common/di/security-event.token';
 
 /** Message unique renvoyé pour tout échec d'authentification (pas d'énumération). */
 const MESSAGE_ECHEC_AUTH = 'Identifiants invalides';
@@ -36,6 +38,8 @@ export class AuthService {
     @Inject(TokenService) private readonly tokenService: TokenService,
     @Inject(SessionRefreshStore) private readonly sessionStore: SessionRefreshStore,
     @Inject(AuditService) private readonly auditService: AuditService,
+    @Inject(SECURITY_EVENT)
+    private readonly securityEvent: ISecurityEventEmitter,
   ) {}
 
   /** Connexion : vérifie les identifiants et émet les deux jetons. */
@@ -43,6 +47,7 @@ export class AuthService {
     email: string,
     motDePasse: string,
     ip: string,
+    userAgent?: string,
   ): Promise<{
     utilisateur: {
       id: string;
@@ -87,6 +92,7 @@ export class AuthService {
       // Un même message quelle que soit la cause : pas d'énumération de comptes.
       this.echecsParCle.set(cle, [...horodatages, maintenant]);
       this.logger.warn(`Tentative de connexion échouée pour ${email} depuis ${ip}`);
+      await this.securityEvent.enregistrer('LOGIN_FAILED', { ip, userAgent });
       throw new ApiError(CODES_ERREUR_API.UNAUTHORIZED, 401, MESSAGE_ECHEC_AUTH);
     }
 
@@ -111,6 +117,13 @@ export class AuthService {
       utilisateur.id,
       expiresAt,
     );
+
+    // Événement de sécurité : connexion réussie.
+    await this.securityEvent.enregistrer('LOGIN_SUCCESS', {
+      utilisateurId: utilisateur.id,
+      ip,
+      userAgent,
+    });
 
     // Journal d'audit (GG-07) : pas de mot de passe ni de hash dans les métadonnées.
     await this.auditService.record({

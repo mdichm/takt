@@ -771,7 +771,7 @@ TICKETS: List[Ticket] = [
         lot="L10",
         titre="Implémenter le journal de sécurité (SecurityEvent)",
         sp=5,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L03-06'],
         exigences=['EX-SEC-01', 'ST_TAKT §5.4', 'TESTS.md §6.1'],
     ),

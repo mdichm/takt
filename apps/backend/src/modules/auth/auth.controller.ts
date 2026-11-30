@@ -83,7 +83,8 @@ export class AuthController {
     // any-justify: req/res sont les objets Express natifs injectés par NestJS,
     // typés par des classes de substitution pour Swagger (cast au besoin).
     const ip = (req as { ip?: string }).ip ?? 'inconnu';
-    const resultat = await this.authService.login(corps.email, corps.motDePasse, ip);
+    const userAgent = (req as { headers?: { 'user-agent'?: string } }).headers?.['user-agent'];
+    const resultat = await this.authService.login(corps.email, corps.motDePasse, ip, userAgent);
 
     (
       res as {

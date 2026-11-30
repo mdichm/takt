@@ -6,6 +6,7 @@ import {
   Get,
   Param,
   Query,
+  Req,
   Res,
   HttpCode,
   HttpStatus,
@@ -21,6 +22,8 @@ import { PRISMA } from '../common/di/prisma.token';
 import { PrismaClient } from '@takt/db';
 import { STOCKAGE_FICHIERS, type ContenuFichier } from '../common/di/stockage-fichiers.token';
 import { ExportUrlService } from './export-url.service';
+import { SECURITY_EVENT } from '../common/di/security-event.token';
+import { ISecurityEventEmitter } from '../common/di/security-event.token';
 
 /**
  * Controleur de telechargement des exports.
@@ -42,6 +45,8 @@ export class ExportDownloadController {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     @Inject(STOCKAGE_FICHIERS) private readonly stockage: any,
     private readonly exportUrlService: ExportUrlService,
+    @Inject(SECURITY_EVENT)
+    private readonly securityEvent: ISecurityEventEmitter,
   ) {}
 
   /** Telechargement d'un export via URL pre-signee. */
@@ -56,6 +61,9 @@ export class ExportDownloadController {
   async telecharger(
     @Param('id') id: string,
     @Query('token') token: string,
+    // any-justify: requete Express non typsee (nestjs sans @types/express)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    @Req() req: any,
     // any-justify: reponse Express non typsee (nestjs sans @types/express)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     @Res() res: any,
@@ -92,6 +100,18 @@ export class ExportDownloadController {
     if (!exportLigne.cheminFichier || exportLigne.cheminFichier.length === 0) {
       throw new NotFoundException('Export pas encore disponible');
     }
+
+    // Evenement de securite : telechargement d'export (EXPORT_DOWNLOAD)
+    await this.securityEvent.enregistrer('EXPORT_DOWNLOAD', {
+      ip: req.ip,
+      userAgent: req.headers?.['user-agent'],
+      details: {
+        exportId: exportLigne.id,
+        versionId: exportLigne.versionId,
+        format: exportLigne.format,
+        cheminFichier: exportLigne.cheminFichier,
+      },
+    });
 
     // 4. Lire le fichier depuis le stockage
     let contenu: ContenuFichier;
