@@ -762,7 +762,7 @@ TICKETS: List[Ticket] = [
         lot="L10",
         titre="Implémenter les notifications in-app (SSE) et email",
         sp=8,
-        status="À faire",
+        status="En cours",
         deps=['TAKT-L02-05', 'TAKT-L03-03'],
         exigences=['EX-NOT-01', 'EX-NOT-02', 'EX-NOT-03', 'WORKFLOW_METIER §9', 'ST_TAKT §1.2', 'TE-ARCH-05'],
     ),
