@@ -46,6 +46,9 @@ model Utilisateur {
   departementId  String?  @db.Uuid
   estActif       Boolean   @default(true)
   motDePasseHash String?    // hash Argon2id du mot de passe (nullable : comptes externes/SSO)
+  // Préférences de notification (TAKT-L10-05)
+  notificationsEmail Boolean @default(true)
+  notificationsInApp Boolean @default(true)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -56,7 +59,7 @@ model Utilisateur {
   bails                 BailEdition[]     // baux d'édition détenus par cet utilisateur (TAKT-L06-07)
   journalAudit          JournalAudit[]
   securityEvents        SecurityEvent[]    // événements de sécurité liés (L11-01)
-  notifications         Notification[]      // notifications in-app (TAKT-L05-05)
+  notifications         Notification[]      // notifications in-app (TAKT-L10-05)
   versionsPubliees      Version[]           // versions dont cet utilisateur est l'auteur de publication
 
   @@index([email])
@@ -908,6 +911,8 @@ model Notification {
   titre         String
   message       String
   lue           Boolean  @default(false)
+  luAt          DateTime?  // date de lecture (TAKT-L10-05)
+  payload       Json?    // métadonnées optionnelles (motif de rejet, versionId, etc.) (TAKT-L10-05)
   createdAt     DateTime @default(now())
 
   utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)

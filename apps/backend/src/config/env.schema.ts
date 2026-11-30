@@ -43,6 +43,14 @@ export const EnvSchema = z.object({
 
   // -- pg-boss (file de jobs PostgreSQL) --------------------------------------
   PGBOSS_DATABASE_URL: z.string().min(1, 'URL de connexion pg-boss absente'),
+
+  // -- SMTP (emails institutionnels, TAKT-L10-05) ----------------------------
+  SMTP_HOST: z.string().default('localhost'),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(25),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASSWORD: z.string().default(''),
+  SMTP_FROM: z.string().default('TAKT <noreply@takt.internal>'),
+  SMTP_TLS: z.coerce.boolean().default(false),
 });
 
 /** Configuration applicative validée, telle qu'exposée par `ConfigService`. */
