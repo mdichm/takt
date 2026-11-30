@@ -3,11 +3,29 @@
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { NotificationsService } from './notifications.service';
+import { PrismaClient } from '@takt/db';
 import { EventsHubService } from '../events/events-hub.service';
 
 const utilisateurId = '11111111-1111-4111-8111-111111111111';
 
-function creerPrismaMock(notifications: unknown[]) {
+type PrismaNotificationMock = {
+  findMany: ReturnType<typeof vi.fn>;
+  count: ReturnType<typeof vi.fn>;
+  findUnique: ReturnType<typeof vi.fn>;
+  update: ReturnType<typeof vi.fn>;
+  updateMany: ReturnType<typeof vi.fn>;
+};
+
+type PrismaMock = {
+  $transaction: ReturnType<typeof vi.fn>;
+  notification: PrismaNotificationMock;
+};
+
+type EventsHubMock = {
+  publier: ReturnType<typeof vi.fn>;
+};
+
+function creerPrismaMock(notifications: unknown[]): PrismaMock {
   return {
     $transaction: vi.fn().mockImplementation(async (appels: Promise<unknown>[]) => {
       return Promise.all(appels);
@@ -19,19 +37,19 @@ function creerPrismaMock(notifications: unknown[]) {
       update: vi.fn(),
       updateMany: vi.fn().mockResolvedValue({ count: notifications.length }),
     },
-  } as unknown;
+  };
 }
 
-function creerEventsHubMock() {
+function creerEventsHubMock(): EventsHubMock {
   return {
     publier: vi.fn(),
-  } as unknown;
+  };
 }
 
 describe('NotificationsService (TAKT-L10-05)', () => {
   let service: NotificationsService;
-  let prisma: ReturnType<typeof creerPrismaMock>;
-  let eventsHub: ReturnType<typeof creerEventsHubMock>;
+  let prisma: PrismaMock;
+  let eventsHub: EventsHubMock;
 
   beforeEach(() => {
     const notifications = [
@@ -49,7 +67,10 @@ describe('NotificationsService (TAKT-L10-05)', () => {
     ];
     prisma = creerPrismaMock(notifications);
     eventsHub = creerEventsHubMock();
-    service = new NotificationsService(prisma as any, eventsHub as any);
+    service = new NotificationsService(
+      prisma as unknown as PrismaClient,
+      eventsHub as unknown as EventsHubService,
+    );
   });
 
   it('liste les notifications avec pagination', async () => {
@@ -78,7 +99,7 @@ describe('NotificationsService (TAKT-L10-05)', () => {
   });
 
   it('marque une notification comme lue et retourne true', async () => {
-    (prisma.notification.findUnique as any).mockResolvedValue({
+    prisma.notification.findUnique.mockResolvedValue({
       id: 'n1',
       utilisateurId,
     });
@@ -93,7 +114,7 @@ describe('NotificationsService (TAKT-L10-05)', () => {
   });
 
   it('retourne false si la notification appartient a un autre utilisateur', async () => {
-    (prisma.notification.findUnique as any).mockResolvedValue({
+    prisma.notification.findUnique.mockResolvedValue({
       id: 'n1',
       utilisateurId: 'autre-utilisateur',
     });
