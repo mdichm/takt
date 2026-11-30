@@ -482,6 +482,9 @@ export class UsersService {
         nom: true,
         prenom: true,
         estActif: true,
+        // Préférences de notification (TAKT-L10-05)
+        notificationsEmail: true,
+        notificationsInApp: true,
         createdAt: true,
         updatedAt: true,
         role: { select: { code: true } },
@@ -504,6 +507,9 @@ export class UsersService {
       departementId: utilisateur.departement?.id ?? null,
       departementCode: utilisateur.departement?.code ?? null,
       estActif: utilisateur.estActif,
+      // Préférences de notification (TAKT-L10-05)
+      notificationsEmail: utilisateur.notificationsEmail,
+      notificationsInApp: utilisateur.notificationsInApp,
       createdAt: utilisateur.createdAt,
       updatedAt: utilisateur.updatedAt,
     };
@@ -517,6 +523,9 @@ export class UsersService {
       prenom?: string;
       email?: string;
       departementId?: string | null;
+      // Préférences de notification (TAKT-L10-05)
+      notificationsEmail?: boolean;
+      notificationsInApp?: boolean;
     },
     contexte: { utilisateurIdDemandeur: string },
   ) {
@@ -572,11 +581,16 @@ export class UsersService {
       prenom?: string;
       email?: string;
       departementId?: string | null;
+      notificationsEmail?: boolean;
+      notificationsInApp?: boolean;
     } = {};
     if (donnees.nom !== undefined) miseAJour.nom = donnees.nom;
     if (donnees.prenom !== undefined) miseAJour.prenom = donnees.prenom;
     if (donnees.email !== undefined) miseAJour.email = donnees.email;
     if (donnees.departementId !== undefined) miseAJour.departementId = donnees.departementId;
+    // Préférences de notification (TAKT-L10-05)
+    if (donnees.notificationsEmail !== undefined) miseAJour.notificationsEmail = donnees.notificationsEmail;
+    if (donnees.notificationsInApp !== undefined) miseAJour.notificationsInApp = donnees.notificationsInApp;
 
     const modifie = await this.prisma.utilisateur.update({
       where: { id: utilisateurId },
@@ -587,6 +601,9 @@ export class UsersService {
         nom: true,
         prenom: true,
         estActif: true,
+        // Préférences de notification (TAKT-L10-05)
+        notificationsEmail: true,
+        notificationsInApp: true,
         createdAt: true,
         updatedAt: true,
         role: { select: { code: true } },
@@ -616,6 +633,9 @@ export class UsersService {
       departementId: modifie.departement?.id ?? null,
       departementCode: modifie.departement?.code ?? null,
       estActif: modifie.estActif,
+      // Préférences de notification (TAKT-L10-05)
+      notificationsEmail: modifie.notificationsEmail,
+      notificationsInApp: modifie.notificationsInApp,
       createdAt: modifie.createdAt,
       updatedAt: modifie.updatedAt,
     };

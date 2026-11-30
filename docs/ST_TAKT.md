@@ -160,7 +160,7 @@
 
 | Table                    | Description                                                   | Clé primaire | Contraintes clés                                                                              |
 | ------------------------ | ------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------- |
-| `Utilisateur`            | Comptes applicatifs (admin, gest, rdep, dir)                  | `id` (UUID)  | email unique, rôle, département_id (nullable), motDePasseHash (argon2id, nullable)            |
+| `Utilisateur`            | Comptes applicatifs (admin, gest, rdep, dir)                  | `id` (UUID)  | email unique, rôle, département_id (nullable), motDePasseHash (argon2id, nullable), notificationsEmail (booléen), notificationsInApp (booléen) |
 | `Role`                   | Référentiel des rôles                                         | `id` (UUID)  | code unique (`admin`, `gest`, `rdep`, `dir`)                                                  |
 | `Departement`            | Référentiel des départements                                  | `id` (UUID)  | code unique, libellé                                                                          |
 | `AnneeUniversitaire`     | Années académiques                                            | `id` (UUID)  | libellé unique, dates début/fin                                                               |
@@ -334,6 +334,9 @@ model JournalAudit {
 | Générations  | `/api/v1/generations/:id/select`    | POST             | Sélection d'un scénario                     | `zScenarioSelect` |
 | Exports      | `/api/v1/exports`                   | GET/POST         | Liste / lancement d'un export               | `zExport`         |
 | Audit        | `/api/v1/audit`                     | GET              | Journal d'audit (filtres)                   | `zAudit`          |
+| Notifications| `/api/v1/notifications`             | GET              | Liste paginée des notifications utilisateur | `zNotificationParams` |
+| Notifications| `/api/v1/notifications/:id/lue`     | PATCH            | Marquer une notification lue / non lue      | `zNotificationLue` |
+| Notifications| `/api/v1/notifications/lu-tout`     | PATCH            | Marquer toutes les notifications lues       | `zNotificationLue` |
 
 ### 3.3 Enveloppe de réponse
 

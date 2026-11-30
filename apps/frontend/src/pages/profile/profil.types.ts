@@ -17,6 +17,9 @@ export interface ProfilUtilisateur {
   readonly departementId: string | null;
   readonly departementCode: string | null;
   readonly estActif: boolean;
+  // Préférences de notification (TAKT-L10-05)
+  readonly notificationsEmail: boolean;
+  readonly notificationsInApp: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -30,6 +33,9 @@ export interface DonneesProfilUpdate {
   readonly prenom?: string;
   readonly email?: string;
   readonly departementId?: string | null;
+  // Préférences de notification (TAKT-L10-05)
+  readonly notificationsEmail?: boolean;
+  readonly notificationsInApp?: boolean;
 }
 
 /**
