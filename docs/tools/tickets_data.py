@@ -798,7 +798,7 @@ TICKETS: List[Ticket] = [
         lot="L11",
         titre="Mettre en place le monitoring (Prometheus, Grafana, Alertmanager)",
         sp=8,
-        status="À faire",
+        status="En cours",
         deps=['TAKT-L01-06', 'TAKT-L07-05'],
         exigences=['SPEC_MONITORING §2–§10', 'PLAN_MACRO E5.3', 'GG-11'],
     ),
