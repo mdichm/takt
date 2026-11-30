@@ -6,7 +6,8 @@ import { PRISMA } from '../common/di/prisma.token';
 import { PrismaClient } from '@takt/db';
 import { CODES_ERREUR_API, ApiError } from '../common/http/api-error';
 import { AuditService } from '../audit/audit.service';
-import type { VersionInput, VersionListFilters, VersionParams } from '@takt/contracts';
+import { VersionDuplicateService } from './duplicate';
+import type { VersionInput, VersionListFilters, VersionParams, DuplicationVersion } from '@takt/contracts';
 
 /**
  * Service de gestion des versions de planning.
@@ -23,6 +24,7 @@ export class VersionsService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(AuditService) private readonly auditService: AuditService,
+    @Inject(VersionDuplicateService) private readonly versionDuplicateService: VersionDuplicateService,
   ) {}
 
   /** Verifie qu'une version n'est pas publiee (immuabilite EX-PRI-02). */
@@ -193,8 +195,19 @@ export class VersionsService {
     return version;
   }
 
-  /** Duplique une version archivée (etat {@code archive} -> nouvel etat {@code initial}). */
-  async dupliquer(id: string, utilisateurId: string) {
+  /**
+   * Duplique une version archivée (etat {@code archive} -> nouvel etat {@code initial}).
+   *
+   * Lorsque `cible` est fourni (nouvelle année/semestre), la délégation est faite
+   * à `VersionDuplicateService` qui copie le squelette pédagogique complet.
+   * Lorsque `cible` est omis, le comportement historique est conservé (même
+   * semestre, version vide) pour la rétrocompatibilité.
+   */
+  async dupliquer(id: string, utilisateurId: string, cible?: DuplicationVersion) {
+    if (cible) {
+      return this.versionDuplicateService.dupliquer(id, cible, utilisateurId);
+    }
+
     const source = await this.prisma.version.findUnique({
       where: { id },
       select: { id: true, semestreId: true, anneeId: true, etat: true },

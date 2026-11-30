@@ -4243,6 +4243,8 @@ paths:
       responses:
         '201':
           description: Version dupliquee
+        '400':
+          description: Requête invalide
         '401':
           description: Non authentifié
         '403':
@@ -4254,6 +4256,26 @@ paths:
       security:
         - bearerAuth: []
       summary: Duplique une version archivee
+      tags:
+        - Versions
+  /api/v1/versions/{id}/dupliquer/apercu:
+    get:
+      operationId: VersionsController_apercu
+      parameters: []
+      responses:
+        '200':
+          description: Aperçu du volume à dupliquer
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+        '404':
+          description: Version introuvable
+        '409':
+          description: Conflit (source non archivée)
+      security:
+        - bearerAuth: []
+      summary: Aperçu du volume à dupliquer pour une version archivée
       tags:
         - Versions
   /api/v1/versions/{id}/transition:

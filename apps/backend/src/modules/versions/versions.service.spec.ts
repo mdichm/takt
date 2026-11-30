@@ -6,6 +6,7 @@ import { PrismaClient } from '@takt/db';
 import { CODES_ERREUR_API } from '../common/http/api-error';
 import { AuditService } from '../audit/audit.service';
 import { VersionsService } from './versions.service';
+import { VersionDuplicateService } from './duplicate';
 
 const UTILISATEUR_ID = '11111111-1111-4111-8111-111111111111';
 const SEMESTRE_ID = '66666666-6666-6666-6666-666666666666';
@@ -32,17 +33,27 @@ function creerService(prisma: ReturnType<typeof creerPrismaMock>) {
     record: vi.fn().mockResolvedValue({}),
   } as unknown as AuditService;
 
-  return { service: new VersionsService(prisma, auditService), auditService };
+  const versionDuplicateService = {
+    dupliquer: vi.fn(),
+    apercu: vi.fn(),
+  } as unknown as VersionDuplicateService;
+
+  return {
+    service: new VersionsService(prisma, auditService, versionDuplicateService),
+    auditService,
+    versionDuplicateService,
+  };
 }
 
 describe('VersionsService', () => {
   let prisma: ReturnType<typeof creerPrismaMock>;
   let service: VersionsService;
   let auditService: AuditService;
+  let versionDuplicateService: VersionDuplicateService;
 
   beforeEach(() => {
     prisma = creerPrismaMock();
-    ({ service, auditService } = creerService(prisma));
+    ({ service, auditService, versionDuplicateService } = creerService(prisma));
 
     (prisma.semestre.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: SEMESTRE_ID,
@@ -179,6 +190,34 @@ describe('VersionsService', () => {
       await expect(service.dupliquer(VERSION_ID, UTILISATEUR_ID)).rejects.toMatchObject({
         code: CODES_ERREUR_API.CONFLICT,
       });
+    });
+
+    it("délègue à VersionDuplicateService quand une cible est fournie", async () => {
+      const cible = {
+        libelleAnnee: '2026-2027',
+        numeroSemestre: 2,
+        dateDebutAnnee: '2026-09-01',
+        dateFinAnnee: '2027-08-31',
+        dateDebutSemestre: '2027-02-01',
+        dateFinSemestre: '2027-07-31',
+      };
+      const resultatAttendu = {
+        id: 'nouvelle-version-id',
+        semestreId: '99999999-9999-9999-9999-999999999999',
+        anneeId: '88888888-8888-8888-8888-888888888888',
+        etat: 'initial',
+        snapshotId: null,
+        datePublication: null,
+        publiePar: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      (versionDuplicateService.dupliquer as ReturnType<typeof vi.fn>).mockResolvedValue(resultatAttendu);
+
+      const resultat = await service.dupliquer(VERSION_ID, UTILISATEUR_ID, cible);
+
+      expect(resultat).toBe(resultatAttendu);
+      expect(versionDuplicateService.dupliquer).toHaveBeenCalledWith(VERSION_ID, cible, UTILISATEUR_ID);
     });
   });
 });

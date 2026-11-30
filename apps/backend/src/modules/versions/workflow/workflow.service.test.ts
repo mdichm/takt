@@ -343,6 +343,19 @@ describe('WorkflowService (TAKT-L06-02)', () => {
             contexte.typeMotif = 'pedagogique';
           }
 
+          if (regle.action === 'nouvelleVersionArchive') {
+            // `nouvelleVersionArchive` ne mutent plus l'archive via transitionner :
+            // l'endpoint dédié POST /versions/:id/dupliquer doit être utilisé.
+            return expect(
+              service.transitionner(
+                VERSION_ID,
+                regle.action as ActionTransition,
+                role as RoleCode,
+                contexte,
+                UTILISATEUR_ID,
+              ),
+            ).rejects.toMatchObject({ code: 'WORKFLOW_INVALID_TRANSITION' });
+          }
           return service
             .transitionner(
               VERSION_ID,
