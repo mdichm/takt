@@ -807,7 +807,7 @@ TICKETS: List[Ticket] = [
         lot="L11",
         titre="Configurer la gestion des secrets (SOPS + age, Docker secrets)",
         sp=6,
-        status="À faire",
+        status="En cours",
         deps=['TAKT-L01-06', 'TAKT-L00-04'],
         exigences=['SPEC_SECRETS.md', 'GG-11', 'PLAN_MACRO G4'],
     ),
