@@ -57,6 +57,21 @@ export const zSecurityEventEntree = z.object({
 
 export type SecurityEventEntree = z.infer<typeof zSecurityEventEntree>;
 
+/**
+ * Type d'événement de sécurité (exigences EX-SEC-01, TAKT-L10-06).
+ * Liste fermée des 6 types métier émises par le journal de sécurité.
+ */
+export const zTypeEvenementSecurite = z.enum([
+  'LOGIN_FAILED',
+  'LOGIN_SUCCESS',
+  'PASSWORD_CHANGED',
+  'ROLE_CHANGED',
+  'FORCE_LOCK_RELEASE',
+  'EXPORT_DOWNLOAD',
+]);
+
+export type TypeEvenementSecurite = z.infer<typeof zTypeEvenementSecurite>;
+
 /** Filtres pour les événements de sécurité. */
 export const zSecurityEventFiltres = zPaginationQuery
   .merge(zSearchFilter)

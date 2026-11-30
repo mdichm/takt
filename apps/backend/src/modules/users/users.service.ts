@@ -10,6 +10,8 @@ import { CODES_ERREUR_API, ApiError } from '../common/http/api-error';
 import { appliquerFiltreDepartement } from '../common/rbac/filtre-departement.util';
 import { AuditService } from '../audit/audit.service';
 import { PasswordService } from '../auth/password.service';
+import { SECURITY_EVENT } from '../common/di/security-event.token';
+import { ISecurityEventEmitter } from '../common/di/security-event.token';
 
 /**
  * Service de gestion des utilisateurs et de leurs rôles.
@@ -26,6 +28,8 @@ export class UsersService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(AuditService) private readonly auditService: AuditService,
     @Inject(PasswordService) private readonly passwordService: PasswordService,
+    @Inject(SECURITY_EVENT)
+    private readonly securityEvent: ISecurityEventEmitter,
   ) {}
 
   /** Rôle administrateur, protégé contre la désactivation par soi-même. */
@@ -327,6 +331,13 @@ export class UsersService {
         modifiePar: donnees.utilisateurIdModifiePar,
       },
     });
+
+    if (donnees.roleId !== undefined) {
+      await this.securityEvent.enregistrer('ROLE_CHANGED', {
+        utilisateurId: donnees.utilisateurIdModifiePar,
+        details: { utilisateurId: id, nouveauRoleId: donnees.roleId },
+      });
+    }
 
     this.logger.log(`Utilisateur modifi\u00e9 : ${miseAJour.email}`);
     return {
@@ -696,6 +707,11 @@ export class UsersService {
       entite: 'Utilisateur',
       entiteId: utilisateurId,
       metadonnees: { email: utilisateur.email },
+    });
+
+    await this.securityEvent.enregistrer('PASSWORD_CHANGED', {
+      utilisateurId,
+      details: { email: utilisateur.email },
     });
 
     this.logger.log(`Mot de passe changé : ${utilisateur.email}`);

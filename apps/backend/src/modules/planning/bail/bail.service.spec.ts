@@ -91,7 +91,10 @@ describe('BailService (TAKT-L06-07)', () => {
   beforeEach(() => {
     vi.useFakeTimers().setSystemTime(maintenant);
     prisma = creerMockPrisma();
-    service = new BailService(prisma as unknown as PrismaClient);
+    // any-justify: double de test pour l'emetteur d'evenements de securite
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const securityEvent: any = { enregistrer: vi.fn().mockResolvedValue('evt-1') };
+    service = new BailService(prisma as unknown as PrismaClient, securityEvent);
     vi.spyOn(Date, 'now').mockReturnValue(maintenant.getTime());
     prisma.configSysteme.findFirst.mockResolvedValue(null);
   });

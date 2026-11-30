@@ -37,7 +37,8 @@ Les frontières externes sont isolées derrière des tokens NestJS définis dans
 
 - `SOLVEUR` pour le solveur CP-SAT ;
 - `SMTP` pour le transport d’e-mail ;
-- `STOCKAGE_FICHIERS` pour les exports et fichiers dérivés.
+- `STOCKAGE_FICHIERS` pour les exports et fichiers dérivés ;
+- `SECURITY_EVENT` pour l’émission d’événements de sécurité (journal asynchrone sur la file pg-boss `security.event`, avec écriture directe en fallback). L’implémentation `SecurityEventService` est fournie par le module `audit`, déclaré `@Global()` et lié à ce token via `useExisting`, afin que les modules `auth`, `users`, `planning` et `exports` puissent l’injecter sans importer `audit` (pas de cycle de dépendances).
 
 Chaque token est associé à un contrat TypeScript minimal. Les implémentations
 réelles seront fournies par des adaptateurs dédiés ; les tests utilisent des
@@ -90,3 +91,19 @@ Le module `RbacModule` (`common/rbac/rbac.module.ts`) regroupe `RolesGuard`,
 `DepartmentScopeGuard` et `VersionStateGuard`. `JwtAuthGuard` est fourni par
 le module `auth` (qui possède `TokenService`) afin de respecter la règle de
 dépendance : `common` ne doit pas importer `auth`.
+
+## Journal d'audit et journal de sécurité (ticket TAKT-L10-06)
+
+Le module `AuditModule` est déclaré `@Global()` : son provider `SecurityEventService` et le token `SECURITY_EVENT` sont accessibles depuis n’importe quel module sans import direct d’`audit`, préservant ainsi l’acyclicité du graphe de dépendances.
+
+| Composant                          | Rôle                                                                                           |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `SecurityEventService`             | Implémente `ISecurityEventEmitter` ; écrit les événements sur pg-boss (`security.event`) avec écriture directe en fail-safe |
+| `AuditReadService.listerSecurite`  | Lecture paginée des événements `SecurityEvent` (réservée au rôle `admin`)                      |
+| `AuditReadService.purgeDonneesAnciennes` | Purge les entrées de plus de 5 ans dans `JournalAudit` et `SecurityEvent` (rétention EX-DAT-05) |
+| `AuditReadService.exporterCsv`     | Export CSV des entrées `JournalAudit` (lots de 1 000)                                          |
+
+Les 6 types d’événements de sécurité sont définis par le schéma Zod partagé `zTypeEvenementSecurite` dans `@takt/contracts` :
+`LOGIN_FAILED`, `LOGIN_SUCCESS`, `PASSWORD_CHANGED`, `ROLE_CHANGED`, `FORCE_LOCK_RELEASE`, `EXPORT_DOWNLOAD`.
+
+Aucune donnée sensible (mot de passe, hash, jeton) ne doit figurer dans le champ `details` (JSONB) des événements de sécurité.

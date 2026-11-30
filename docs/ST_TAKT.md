@@ -490,15 +490,17 @@ La couverture 100 % signifie que chaque séance planifiée correspond à une aff
 | `publie`      | Voir, exporter, archiver                  | Voir, exporter    | Voir, exporter    | Tous            |
 | `archive`     | Voir                                      | Voir              | Voir              | Tous, réactiver |
 
-### 5.4 Journal d'audit
+### 5.4 Journal d'audit et journal de sécurité
 
 | Élément          | Description                                                                               |
 | ---------------- | ----------------------------------------------------------------------------------------- |
-| Entités auditées | `Version`, `Seance`, `VerrouSeance`, `Generation`, `Export`, `Utilisateur`                |
+| Entités auditées | `Version`, `Seance`, `VerrouSeance`, `Generation`, `Export`, `Utilisateur` (`JournalAudit`) |
+| Journal de sécurité | `SecurityEvent` : `LOGIN_FAILED`, `LOGIN_SUCCESS`, `PASSWORD_CHANGED`, `ROLE_CHANGED`, `FORCE_LOCK_RELEASE`, `EXPORT_DOWNLOAD` |
 | Actions auditées | `CREATE`, `UPDATE`, `DELETE`, `TRANSITION`, `LOCK`, `UNLOCK`, `EXPORT`, `LOGIN`, `LOGOUT` |
 | Champs           | `action`, `horodatage`, `utilisateur_id`, `entite`, `entite_id`, `metadonnees` (JSONB)    |
-| Immutabilité     | Pas de DELETE, pas de UPDATE sur `JournalAudit`                                           |
-| Rétention        | 3 ans minimum                                                                             |
+| Immutabilité     | Pas de DELETE, pas de UPDATE sur `JournalAudit` ; `SecurityEvent` en insertion seule      |
+| Rétention        | 5 ans minimum (purge via `AuditReadService.purgeDonneesAnciennes`)                        |
+
 
 ### 5.5 Sécurité réseau et hébergement
 
