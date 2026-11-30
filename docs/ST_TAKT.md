@@ -48,6 +48,7 @@
 | Authentification     | argon2id + JWT                  | —            | Accès court 15 min + refresh rotatif 7 j                |
 | Notifications        | SMTP institutionnel             | `cck.rnu.tn` | E-mails institutionnels                                 |
 | Exports              | ExcelJS + Playwright/Chromium   | —            | XLSX, rendu HTML → PDF                                  |
+| Métriques applicatives | prom-client                | 15.x         | Exposition `/metrics`, histogrammes, format d’exposition Prometheus (GG-02 validé pour TAKT-L11-02) |
 
 ### 0.2 Décisions structurantes
 
