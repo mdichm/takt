@@ -86,6 +86,7 @@ describe('Journal de sécurité : login / login échoué (TAKT-L10-06)', () => {
   });
 
   afterAll(async () => {
+    await prisma.sessionRefresh.deleteMany({ where: { utilisateurId: idUtilisateur } });
     await prisma.utilisateur.delete({ where: { id: idUtilisateur } });
     await prisma.role.deleteMany({ where: { code: 'gest', libelle: 'Gestionnaire' } });
     await prisma.$disconnect();
