@@ -13,9 +13,11 @@ import { join } from 'node:path';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { PRISMA } from '../../common/di/prisma.token';
+import { SECURITY_EVENT } from '../../common/di/security-event.token';
 import { Reflector } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { CommonModule } from '../../common/common.module';
+import { AuditModule } from '../../audit/audit.module';
 import { BailModule } from './bail.module';
 
 const DOSSIER_CLES = mkdtempSync(join(tmpdir(), 'takt-bail-int-jwt-'));
@@ -87,8 +89,11 @@ describe('Bail d edition (integration, TAKT-L06-07)', () => {
     };
 
     const moduleRef = await Test.createTestingModule({
-      imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: [] }), CommonModule, BailModule],
-      providers: [Reflector],
+      imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: [] }), CommonModule, AuditModule, BailModule],
+      providers: [
+        Reflector,
+        { provide: SECURITY_EVENT, useValue: { enregistrer: () => {} } },
+      ],
     })
       .overrideProvider(PRISMA)
       .useValue(creerPrismaClient(DATABASE_URL_TEST))

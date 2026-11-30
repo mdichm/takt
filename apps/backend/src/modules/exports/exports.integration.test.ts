@@ -15,6 +15,7 @@ import request, { Agent } from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { creerPrismaClient } from '@takt/db';
 import { PRISMA } from '../common/di/prisma.token';
+import { SECURITY_EVENT } from '../common/di/security-event.token';
 import { hash as hacherArgon2 } from 'argon2';
 import { ExportsController } from './exports.controller';
 import { ExportDownloadController } from './export-download.controller';
@@ -101,6 +102,7 @@ describe('POST /api/v1/exports + GET /api/v1/exports/:id/telechargement (TAKT-L1
         { provide: VERIFICATEUR_JWT, useValue: {
           verifier: () => ({ sub: idUtilisateur ?? 'test-user', role: 'gest', departementIds: [] }),
         } },
+        { provide: SECURITY_EVENT, useValue: { enregistrer: () => {} } },
       ],
     }).compile();
     application = moduleRef.createNestApplication();

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { creerPrismaClient, PrismaClient } from '@takt/db';
 import { hash as hacherArgon2 } from 'argon2';
 import { UsersService } from './users.service';
@@ -26,7 +26,10 @@ describe('UsersService - profil (integration, TAKT-L09-03)', () => {
     prisma = creerPrismaClient(DATABASE_URL_TEST);
     const passwordService = new PasswordService();
     const auditService = new AuditService(prisma);
-    service = new UsersService(prisma, auditService, passwordService);
+    // any-justify: double de test pour l'emetteur d'evenements de securite
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const securityEvent: any = { enregistrer: vi.fn().mockResolvedValue('evt-1') };
+    service = new UsersService(prisma, auditService, passwordService, securityEvent);
 
     const role = await prisma.role.create({
       data: { code: 'gest', libelle: 'Gestionnaire' },
