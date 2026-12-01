@@ -62,8 +62,9 @@ cp .env.example .env.local
 ┌─────────────────────────────────────────────────────────────┐
 │  Serveur de déploiement                                      │
 │  /opt/takt/secrets/                                          │
-│  ├── jwt_access_secret.txt          (644, root:root)        │
-│  ├── jwt_refresh_secret.txt         (644, root:root)        │
+│  ├── jwt/                                                     │
+│  │   ├── active.private.pem     (600, root:root)           │
+│  │   └── active.public.pem     (644, root:root)            │
 │  ├── database_url.txt               (644, root:root)        │
 │  ├── postgres_password.txt          (644, root:root)        │
 │  ├── smtp_password.txt              (644, root:root)        │
