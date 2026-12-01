@@ -10,7 +10,7 @@ FAILED=0
 echo "🔍 Vérification du .gitignore..."
 
 for pattern in "${CASES[@]}"; do
-    if grep -q "^${pattern}$" .gitignore 2>/dev/null; then
+    if grep -qE "^${pattern}(/)?$" .gitignore 2>/dev/null; then
         echo "  ✅ $pattern ignoré"
     else
         echo "  ❌ $pattern NON ignoré"

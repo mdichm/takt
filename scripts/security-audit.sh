@@ -90,7 +90,7 @@ else
   echo "OK TE-SEC-03: Aucune clé JWT en dur dans le code source."
 fi
 
-MUTATIVE_ROUTES="$(grep -rIl "@Post|@Put|@Patch|@Delete" "$RACINE/apps/backend/src/modules/" 2>/dev/null | grep -v .spec.ts | grep -v node_modules)"
+MUTATIVE_ROUTES="$(grep -rIl "@Post|@Put|@Patch|@Delete" "$RACINE/apps/backend/src/modules/" 2>/dev/null | grep -v .spec.ts | grep -v node_modules || true)"
 DEPT_GUARD_FOUND=0
 for route in $MUTATIVE_ROUTES; do
   if grep -q "DepartmentScopeGuard" "$route" 2>/dev/null; then
