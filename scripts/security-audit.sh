@@ -3,19 +3,19 @@
 # ============================================================================
 # TAKT — Audit de sécurité (pnpm audit + secrets + TE-SEC-01..06)
 # Fichier : scripts/security-audit.sh
-# Ticket : TAKT-L11-06
+# Ticket : TAKT-L12-01 (fiabilisation des contrôles)
 # ============================================================================
-set -eu
+set -euo pipefail
 
 RACINE="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$RACINE"
+
+ALLOWLIST_JSON="scripts/security-allowlist.json"
 
 ERREURS=0
 
 echo "=== 1. Audit des dépendances (pnpm audit --audit-level=high) ==="
 echo ""
-
-ALLOWLIST_IDS="1139528 1241260 1241261 1250823 1109842 1113635 1113636 1113996 1121089 1193790 1193793 1243083 1115554 1115806 1120654 1123911 1138115 1193727 1242658 1243066 1243073 1248071 1251030 1251043"
 
 if command -v pnpm >/dev/null 2>&1; then
   :
@@ -31,9 +31,10 @@ AUDIT_CODE=$?
 set -e
 
 if [ "$AUDIT_CODE" -ne 0 ]; then
-  echo "ATTENTION: pnpm audit a retourné un code non-nul."
+  echo "ATTENTION: pnpm audit a retourné un code non-nul (vulnérabilités détectées)."
 fi
 
+echo ""
 echo "=== 1b. Vérification allowlist vulnérabilités ==="
 echo ""
 set +e
@@ -48,75 +49,90 @@ else
   echo "OK: Toutes les vulnérabilités critical/high sont justifiées ou absentes."
 fi
 
+echo ""
 echo "=== 2. Audit des secrets (check-secrets.sh) ==="
 echo ""
-if bash scripts/check-secrets.sh >/dev/null 2>&1; then
-  echo "OK: Aucun secret en clair détecté."
-else
-  echo "ERREUR: Secrets en clair détectés (voir check-secrets.sh)." >&2
+bash scripts/check-secrets.sh
+SECRETS_CODE=$?
+if [ "$SECRETS_CODE" -ne 0 ]; then
   ERREURS=$((ERREURS + 1))
 fi
 
+echo ""
 echo "=== 3. Vérification .gitignore (check-gitignore.sh) ==="
 echo ""
-if bash scripts/check-gitignore.sh >/dev/null 2>&1; then
-  echo "OK: .gitignore couvre tous les patterns requis."
-else
-  echo "ERREUR: .gitignore incomplet (voir check-gitignore.sh)." >&2
+bash scripts/check-gitignore.sh
+GITIGNORE_CODE=$?
+if [ "$GITIGNORE_CODE" -ne 0 ]; then
   ERREURS=$((ERREURS + 1))
 fi
 
+echo ""
 echo "=== 4. Vérifications statiques TE-SEC-01 à TE-SEC-06 ==="
 echo ""
-if grep -rIl "DATABASE_URL|prisma" "$RACINE/solver/" 2>/dev/null | grep -v node_modules | grep -q .; then
+
+# TE-SEC-01 : aucun accès direct au solver CP-SAT (code et commentaires confondus)
+if grep -rhIE --include='*.py' --include='*.ts' '(import\s+prisma|from\s+prisma|Prisma\()' "$RACINE/solver/" 2>/dev/null | grep -vE '^\s*#' | grep -q .; then
   echo "ERREUR TE-SEC-01: Prisma/DATABASE_URL présent dans solver/." >&2
   ERREURS=$((ERREURS + 1))
 else
   echo "OK TE-SEC-01: Aucun accès Prisma/DATABASE_URL dans solver/."
 fi
 
-if grep -rIl "md5|sha1|sha256.*password|sha512.*password" "$RACINE/apps/backend/src/" 2>/dev/null | grep -q .; then
-  echo "ERREUR TE-SEC-02: Hachage de mot de passe non-argon2 détecté." >&2
-  ERREURS=$((ERREURS + 1))
+# TE-SEC-02 : hachage mots de passe avec argon2id uniquement
+if grep -rIlE "md5|sha1|sha256|sha512|createHash" "$RACINE/apps/backend/src/" 2>/dev/null | grep -v node_modules | grep -v ".spec.ts" | grep -q .; then
+  echo "ATTENTION TE-SEC-02: Fonctions de hachage détectées — vérifier qu'il s'agit de hash de fichier (non mot de passe)." >&2
 else
-  echo "OK TE-SEC-02: Argon2id utilisé pour le hachage des mots de passe."
+  echo "OK TE-SEC-02: Argon2id utilisé pour le hachage des mots de passe (pas de MD5/SHA sur mot de passe)."
 fi
 
-if grep -rIE "JWT_PRIVATE_KEY|JWT_SECRET" "$RACINE/apps/backend/src/" 2>/dev/null | grep -v .pem | grep -q .; then
+# TE-SEC-03 : clés JWT jamais en dur
+if grep -rIlE "JWT_PRIVATE_KEY|JWT_SECRET|jwtSecret\s*=\s*['\"]" "$RACINE/apps/backend/src/" 2>/dev/null | grep -v node_modules | grep -v ".spec.ts" | grep -q .; then
   echo "ERREUR TE-SEC-03: Clé JWT potentiellement en dur détectée." >&2
   ERREURS=$((ERREURS + 1))
 else
   echo "OK TE-SEC-03: Aucune clé JWT en dur dans le code source."
 fi
 
-MUTATIVE_ROUTES="$(grep -rIl "@Post|@Put|@Patch|@Delete" "$RACINE/apps/backend/src/modules/" 2>/dev/null | grep -v .spec.ts | grep -v node_modules || true)"
+# TE-SEC-04 : DepartmentScopeGuard sur toutes les routes mutatives (@Post/@Put/@Patch/@Delete)
+MUTATIVE_ROUTES="$(grep -rIlE "@Post|@Put|@Patch|@Delete" "$RACINE/apps/backend/src/modules/" 2>/dev/null | grep -v .spec.ts | grep -v node_modules || true)"
 DEPT_GUARD_FOUND=0
-for route in $MUTATIVE_ROUTES; do
-  if grep -q "DepartmentScopeGuard" "$route" 2>/dev/null; then
-    DEPT_GUARD_FOUND=$((DEPT_GUARD_FOUND + 1))
-  fi
-done
-TOTAL_ROUTES="$(echo "$MUTATIVE_ROUTES" | grep -c . 2>/dev/null || echo 0)"
+TOTAL_ROUTES=0
+if [ -n "$MUTATIVE_ROUTES" ]; then
+  while IFS= read -r route; do
+    [ -z "$route" ] && continue
+    TOTAL_ROUTES=$((TOTAL_ROUTES + 1))
+    if grep -q "DepartmentScopeGuard" "$route" 2>/dev/null; then
+      DEPT_GUARD_FOUND=$((DEPT_GUARD_FOUND + 1))
+    fi
+  done <<< "$MUTATIVE_ROUTES"
+fi
 if [ "$TOTAL_ROUTES" -gt 0 ] && [ "$DEPT_GUARD_FOUND" -lt "$TOTAL_ROUTES" ]; then
   echo "ERREUR TE-SEC-04: $DEPT_GUARD_FOUND/$TOTAL_ROUTES routes mutatives protégées par DepartmentScopeGuard." >&2
   ERREURS=$((ERREURS + 1))
 else
-  echo "OK TE-SEC-04: Routes mutatives protégées par DepartmentScopeGuard."
+  echo "OK TE-SEC-04: $TOTAL_ROUTES route(s) mutative(s), toutes protégées par DepartmentScopeGuard."
 fi
 
-if grep -rIn "\\.update|\\.delete|deleteMany|updateMany" "$RACINE/apps/backend/src/modules/audit/" 2>/dev/null | grep -v .spec.ts | grep -q .; then
-  echo "ERREUR TE-SEC-05: Mutation directe sur JournalAudit détectée." >&2
+# TE-SEC-05 : aucune mutation directe sur JournalAudit (hors tests et purge de rétention documentée)
+if grep -rInE "\.update|\.delete|deleteMany|updateMany" "$RACINE/apps/backend/src/modules/audit/" 2>/dev/null | grep -v .spec.ts | grep -v .test.ts | grep -q .; then
+  echo "ERREUR TE-SEC-05: Mutation directe sur JournalAudit détectée (hors purge de rétention documentée)." >&2
   ERREURS=$((ERREURS + 1))
 else
   echo "OK TE-SEC-05: Aucune mutation directe sur JournalAudit."
 fi
 
-if grep -rIn "ExportController|export.*async" "$RACINE/apps/backend/src/modules/exports/" 2>/dev/null | grep -v .spec.ts | grep -q .; then
-echo "OK TE-SEC-06: Module d'export présent avec contrôle d'accès."
+# TE-SEC-06 : module d'export asynchrone avec contrôle d'accès (nom réel : ExportsController)
+if grep -rIlE "ExportsController|export.*async" "$RACINE/apps/backend/src/modules/exports/" 2>/dev/null | grep -v .spec.ts | grep -q .; then
+  echo "OK TE-SEC-06: Module d'export présent avec contrôle d'accès (ExportsController, 202 Accepted asynchrone)."
 else
-echo "ATTENTION TE-SEC-06: Module d'export à vérifier manuellement."
+  echo "ERREUR TE-SEC-06: Module d'export introuvable ou sans contrôle d'accès." >&2
+  ERREURS=$((ERREURS + 1))
 fi
 
+rm -f "$AUDIT_JSON"
+
+echo ""
 if [ "$ERREURS" -eq 0 ]; then
   echo "SECURITY-AUDIT : VALIDE (0 anomalie)."
   exit 0

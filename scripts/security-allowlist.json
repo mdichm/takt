@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "justification": "Vulnérabilités critical/high acceptées en attendant des mises à jour majeures (hors périmètre TAKT-L11-06). Chaque entrée est rattachée au ticket de suivi TAKT-L12-11 qui planifie les correctifs de dépendances.",
+  "echeance": "2027-06-30",
+  "entrees": [
+    { "id": 1139528, "module": "vitest", "severity": "critical", "justification": "Outil de tests (dev uniquement), pas d'exposition runtime. Correctif majeur (3.2.6) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1241260, "module": "tinypool", "severity": "critical", "justification": "Outil de tests Vitest (dev uniquement). Correctif majeur (2.1.1) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1241261, "module": "tinypool", "severity": "critical", "justification": "Outil de tests Vitest (dev uniquement). Correctif majeur (2.1.2) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1250823, "module": "cross-spawn", "severity": "critical", "justification": "Présent en dépendance de production (pnpm audit --prod). Utilisé par Vitest/eslint, pas d'exploitation directe applicative. Correctif majeur (7.1.0) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1109842, "module": "glob", "severity": "high", "justification": "Utilisé par Vitest/eslint (build). Pas d'exploitation directe applicative. Correctif majeur (10.5.0) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1113635, "module": "multer", "severity": "high", "justification": "Middleware upload fichier. Aucun endpoint d'upload exposé actuellement. Correctif majeur (2.x) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1113636, "module": "multer", "severity": "high", "justification": "Middleware upload fichier. Aucun endpoint d'upload exposé actuellement. Correctif majeur (2.x) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1113996, "module": "multer", "severity": "high", "justification": "Middleware upload fichier. Aucun endpoint d'upload exposé actuellement. Correctif majeur (2.x) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1121089, "module": "multer", "severity": "high", "justification": "Middleware upload fichier. Aucun endpoint d'upload exposé actuellement. Correctif majeur (2.x) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1193790, "module": "multer", "severity": "high", "justification": "Middleware upload fichier. Aucun endpoint d'upload exposé actuellement. Correctif majeur (2.x) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1193793, "module": "multer", "severity": "high", "justification": "Middleware upload fichier. Aucun endpoint d'upload exposé actuellement. Correctif majeur (2.x) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1243083, "module": "multer", "severity": "high", "justification": "Middleware upload fichier. Aucun endpoint d'upload exposé actuellement. Correctif majeur (2.x) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1115554, "module": "picomatch", "severity": "high", "justification": "Utilisé par Vite/eslint (build). Pas d'exploitation directe applicative. Correctif majeur (4.0.4) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1115806, "module": "lodash", "severity": "high", "justification": "Présent en dépendance de production (pnpm audit --prod). Utilisé par dépendances de build, pas d'exploitation directe applicative. Correctif majeur (4.18.0) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1120654, "module": "tmp", "severity": "high", "justification": "Utilisé par Vitest (tests). Pas d'exposition runtime. Correctif majeur (0.2.6) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1123911, "module": "js-yaml", "severity": "high", "justification": "Utilisé par dépendances de build/config. Pas d'exploitation directe applicative. Correctif majeur (4.3.0) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1138115, "module": "js-yaml", "severity": "high", "justification": "Utilisé par dépendances de build/config. Pas d'exploitation directe applicative. Correctif majeur (4.3.x) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1193727, "module": "js-yaml", "severity": "high", "justification": "Utilisé par dépendances de build/config. Pas d'exploitation directe applicative. Correctif majeur (4.3.2) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1242658, "module": "vite", "severity": "high", "justification": "Outil de build (dev). Pas d'exposition runtime. Correctif majeur (6.4.4) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1243066, "module": "zod", "severity": "high", "justification": "Présent en dépendance de production (pnpm audit --prod). Schéma de validation, pas de vecteur d'attaque exploitable dans l'usage actuel. Correctif majeur (4.x) à planifier — migration des contrats requise.", "ticket": "TAKT-L12-11" },
+    { "id": 1243073, "module": "body-parser", "severity": "high", "justification": "Présent en dépendance de production (pnpm audit --prod). Middleware Express, pas d'exploitation directe applicative connue. Correctif majeur (1.20.9) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1248071, "module": "effect", "severity": "high", "justification": "Bibliothèque fonctionnelle utilitaire. Pas d'exploitation directe applicative. Correctif majeur (3.22.1) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1251030, "module": "ws", "severity": "high", "justification": "WebSocket. Aucun endpoint WebSocket exposé actuellement. Correctif majeur (8.23.0) à planifier.", "ticket": "TAKT-L12-11" },
+    { "id": 1251043, "module": "react-router", "severity": "high", "justification": "Routage frontend. Pas d'exploitation directe applicative connue. Correctif majeur (7.x) à planifier — migration de routage requise.", "ticket": "TAKT-L12-11" }
+  ]
+}
