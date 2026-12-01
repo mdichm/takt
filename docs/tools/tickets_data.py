@@ -816,7 +816,7 @@ TICKETS: List[Ticket] = [
         lot="L11",
         titre="Finaliser le pipeline CI/CD complet (lint, typecheck, build, test, docker, deploy recette)",
         sp=10,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L01-07', 'TAKT-L11-02', 'TAKT-L11-03', 'TAKT-L09-13'],
         exigences=['PLAN_MACRO E5.4', 'TE-TEST-05', 'TESTS.md §8', '.github/workflows/ci.yml (existant à compléter)'],
     ),
