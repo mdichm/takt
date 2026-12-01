@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Tests unitaires du middleware de métriques HTTP
 // Fichier : apps/backend/src/instrumentation/http-metrics.middleware.spec.ts

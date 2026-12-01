@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — DTO de l'état de santé de l'API
 // Fichier : apps/backend/src/modules/common/health-status.dto.ts

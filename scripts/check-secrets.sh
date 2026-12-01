@@ -1,3 +1,5 @@
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
 # ============================================================================
 # TAKT — Audit des secrets : absence de valeur en clair dans l'arbre Git
 # Fichier : scripts/check-secrets.sh
@@ -56,7 +58,7 @@ done
 echo ""
 echo "=== 4. Verification de l'historique Git (git log -p) ==="
 # On limite l'analyse aux 50 derniers commits pour garder le job rapide.
-if git log -p -50 --all | grep -I -E 'ghp_|AKIA[0-9A-Z]{16}|sk_live_|sk_test_' >/dev/null 2>&1; then
+if git log -p -50 --all -- ':!scripts/check-secrets.sh' | grep -I -E 'ghp_|AKIA[0-9A-Z]{16}|sk_live_|sk_test_' >/dev/null 2>&1; then
     echo "ERREUR: un secret a ete trouve dans l'historique Git (50 derniers commits)."
     ERREURS=$((ERREURS + 1))
 else

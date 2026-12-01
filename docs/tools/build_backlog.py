@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
 """
 Génère les artefacts backlog (CSV, XLSX, JSON correspondance) depuis tickets_data.py.
 Appelé deux fois par ticket : au claim (En cours) et au ready (Terminé).

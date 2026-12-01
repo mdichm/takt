@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Schéma de validation de l'environnement
 // Fichier : apps/backend/src/config/env.schema.ts

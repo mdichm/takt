@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 import { Injectable, Inject } from '@nestjs/common';
 import { PrismaClient } from '@takt/db';
 import { CODES_ERREUR_API, ApiError } from '../common/http/api-error';

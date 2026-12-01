@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Décorateur de validation Zod par route
 // Fichier : apps/backend/src/modules/common/pipes/zod-validation.decorator.ts

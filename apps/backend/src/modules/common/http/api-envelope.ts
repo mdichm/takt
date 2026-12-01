@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Enveloppe de réponse API
 // Fichier : apps/backend/src/modules/common/http/api-envelope.ts

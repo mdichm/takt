@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Résolution des secrets (fichiers *_FILE et variables d'environnement)
 // Fichier : apps/backend/src/config/secrets.ts

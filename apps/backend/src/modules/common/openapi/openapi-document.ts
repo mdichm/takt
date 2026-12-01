@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Construction du document OpenAPI
 // Fichier : apps/backend/src/modules/common/openapi/openapi-document.ts
