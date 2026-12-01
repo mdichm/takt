@@ -209,11 +209,15 @@ jobs:
 
       - name: Build Backend Docker Image
         run: |
-          docker build -t takt/backend:${{ github.sha }} -f apps/backend/Dockerfile .
+          docker build -t takt/backend:sha-${{ github.sha }} -f apps/backend/Dockerfile .
 
       - name: Build Frontend Docker Image
         run: |
-          docker build -t takt/frontend:${{ github.sha }} -f apps/frontend/Dockerfile .
+          docker build -t takt/frontend:sha-${{ github.sha }} -f apps/frontend/Dockerfile .
+
+      - name: Build Solver Worker Docker Image
+        run: |
+          docker build -t takt/solver-worker:sha-${{ github.sha }} -f solver/Dockerfile .
 
       - name: Test Backend Image Starts
         run: |
@@ -223,17 +227,24 @@ jobs:
             -e JWT_ACTIVE_KEY_ID=active \
             -e JWT_ISSUER=takt-test \
             -e JWT_AUDIENCE=takt-api \
-            takt/backend:${{ github.sha }}
+            takt/backend:sha-${{ github.sha }}
           sleep 10
           curl -f http://localhost:3000/health || (docker logs backend-test && exit 1)
           docker stop backend-test
 
       - name: Test Frontend Image Starts
         run: |
-          docker run --rm -d --name frontend-test -p 8080:80 takt/frontend:${{ github.sha }}
+          docker run --rm -d --name frontend-test -p 8080:80 takt/frontend:sha-${{ github.sha }}
           sleep 5
           curl -f http://localhost:8080/ || (docker logs frontend-test && exit 1)
           docker stop frontend-test
+
+      - name: Test Solver Worker Starts (no DB access)
+        run: |
+          # Le worker CP-SAT ne reçoit jamais DATABASE_URL (GG-10, GG-16).
+          # --help est sa commande par défaut ; il doit quitter avec code 0.
+          output="$(docker run --rm takt/solver-worker:sha-${{ github.sha }})"
+          echo "$output" | grep -q "CP-SAT" || (echo "$output" && exit 1)
 
   # ------------------------------------------------------------
   # TESTS E2E (Playwright)
@@ -561,4 +572,91 @@ jobs:
             echo "La CI comporte au moins un job en echec."
             exit 1
           fi
+
+  # ------------------------------------------------------------
+  # NOTIFICATION EN CAS D'ECHEC (email SMTP + Slack webhook)
+  # ------------------------------------------------------------
+  # Conditionnel : si aucun secret CI n'est defini, un avertissement est
+  # logue mais le pipeline n'est jamais masque par ce job (continue-on-error).
+  # Secrets CI attendus : CI_SLACK_WEBHOOK_URL, CI_SMTP_HOST, CI_SMTP_USER,
+  # CI_SMTP_PASSWORD, CI_SMTP_FROM (definis dans les settings du depot,
+  # jamais commites).
+  notify-on-failure:
+    name: Notification en cas d'echec
+    runs-on: ubuntu-latest
+    needs:
+      [
+        lint-and-typecheck,
+        test,
+        build,
+        docker-build,
+        e2e,
+        check-openapi,
+        check-module-dependencies,
+        accessibility,
+        solver,
+        secrets,
+      ]
+    if: failure()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Notifier par email et/ou Slack
+        shell: bash
+        continue-on-error: true
+        run: |
+          failed=0
+
+          # --- Slack via webhook ---
+          if [[ -n "${CI_SLACK_WEBHOOK_URL:-}" ]]; then
+            payload=$(printf '{"text":"🚨 CI TAKT echee : %s","attachments":[{"color":"danger","fields":[{"title":"Workflow","value":"%s","short":true},{"title":"Run","value":"<|%s|>","short":true}]}]}' "$GITHUB_WORKFLOW" "$GITHUB_WORKFLOW" "$GITHUB_RUN_URL")
+            if curl -fsS -X POST -H 'Content-Type: application/json' --data "$payload" "$CI_SLACK_WEBHOOK_URL" >/dev/null 2>&1; then
+              echo "Notification Slack envoyee."
+            else
+              echo "Echec envoi notification Slack." >&2
+              failed=1
+            fi
+          else
+            echo "Avertissement: CI_SLACK_WEBHOOK_URL non definit — notification Slack ignoree."
+          fi
+
+          # --- Email via SMTP institutionnel ---
+          if [[ -n "${CI_SMTP_HOST:-}" && -n "${CI_SMTP_USER:-}" && -n "${CI_SMTP_PASSWORD:-}" ]]; then
+            from="${CI_SMTP_FROM:-CI TAKT <noreply@takt.internal>}"
+            python3 - "$CI_SMTP_HOST" "$CI_SMTP_USER" "$CI_SMTP_PASSWORD" "$from" "$GITHUB_RUN_URL" "$GITHUB_WORKFLOW" <<'PY'
+          import smtplib, sys
+          from email.message import EmailMessage
+          host, user, pwd, frm, runurl, wf = sys.argv[1:7]
+          msg = EmailMessage()
+          msg['Subject'] = f'[TAKT] CI echee : {wf}'
+          msg['From'] = frm
+          msg['To'] = user
+          msg.set_content(f'Le workflow {wf} a eche sur la branche {__import__("os").environ.get("GITHUB_REF_NAME","?")}.\nConsultez {runurl}')
+          try:
+              with smtplib.SMTP(host, 587) as s:
+                  s.starttls(); s.login(user, pwd); s.send_message(msg)
+              print("Notification email envoyee.")
+          except Exception as exc:
+              print(f"Echec envoi notification email: {exc}", file=sys.stderr)
+              sys.exit(1)
+          PY
+            [[ $? -ne 0 ]] && failed=1
+          else
+            echo "Avertissement: secrets SMTP CI incomplets — notification email ignoree."
+          fi
+
+          if [[ -z "${CI_SLACK_WEBHOOK_URL:-}" && -z "${CI_SMTP_HOST:-}" ]]; then
+            echo "Aucun canal de notification configure (secrets CI_SLACK_WEBHOOK_URL / CI_SMTP_*)."
+          fi
+
+          # Ne jamais masquer l'echec original de la CI.
+          exit 0
+        env:
+          CI_SLACK_WEBHOOK_URL: ${{ secrets.CI_SLACK_WEBHOOK_URL }}
+          CI_SMTP_HOST: ${{ secrets.CI_SMTP_HOST }}
+          CI_SMTP_USER: ${{ secrets.CI_SMTP_USER }}
+          CI_SMTP_PASSWORD: ${{ secrets.CI_SMTP_PASSWORD }}
+          CI_SMTP_FROM: ${{ secrets.CI_SMTP_FROM }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 

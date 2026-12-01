@@ -10,9 +10,11 @@ cd "$RACINE"
 
 COMPOSE="docker-compose.recette.yml"
 WORKFLOW=".github/workflows/deploy-recette.yml"
+WORKFLOW_CI=".github/workflows/ci.yml"
 
 [[ -f "$COMPOSE" ]] || { echo "Fichier $COMPOSE absent." >&2; exit 1; }
 [[ -f "$WORKFLOW" ]] || { echo "Fichier $WORKFLOW absent." >&2; exit 1; }
+[[ -f "$WORKFLOW_CI" ]] || { echo "Fichier $WORKFLOW_CI absent." >&2; exit 1; }
 
 if grep -Eq 'appleboy/ssh-action|RECETTE_HOST|RECETTE_USER|RECETTE_SSH_KEY' "$WORKFLOW"; then
   echo "Le workflow éphémère ne doit pas utiliser SSH." >&2
@@ -48,5 +50,18 @@ trap 'rm -rf secrets/jwt secrets/postgres_password.txt' EXIT
 for service in postgres backend frontend; do
   docker compose -f "$COMPOSE" config --services | grep -qx "$service"
 done
+
+# ------------------------------------------------------------
+# Contrats des nouveaux livrables (TAKT-L11-04)
+# ------------------------------------------------------------
+# Images Docker taggees sha-${GITHUB_SHA} (backend, frontend, solver-worker)
+grep -q 'takt/backend:sha-\${{ github.sha }}' "$WORKFLOW_CI"
+grep -q 'takt/frontend:sha-\${{ github.sha }}' "$WORKFLOW_CI"
+grep -q 'takt/solver-worker:sha-\${{ github.sha }}' "$WORKFLOW_CI"
+# Image du worker CP-SAT buildee (pas d'acces DB, GG-10)
+grep -q 'Build Solver Worker Docker Image' "$WORKFLOW_CI"
+# Notification en cas d'echec (email SMTP + Slack webhook, conditionnels)
+grep -q 'notify-on-failure' "$WORKFLOW_CI"
+grep -q "Notifier en cas d'echec" "$WORKFLOW"
 
 echo "Contrôle du déploiement de recette éphémère : OK"
