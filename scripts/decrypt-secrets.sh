@@ -78,10 +78,18 @@ resolve_age_key() {
 }
 
 AGE_KEY="$(resolve_age_key)"
-ENC_RECIPIENT="$(grep -o 'age1[A-Za-z0-9]*' ~/.config/sops/age/keys.txt 2>/dev/null || true)"
-if [[ -z "${ENC_RECIPIENT:-}" ]]; then
-    echo "ERREUR: aucune cle publique age trouvee dans ~/.config/sops/age/keys.txt." >&2
-    exit 1
+
+# La cle publique n'est necessaire que pour le mode --verify (rechiffrement).
+# En mode --dry-run et dechiffrement simple, seule la cle privee (SOPS_AGE_KEY)
+# suffit. Sur le runner CI, seul SOPS_AGE_KEY est injecte ; le fichier
+# ~/.config/sops/age/keys.txt n'y est pas present.
+if [[ "$VERIFY" == true ]]; then
+    ENC_RECIPIENT="$(grep -o 'age1[A-Za-z0-9]*' ~/.config/sops/age/keys.txt 2>/dev/null || true)"
+    if [[ -z "${ENC_RECIPIENT:-}" ]]; then
+        echo "ERREUR: aucune cle publique age trouvee dans ~/.config/sops/age/keys.txt." >&2
+        echo "        La cle publique est requise pour le mode --verify (rechiffrement)." >&2
+        exit 1
+    fi
 fi
 
 if [[ ! -f "$ENC_FILE" ]]; then
