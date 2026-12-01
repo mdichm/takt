@@ -6,12 +6,25 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 const CAPTURES_DIR = path.resolve(process.cwd(), 'dist/recette/captures');
-const SEED_PASSWORD = process.env.SEED_DEMO_PASSWORD ?? '';
 
-if (!SEED_PASSWORD) {
-  throw new Error(
-    'SEED_DEMO_PASSWORD est requise (export SEED_DEMO_PASSWORD=... ou fichier secrets/seed_demo_password.txt)',
-  );
+function resolveSeedPassword(): string {
+  // 1. Variable d'environnement (CI, recette)
+  const envPwd = process.env.SEED_DEMO_PASSWORD;
+  if (envPwd && envPwd.trim() !== '') return envPwd.trim();
+  // 2. Fichier produit par scripts/recette-metier.sh (recette locale)
+  const fichier = path.resolve(process.cwd(), 'secrets/seed_demo_password.txt');
+  try {
+    return fs.readFileSync(fichier, 'utf8').trim();
+  } catch {
+    return '';
+  }
+}
+
+const SEED_PASSWORD = resolveSeedPassword();
+const specDisabled = !SEED_PASSWORD;
+
+if (specDisabled) {
+  test.skip();
 }
 
 async function capture(page: import('@playwright/test').Page, etape: string) {

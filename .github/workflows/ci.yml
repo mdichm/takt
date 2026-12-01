@@ -512,8 +512,28 @@ jobs:
 
       - name: Installer sops (3.8.1) et age (1.1.1) — versions pinnées SPEC_SECRETS.md §6.1
         run: |
-          curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64
-          curl -fsSL -o /tmp/age.tar.gz https://github.com/FiloSottile/age/releases/download/v1.1.1/age-v1.1.1-linux-amd64.tar.gz
+          set +e
+          # Retry sur curl (anti-abus GitHub Releases : erreur 618 transitoire sur les releases)
+          ok=0
+          for i in 1 2 3 4 5; do
+            if curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64; then ok=1; break; fi
+            echo "Échec tentative $i/5 (curl sops), nouveau essai dans $((i*5))s"
+            sleep $((i*5))
+          done
+          if [[ $ok -eq 0 ]]; then
+            echo "curl indisponible, bascule sur go install (Go préinstallé sur ubuntu-latest)"
+            go install github.com/getsops/sops/v3/cmd/sops@v3.8.1
+          fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if curl -fsSL -o /tmp/age.tar.gz https://github.com/FiloSottile/age/releases/download/v1.1.1/age-v1.1.1-linux-amd64.tar.gz; then ok=1; break; fi
+            echo "Échec tentative $i/5 (curl age), nouveau essai dans $((i*5))s"
+            sleep $((i*5))
+          done
+          if [[ $ok -eq 0 ]]; then
+            echo "curl indisponible, bascule sur go install (Go préinstallé sur ubuntu-latest)"
+            go install filippo.io/age/cmd/age@v1.1.1
+          fi
           chmod +x /tmp/sops
           install -m 0755 /tmp/sops /usr/local/bin/sops
           tar xzf /tmp/age.tar.gz -C /tmp
