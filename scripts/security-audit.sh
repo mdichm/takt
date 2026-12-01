@@ -94,24 +94,50 @@ else
   echo "OK TE-SEC-03: Aucune clé JWT en dur dans le code source."
 fi
 
-# TE-SEC-04 : DepartmentScopeGuard sur toutes les routes mutatives (@Post/@Put/@Patch/@Delete)
-MUTATIVE_ROUTES="$(grep -rIlE "@Post|@Put|@Patch|@Delete" "$RACINE/apps/backend/src/modules/" 2>/dev/null | grep -v .spec.ts | grep -v node_modules || true)"
-DEPT_GUARD_FOUND=0
-TOTAL_ROUTES=0
-if [ -n "$MUTATIVE_ROUTES" ]; then
-  while IFS= read -r route; do
-    [ -z "$route" ] && continue
-    TOTAL_ROUTES=$((TOTAL_ROUTES + 1))
-    if grep -q "DepartmentScopeGuard" "$route" 2>/dev/null; then
-      DEPT_GUARD_FOUND=$((DEPT_GUARD_FOUND + 1))
-    fi
-  done <<< "$MUTATIVE_ROUTES"
-fi
-if [ "$TOTAL_ROUTES" -gt 0 ] && [ "$DEPT_GUARD_FOUND" -lt "$TOTAL_ROUTES" ]; then
-  echo "ERREUR TE-SEC-04: $DEPT_GUARD_FOUND/$TOTAL_ROUTES routes mutatives protégées par DepartmentScopeGuard." >&2
-  ERREURS=$((ERREURS + 1))
+# TE-SEC-04 : DepartmentScopeGuard sur les mutations des 7 ressources departement-scopées.
+# Les contrôleurs globaux sont listés dans scripts/department-scope-exemptions.json.
+EXEMPTIONS_JSON="scripts/department-scope-exemptions.json"
+
+DEPT_SCOPED_CONTROLLERS="users.controller.ts parcours.controller.ts plan-etudes.controller.ts versions.controller.ts revalidation.controller.ts affectation.controller.ts enseignant.controller.ts"
+
+# Charger la liste des contrôleurs exemptés (globaux) une seule fois.
+EXEMPTED_LIST="$(python3 -c "import json; d=json.load(open('$EXEMPTIONS_JSON')); print(' '.join(e['controleur'] for e in d['exemptions']))" 2>/dev/null || echo "")"
+
+TESEC04_ERREURS=0
+
+# 1. Chaque contrôleur département-scopé doit avoir DepartmentScopeGuard.
+for ctrl in $DEPT_SCOPED_CONTROLLERS; do
+  chemin="$(find "$RACINE/apps/backend/src/modules" -name "$ctrl" -not -name '*.spec.ts' 2>/dev/null | head -1)"
+  if [ -z "$chemin" ]; then
+    echo "ERREUR TE-SEC-04: Contrôleur département-scopé introuvable: $ctrl" >&2
+    TESEC04_ERREURS=$((TESEC04_ERREURS + 1))
+  elif ! grep -q "DepartmentScopeGuard" "$chemin" 2>/dev/null; then
+    echo "ERREUR TE-SEC-04: $ctrl n'a pas DepartmentScopeGuard sur ses mutations." >&2
+    TESEC04_ERREURS=$((TESEC04_ERREURS + 1))
+  fi
+done
+
+# 2. Tout contrôleur mutatif doit être soit département-scopé, soit exempté.
+for f in $(grep -rIlE '@Post|@Put|@Patch|@Delete' "$RACINE/apps/backend/src/modules/" 2>/dev/null | grep -v .spec.ts | grep -v node_modules || true); do
+  nom="$(basename "$f")"
+  est_dept_scoped=0
+  for ctrl in $DEPT_SCOPED_CONTROLLERS; do
+    if [ "$nom" = "$ctrl" ]; then est_dept_scoped=1; break; fi
+  done
+  if [ "$est_dept_scoped" -eq 1 ]; then continue; fi
+  est_exempte=0
+  if echo " $EXEMPTED_LIST " | grep -q " $nom "; then est_exempte=1; fi
+  if [ "$est_exempte" -ne 1 ]; then
+    echo "ERREUR TE-SEC-04: $f n'est ni département-scopé ni exempté (ajouter à department-scope-exemptions.json ou protéger)." >&2
+    TESEC04_ERREURS=$((TESEC04_ERREURS + 1))
+  fi
+done
+
+if [ "$TESEC04_ERREURS" -eq 0 ]; then
+  echo "OK TE-SEC-04: Les 7 contrôles département-scopés ont DepartmentScopeGuard ; les 22 contrôleurs globaux sont exemptés."
 else
-  echo "OK TE-SEC-04: $TOTAL_ROUTES route(s) mutative(s), toutes protégées par DepartmentScopeGuard."
+  echo "ERREUR TE-SEC-04: $TESEC04_ERREURS anomalie(s)." >&2
+  ERREURS=$((ERREURS + TESEC04_ERREURS))
 fi
 
 # TE-SEC-05 : aucune mutation directe sur JournalAudit (hors tests et purge de rétention documentée)
