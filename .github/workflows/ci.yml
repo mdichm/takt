@@ -487,6 +487,45 @@ jobs:
         run: python3 solver/benchmarks/run.py --case 200 --enforce --format json
 
   # ------------------------------------------------------------
+  # SECRETS (SOPS + age) — chiffrement au repos, jamais en clair
+  # ------------------------------------------------------------
+  secrets:
+    name: Secrets (SOPS + age)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Pas d'exposition aux forks : la cle privee age ne doit pas quitter le depot principal.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Installer sops (3.8.1) et age (1.1.1) — versions pinnées SPEC_SECRETS.md §6.1
+        run: |
+          curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64
+          curl -fsSL -o /tmp/age.tar.gz https://github.com/FiloSottile/age/releases/download/v1.1.1/age-v1.1.1-linux-amd64.tar.gz
+          chmod +x /tmp/sops
+          install -m 0755 /tmp/sops /usr/local/bin/sops
+          tar xzf /tmp/age.tar.gz -C /tmp
+          install -m 0755 /tmp/age/age /usr/local/bin/age
+          sops --version
+          age --version
+
+      - name: Dry-run — plan de dechiffrement sans ecriture
+        run: ./scripts/decrypt-secrets.sh --dry-run
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+
+      - name: Dechiffrement reel + assertions
+        run: |
+          ./scripts/decrypt-secrets.sh
+          # Le fichier chiffre doit exister et se dechiffrer
+          test -f .env.prod.enc
+          sops --decrypt --age "${SOPS_AGE_KEY}" .env.prod.enc | grep -q 'DATABASE_URL='
+          echo "OK: secrets dechiffres et verifies (aucune valeur journalisee)."
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+
+  # ------------------------------------------------------------
   # CHECK REQUIS POUR LA PROTECTION DE develop
   # ------------------------------------------------------------
   ci-gate:
@@ -503,20 +542,23 @@ jobs:
         check-module-dependencies,
         accessibility,
         solver,
+        secrets,
       ]
     if: always()
     steps:
-      - name: Vérifier le résultat de la CI
+      - name: Verifier le resultat de la CI
         run: |
-          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \
-             [[ "${{ needs.test.result }}" != "success" ]] || \
-             [[ "${{ needs.build.result }}" != "success" ]] || \
-             [[ "${{ needs.docker-build.result }}" != "success" ]] || \
-             [[ "${{ needs.e2e.result }}" != "success" ]] || \
-             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \
-             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \
-             [[ "${{ needs.accessibility.result }}" != "success" ]] || \
-             [[ "${{ needs.solver.result }}" != "success" ]]; then
-            echo "La CI comporte au moins un job en échec."
+          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \\
+             [[ "${{ needs.test.result }}" != "success" ]] || \\
+             [[ "${{ needs.build.result }}" != "success" ]] || \\
+             [[ "${{ needs.docker-build.result }}" != "success" ]] || \\
+             [[ "${{ needs.e2e.result }}" != "success" ]] || \\
+             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \\
+             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \\
+             [[ "${{ needs.accessibility.result }}" != "success" ]] || \\
+             [[ "${{ needs.solver.result }}" != "success" ]] || \\
+             [[ "${{ needs.secrets.result }}" != "success" ]]; then
+            echo "La CI comporte au moins un job en echec."
             exit 1
           fi
+
