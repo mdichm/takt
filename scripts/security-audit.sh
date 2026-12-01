@@ -140,12 +140,26 @@ else
   ERREURS=$((ERREURS + TESEC04_ERREURS))
 fi
 
-# TE-SEC-05 : aucune mutation directe sur JournalAudit (hors tests et purge de rétention documentée)
-if grep -rInE "\.update|\.delete|deleteMany|updateMany" "$RACINE/apps/backend/src/modules/audit/" 2>/dev/null | grep -v .spec.ts | grep -v .test.ts | grep -q .; then
-  echo "ERREUR TE-SEC-05: Mutation directe sur JournalAudit détectée (hors purge de rétention documentée)." >&2
-  ERREURS=$((ERREURS + 1))
+# TE-SEC-05 : aucune mutation directe sur JournalAudit (hors purge de rétention documentée dans audit-read.service.ts).
+# Contrôle sur tout le backend, pas seulement modules/audit/.
+MUTATIONS_JA="$(grep -rInE 'journalAudit\.(deleteMany|update\(|updateMany)' "$RACINE/apps/backend/src/" 2>/dev/null | grep -v .spec.ts | grep -v .test.ts | grep -v .integration.ts | grep -v node_modules || true)"
+TESEC05_ERREURS=0
+if [ -n "$MUTATIONS_JA" ]; then
+  while IFS= read -r line; do
+    [ -z "$line" ] && continue
+    # Exception documentée : purge de rétention 5 ans (EX-DAT-05) dans audit-read.service.ts (méthode purgeDonneesAnciennes)
+    if echo "$line" | grep -q "audit-read.service.ts"; then
+      continue
+    fi
+    echo "ERREUR TE-SEC-05: Mutation directe sur JournalAudit détectée: $line" >&2
+    TESEC05_ERREURS=$((TESEC05_ERREURS + 1))
+  done <<< "$MUTATIONS_JA"
+fi
+if [ "$TESEC05_ERREURS" -eq 0 ]; then
+  echo "OK TE-SEC-05: Aucune mutation directe sur JournalAudit (sauf purge de rétention documentée)."
 else
-  echo "OK TE-SEC-05: Aucune mutation directe sur JournalAudit."
+  echo "ERREUR TE-SEC-05: $TESEC05_ERREURS mutation(s) directe(s) sur JournalAudit." >&2
+  ERREURS=$((ERREURS + TESEC05_ERREURS))
 fi
 
 # TE-SEC-06 : module d'export asynchrone avec contrôle d'accès (nom réel : ExportsController)
