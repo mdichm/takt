@@ -825,7 +825,7 @@ TICKETS: List[Ticket] = [
         lot="L11",
         titre="Exécuter la recette métier complète et signer le PV",
         sp=8,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L11-04'],
         exigences=['PLAN_MACRO E5.5', 'E5.6', 'TESTS.md §7', 'UF-* (12 parcours)'],
     ),
