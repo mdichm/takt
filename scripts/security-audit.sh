@@ -36,8 +36,10 @@ fi
 
 echo "=== 1b. Vérification allowlist vulnérabilités ==="
 echo ""
+set +e
 PYTHON_OUTPUT="$(python3 scripts/check_audit.py "$AUDIT_JSON" 2>&1)"
 PYTHON_EXIT=$?
+set -e
 echo "$PYTHON_OUTPUT"
 if [ "$PYTHON_EXIT" -ne 0 ]; then
   echo "ERREUR: Vulnérabilités non justifiées détectées." >&2
