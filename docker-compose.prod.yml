@@ -86,15 +86,11 @@ services:
     image: takt/solver-worker:${IMAGE_TAG:-latest}
     container_name: takt-solver-worker
     restart: unless-stopped
-    secrets:
-      - database_url
     environment:
       - NODE_ENV=production
-      - DATABASE_URL_FILE=/run/secrets/database_url
       - WORKER_CONCURRENCY=2
-    depends_on:
-      postgres:
-        condition: service_healthy
+      # Le solveur CP-SAT n'a JAMAIS acces a DATABASE_URL (GG-10, TE-ARCH-01).
+      # Il ne reçoit que DERIVED_FILE_PATH et OUTPUT_PATH via le fichier derive.
     networks:
       - takt-network
     deploy:
