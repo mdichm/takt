@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
 """
 Source de vérité unique du backlog TAKT.
 Contient la liste complète des 92 tickets avec leurs métadonnées.
@@ -834,7 +836,7 @@ TICKETS: List[Ticket] = [
         lot="L11",
         titre="Audit de sécurité, conformité AGPL et revue de code finale",
         sp=6,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L11-04'],
         exigences=['LICENCE_AGPL.md', 'SPEC_SECRETS.md', 'TE-SEC-01…TE-SEC-06', 'PLAN_MACRO risque licence'],
     ),

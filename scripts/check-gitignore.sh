@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
 # Vérifie que .gitignore couvre les 5 cas requis par le DoD de TAKT-L01-01
 set -euo pipefail
 

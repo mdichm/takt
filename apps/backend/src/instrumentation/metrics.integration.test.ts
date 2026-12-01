@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Test d’intégration de l’endpoint /metrics
 // Fichier : apps/backend/src/instrumentation/metrics.integration.test.ts

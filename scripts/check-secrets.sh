@@ -1,3 +1,5 @@
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
 # ============================================================================
 # TAKT — Audit des secrets : absence de valeur en clair dans l'arbre Git
 # Fichier : scripts/check-secrets.sh

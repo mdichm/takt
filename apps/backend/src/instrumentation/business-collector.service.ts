@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Collecteur de métriques métier (Prisma)
 // Fichier : apps/backend/src/instrumentation/business-collector.service.ts

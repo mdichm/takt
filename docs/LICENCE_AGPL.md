@@ -109,8 +109,8 @@
 
 | Item                             | Statut | Description                                             | Responsable  |
 | -------------------------------- | ------ | ------------------------------------------------------- | ------------ |
-| Licence AGPL v3 intégrée         | Non    | Vérifier que le fichier LICENSE est présent à la racine | Architecte   |
-| Code source disponible           | Non    | S'assurer que le code peut être distribué sous AGPL     | DSI          |
+| Licence AGPL v3 intégrée         | Oui    | Fichier LICENSE présent à la racine (texte AGPL v3 officiel) | Architecte   |
+| Code source disponible           | Oui    | S'assurer que le code peut être distribué sous AGPL     | DSI          |
 | Données RGPD cataloguées         | Non    | Inventaire complet des données personnelles             | DPO          |
 | Consentement utilisateur         | Non    | Mécanisme de collecte et de retrait mis en place        | Backend Team |
 | DPO désigné                      | Non    | Nomination officielle et contact publié                 | DSI          |

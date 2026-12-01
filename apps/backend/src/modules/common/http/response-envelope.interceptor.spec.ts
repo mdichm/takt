@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Tests unitaires de l'intercepteur d'enveloppe de réponse
 // Fichier : apps/backend/src/modules/common/http/response-envelope.interceptor.spec.ts

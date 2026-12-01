@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Tests unitaires du registre de métriques
 // Fichier : apps/backend/src/instrumentation/metrics.registry.spec.ts

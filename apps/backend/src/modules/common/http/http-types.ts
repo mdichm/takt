@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Types HTTP minimaux
 // Fichier : apps/backend/src/modules/common/http/http-types.ts
