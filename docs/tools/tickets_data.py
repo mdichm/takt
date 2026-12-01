@@ -834,7 +834,7 @@ TICKETS: List[Ticket] = [
         lot="L11",
         titre="Audit de sécurité, conformité AGPL et revue de code finale",
         sp=6,
-        status="À faire",
+        status="En cours",
         deps=['TAKT-L11-04'],
         exigences=['LICENCE_AGPL.md', 'SPEC_SECRETS.md', 'TE-SEC-01…TE-SEC-06', 'PLAN_MACRO risque licence'],
     ),
