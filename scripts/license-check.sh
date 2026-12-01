@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
 # ============================================================================
 # TAKT — Vérification des en-têtes de licence AGPL (SPDX)
 # Fichier : scripts/license-check.sh

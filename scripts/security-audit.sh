@@ -1,3 +1,5 @@
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
 # ============================================================================
 # TAKT — Audit de sécurité (pnpm audit + secrets + TE-SEC-01..06)
 # Fichier : scripts/security-audit.sh
