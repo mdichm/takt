@@ -949,6 +949,15 @@ TICKETS: List[Ticket] = [
         deps=['TAKT-L12-01', 'TAKT-L12-02', 'TAKT-L12-03', 'TAKT-L12-04', 'TAKT-L12-05', 'TAKT-L12-06', 'TAKT-L12-07', 'TAKT-L12-08', 'TAKT-L12-09', 'TAKT-L12-10'],
         exigences=['docs/tools/tickets_data.py', 'build_backlog.py', 'dist/VELOCITE.md', 'promotion develop → main'],
     ),
+    Ticket(
+        id="TAKT-L12-12",
+        lot="L12",
+        titre="Corriger le déploiement de la recette éphémère (docker-compose.recette.yml désynchronisé avec le workflow)",
+        sp=3,
+        status="En cours",
+        deps=['TAKT-L12-10'],
+        exigences=['.github/workflows/deploy-recette.yml', 'docker-compose.recette.yml', 'scripts/check-deploy-recette.sh'],
+    ),
 ]
 
 def tickets_to_dicts() -> List[dict]:
