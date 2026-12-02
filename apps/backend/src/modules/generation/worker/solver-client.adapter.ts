@@ -5,7 +5,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PRISMA } from '../../common/di/prisma.token';
 import { PrismaClient } from '@takt/db';
 import { STOCKAGE_FICHIERS, StockageFichiers } from '../../common/di/stockage-fichiers.token';
-import { SOLVEUR, type Solveur, type ScenarioSolveur } from '../../common/di/solveur.token';
+import { type Solveur, type ScenarioSolveur } from '../../common/di/solveur.token';
 import { DerivedFileService } from '../derived-file/derived-file.service';
 
 /**
@@ -29,6 +29,7 @@ export class SolveurClientAdapter implements Solveur {
   // any-justify: @takt/solver-client est un package ESM ; son type n'est pas
   // statiquement importable depuis le backend CommonJS (rootDir restreint).
   // L'instance est cree par import dynamique dans getClient().
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private client: any = null;
 
   constructor(
@@ -37,6 +38,7 @@ export class SolveurClientAdapter implements Solveur {
     private readonly derivedFileService: DerivedFileService,
   ) {}
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private async getClient(): Promise<any> {
     if (!this.client) {
       // any-justify: import dynamique d'un module ESM depuis du CommonJS.
