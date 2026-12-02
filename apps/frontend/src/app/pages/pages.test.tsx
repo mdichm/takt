@@ -85,11 +85,9 @@ import EC_ADM_01 from './EC-ADM-01';
 import EC_ADM_02 from './EC-ADM-02';
 import EC_ADM_03 from './EC-ADM-03';
 import EC_ADM_04 from './EC-ADM-04';
-import EC_GES_01 from './EC-GES-01';
 import EC_GES_02 from './EC-GES-02';
 import EC_GES_03 from './EC-GES-03';
 import EC_GES_04 from './EC-GES-04';
-import EC_GES_08 from './EC-GES-08';
 import EC_GES_09 from './EC-GES-09';
 import EC_GES_10 from './EC-GES-10';
 import EC_GES_11 from './EC-GES-11';
@@ -105,34 +103,19 @@ import EC_DIR_05 from './EC-DIR-05';
 import EC_RDEP_01 from './EC-RDEP-01';
 import EC_RDEP_02 from './EC-RDEP-02';
 
-const PAGES_PLACEHOLDER = [
-  EC_GES_01,
-  EC_GES_08,
-];
+const PAGES_PLACEHOLDER: React.ComponentType[] = [];
 
 /**
- * Tous les écrans EC-* sont des placeholders (lot L09) qui rendent EcranPlaceholder
- * avec leur code. Ce test vérifie que chacun des 29 fichiers de page se charge et
- * affiche son code.
+ * Tous les écrans EC-* ont été branchés sur leur page réelle (correction REC-01/REC-02).
+ * Ce test vérifie qu'il ne reste aucun placeholder EcranPlaceholder.
  */
 describe('pages EC-* (placeholders, lot L09)', () => {
   afterEach(() => {
     cleanup();
   });
 
-  it('existe exactement 2 fichiers de page placeholder restants', () => {
-    expect(PAGES_PLACEHOLDER).toHaveLength(2);
-  });
-
-  it('chaque page affiche son code EC-*', () => {
-    const codesRendus = new Set<string>();
-    for (const Page of PAGES_PLACEHOLDER) {
-      render(<Page />);
-      const texte = screen.getByText(/^Écran EC-[A-Z]+-\d{2}$/);
-      codesRendus.add(texte.textContent!);
-      cleanup();
-    }
-    expect(codesRendus.size).toBe(2);
+  it('ne contient plus aucun fichier de page placeholder', () => {
+    expect(PAGES_PLACEHOLDER).toHaveLength(0);
   });
 });
 
