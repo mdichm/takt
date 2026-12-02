@@ -632,18 +632,18 @@ jobs:
     steps:
       - name: Verifier le resultat de la CI
         run: |
-          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \\
-             [[ "${{ needs.test.result }}" != "success" ]] || \\
-             [[ "${{ needs.build.result }}" != "success" ]] || \\
-             [[ "${{ needs.docker-build.result }}" != "success" ]] || \\
-             [[ "${{ needs.e2e.result }}" != "success" ]] || \\
-             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \\
-             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \\
-             [[ "${{ needs.accessibility.result }}" != "success" ]] || \\
-             [[ "${{ needs.solver.result }}" != "success" ]] || \\
-             [[ "${{ needs.secrets.result }}" != "success" ]] || \
-             [[ "${{ needs.license-check.result }}" != "success" ]] || \
-             [[ "${{ needs.security-audit.result }}" != "success" ]] || \\
+          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \
+             [[ "${{ needs.test.result }}" != "success" ]] || \
+             [[ "${{ needs.build.result }}" != "success" ]] || \
+             [[ "${{ needs.docker-build.result }}" != "success" ]] || \
+             [[ "${{ needs.e2e.result }}" != "success" ]] || \
+             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \
+             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \
+             [[ "${{ needs.accessibility.result }}" != "success" ]] || \
+             [[ "${{ needs.solver.result }}" != "success" ]] || \
+             [[ "${{ needs.secrets.result }}" != "success" ]] ||  \
+             [[ "${{ needs.license-check.result }}" != "success" ]] ||  \
+             [[ "${{ needs.security-audit.result }}" != "success" ]] || \
              [[ "${{ needs.deploy-contract.result }}" != "success" ]]; then
             echo "La CI comporte au moins un job en echec."
             exit 1
