@@ -972,7 +972,7 @@ TICKETS: List[Ticket] = [
         lot="L13",
         titre="Implémenter l'écran EC-GES-08 (soumission validation département)",
         sp=8,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L13-01'],
         exigences=['EC-GES-08', 'RB-UI-06', 'RB-UF-03', 'REC-02', 'docs/UI_WIREFRAMES.md §EC-GES-08', 'docs/UI_USER_FLOWS.md UF-GES-06'],
     ),

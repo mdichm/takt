@@ -76,8 +76,10 @@ Le gestionnaire pilote le cycle complet : initialisation, plans, contraintes, g�
 
 #### Parcours GES-01 — Initialisation de l'année/semestre (EC-GES-01)
 
-⚠️ **Écran non disponible** : `EC-GES-01` est un placeholder. Ce parcours ne peut pas être exécuté dans l'interface actuelle.
-- Contournement : l'initialisation est déjà effectuée par le seed de la base de données.
+1. Se connecter avec un compte `gest` ou `admin`.
+2. Aller sur `/ges/init` pour initialiser une nouvelle année universitaire et un nouveau semestre.
+3. Sélectionner l'année et le semestre, puis cliquer sur « Initialiser ».
+4. Une version `brouillon` est créée automatiquement et devient la version en cours d'édition.
 
 #### Parcours GES-02 — Plans d'études et contraintes (EC-GES-02, EC-GES-03)
 
@@ -111,8 +113,12 @@ Le gestionnaire pilote le cycle complet : initialisation, plans, contraintes, g�
 
 #### Parcours GES-06 — Soumission de la répartition (EC-GES-08)
 
-⚠️ **Écran non disponible** : `EC-GES-08` est un placeholder. Ce parcours ne peut pas être exécuté dans l'interface actuelle.
-- Contournement : la soumission doit être effectuée via l'API directement (hors périmètre de ce guide).
+1. Se connecter avec un compte `gest`.
+2. Aller sur `/ges/submit` pour accéder à l'écran de soumission.
+3. Sélectionner la version en édition dans la liste déroulante.
+4. Vérifier que le taux de couverture global est de 100 % et qu'aucun conflit dur ne persiste.
+5. Vérifier les verrous de séance résolus et non résolus.
+6. Cliquer sur « Soumettre pour validation Département » pour passer la version en `valid_pedag` et notifier les responsables de département.
 
 #### Parcours GES-07 — Publication et exports (EC-GES-09, EC-GES-11)
 
