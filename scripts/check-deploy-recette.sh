@@ -29,6 +29,22 @@ grep -q 'http://localhost:8080/health' "$WORKFLOW"
 grep -q "http://localhost:8080/accueil" "$WORKFLOW"
 grep -q 'if: always()' "$WORKFLOW"
 
+# Contrat : chaque secret declare `secrets: <nom>: file: <chemin>` dans le compose
+# doit etre ecrit sur disque par le workflow avant `docker compose up`.
+declare -a SECRETS_MANQUANTS=()
+while IFS= read -r chemin; do
+  chemin_echappe="$(printf '%s' "$chemin" | sed 's/[.[\\*^$()+?{|]/\\&/g')"
+  if ! grep -Eq "(>|>>)[[:space:]]*${chemin_echappe}([[:space:]]|$)" "$WORKFLOW"; then
+    SECRETS_MANQUANTS+=("$chemin")
+  fi
+done < <(grep -oE '[[:space:]]file: [^[:space:]]+' "$COMPOSE" | sed 's/.*file: //; s#^./##')
+
+if [[ ${#SECRETS_MANQUANTS[@]} -gt 0 ]]; then
+  echo "Secrets declares dans le compose mais non crees par le workflow :" >&2
+  printf '  - %s\n' "${SECRETS_MANQUANTS[@]}" >&2
+  exit 1
+fi
+
 if grep -q 'api/v1/health' "$WORKFLOW"; then
   echo "Le smoke test ne doit pas utiliser la route inexistante /api/v1/health." >&2
   exit 1

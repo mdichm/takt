@@ -67,16 +67,10 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
 openssl pkey -in "${JWT_DIR}/active.private.pem" -pubout \
   -out "${JWT_DIR}/active.public.pem" 2>/dev/null
 
-# Secrets symétriques JWT (access et refresh)
-JWT_ACCESS_SECRET="$(openssl rand -hex 32)"
-JWT_REFRESH_SECRET="$(openssl rand -hex 32)"
-
 # Fichier d'environnement pour le compose (POSTGRES_USER est requis par le compose)
 cat > "${ENV_FILE}" <<EOF
 POSTGRES_USER=${POSTGRES_USER}
 POSTGRES_DB=takt_recette
-JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
-JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
 JWT_ACTIVE_KEY_ID=active
 JWT_PREVIOUS_KEY_IDS=
 JWT_ISSUER=takt-recette
