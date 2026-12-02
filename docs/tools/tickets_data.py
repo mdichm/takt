@@ -954,7 +954,7 @@ TICKETS: List[Ticket] = [
         lot="L12",
         titre="Corriger le déploiement de la recette éphémère (docker-compose.recette.yml désynchronisé avec le workflow)",
         sp=3,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L12-10'],
         exigences=['.github/workflows/deploy-recette.yml', 'docker-compose.recette.yml', 'scripts/check-deploy-recette.sh'],
     ),
