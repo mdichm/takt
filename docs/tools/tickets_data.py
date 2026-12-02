@@ -958,6 +958,24 @@ TICKETS: List[Ticket] = [
         deps=['TAKT-L12-10'],
         exigences=['.github/workflows/deploy-recette.yml', 'docker-compose.recette.yml', 'scripts/check-deploy-recette.sh'],
     ),
+    Ticket(
+        id="TAKT-L13-01",
+        lot="L13",
+        titre="Brancher l'écran EC-GES-01 (initialisation année/semestre) — page réelle déjà existante",
+        sp=2,
+        status="Terminé",
+        deps=[],
+        exigences=['EC-GES-01', 'EX-UI-01', 'REC-01', 'docs/PV_RECETTE.md §4', 'apps/frontend/src/pages/EC-GES-01.tsx'],
+    ),
+    Ticket(
+        id="TAKT-L13-02",
+        lot="L13",
+        titre="Implémenter l'écran EC-GES-08 (soumission validation département)",
+        sp=8,
+        status="Terminé",
+        deps=['TAKT-L13-01'],
+        exigences=['EC-GES-08', 'RB-UI-06', 'RB-UF-03', 'REC-02', 'docs/UI_WIREFRAMES.md §EC-GES-08', 'docs/UI_USER_FLOWS.md UF-GES-06'],
+    ),
 ]
 
 def tickets_to_dicts() -> List[dict]:
