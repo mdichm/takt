@@ -11,6 +11,7 @@ import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { api } from '@/lib/api';
 import { versMessageActionnable, type ErreurApi } from '@/lib/errors';
 import { DICTIONNAIRE_FR } from '@/i18n/fr';
+import ImportAssistant from '@/components/organisms/ImportAssistant/ImportAssistant';
 import { zInitialisationInput, type CodeErreurApi } from '@takt/contracts';
 import type { InitialisationInput } from '@takt/contracts';
 
@@ -149,6 +150,18 @@ export default function ECGes01Page(): JSX.Element {
       {erreurApi && (
         <Alerte variante="erreur" titre={t('alerte.erreur')} message={erreurApi} fermable onFermer={() => setErreurApi(null)} />
       )}
+
+      <section
+        style={{
+          marginTop: 'var(--space-l)',
+          padding: 'var(--space-m)',
+          border: `var(--border-width) solid var(--color-border)`,
+          borderRadius: 'var(--radius-md)',
+          background: 'var(--color-surface-variant)',
+        }}
+      >
+        <ImportAssistant />
+      </section>
 
       {!montreConfirmation && (
         <form
