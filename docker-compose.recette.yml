@@ -35,14 +35,18 @@ services:
       dockerfile: apps/backend/Dockerfile
       target: runner
     container_name: takt-backend-recette
+    user: root
     command: >-
-      sh -c "cd /app/packages/db && ./node_modules/.bin/prisma migrate deploy
+      sh -c "export DATABASE_URL=$(cat /run/secrets/database_url)
+      && cd /app/packages/db && ./node_modules/.bin/prisma migrate deploy
       && cd /app/apps/backend && node dist/main.js"
     environment:
       NODE_ENV: production
       PORT: 3000
       API_PREFIX: api/v1
-      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL est requis}
+      DATABASE_URL_FILE: /run/secrets/database_url
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET est requis}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET est requis}
       JWT_KEYS_DIRECTORY: /run/secrets/jwt
       JWT_ACTIVE_KEY_ID: ${JWT_ACTIVE_KEY_ID:-active}
       JWT_PREVIOUS_KEY_IDS: ${JWT_PREVIOUS_KEY_IDS:-}
@@ -53,7 +57,7 @@ services:
       SMTP_HOST: mock-smtp
       SMTP_PORT: 1025
       SMTP_USER: recette
-      SMTP_PASSWORD: ${SMTP_PASSWORD:?SMTP_PASSWORD est requis}
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_password
       DERIVED_DIR: /tmp/derived
       SCENARIOS_DIR: /tmp/scenarios
       SOLVER_COMMAND: echo "solveur simulé pour la recette éphémère"
@@ -72,6 +76,9 @@ services:
       - takt-recette-network
     volumes:
       - ./secrets/jwt:/run/secrets/jwt:ro
+    secrets:
+      - database_url
+      - smtp_password
 
   frontend:
     build:
@@ -100,3 +107,7 @@ networks:
 secrets:
   postgres_password:
     file: ./secrets/postgres_password.txt
+  database_url:
+    file: ./secrets/database_url.txt
+  smtp_password:
+    file: ./secrets/smtp_password.txt

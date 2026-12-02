@@ -1,11 +1,35 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Tests unitaires du schéma d'environnement
 // Fichier : apps/backend/src/config/env.schema.spec.ts
 // Ticket : TAKT-L01-03
 // ============================================================================
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { validateEnv, EnvSchema } from './env.schema';
+import { readFileSync } from 'fs';
+
+const ENV_BACKUP = { ...process.env };
+
+vi.mock('fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('fs')>();
+  return {
+    ...actual,
+    readFileSync: vi.fn(actual.readFileSync),
+  };
+});
+
+beforeEach(() => {
+  process.env = { ...ENV_BACKUP };
+  delete process.env.DATABASE_URL;
+  delete process.env.DATABASE_URL_FILE;
+  delete process.env.PGBOSS_DATABASE_URL;
+});
+
+afterEach(() => {
+  process.env = ENV_BACKUP;
+});
 
 const ENV_VALIDE = {
   DATABASE_URL: 'postgresql://takt:takt@localhost:5432/takt_dev',
@@ -75,3 +99,26 @@ describe('EnvSchema', () => {
     expect(parsed.success).toBe(true);
   });
 });
+
+describe('validateEnv — résolution *_FILE avant validation', () => {
+  it('résout DATABASE_URL depuis DATABASE_URL_FILE (fichier Docker secret)', () => {
+    process.env.DATABASE_URL_FILE = '/tmp/db-url';
+    vi.mocked(readFileSync).mockReturnValue('postgresql://takt:secret@db:5432/takt');
+    const config = validateEnv({
+      PGBOSS_DATABASE_URL: 'postgresql://takt:secret@db:5432/takt',
+    });
+    expect(config.DATABASE_URL).toBe('postgresql://takt:secret@db:5432/takt');
+    expect(vi.mocked(readFileSync)).toHaveBeenCalledWith('/tmp/db-url', 'utf8');
+  });
+
+  it('lève une erreur explicite si le fichier DATABASE_URL_FILE est illisible', () => {
+    process.env.DATABASE_URL_FILE = '/tmp/inexistant';
+    vi.mocked(readFileSync).mockImplementation(() => {
+      throw Object.assign(new Error('no such file'), { code: 'ENOENT' });
+    });
+    expect(() =>
+      validateEnv({ PGBOSS_DATABASE_URL: 'postgresql://takt:takt@localhost:5432/takt' }),
+    ).toThrowError(/DATABASE_URL/);
+  });
+});
+

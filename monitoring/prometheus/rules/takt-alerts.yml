@@ -1,0 +1,43 @@
+# Règles d'alerte Prometheus — TAKT (MVP, ticket TAKT-L11-02)
+#
+# Sous-ensemble initial de 3 règles couvrant un domaine chacune :
+#   1. Infrastructure  : ServiceDown
+#   2. Métier          : GenerationFailureRateHigh
+#   3. Solver CP-SAT   : SolverQueueBacklog
+#
+# L'ensemble complet des règles (infrastructure, métier, solver) est défini
+# dans docs/SPEC_MONITORING.md §6–§7 et pourra être ajouté aux prochains lots.
+#
+# Encodage du statut solver (gauge takt_solver_status, voir SPEC §5) :
+#   OPTIMAL=5, FEASIBLE=4, PARTIAL=3, TIMEOUT=2, INFEASIBLE=1, INCONNU=0.
+#
+groups:
+  - name: takt
+    interval: 30s
+    rules:
+      - alert: ServiceDown
+        expr: up{job=~"backend|frontend|postgres|prometheus|grafana"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Service {{ $labels.job }} down'
+          description: '{{ $labels.job }} est indisponible depuis plus de 1 minute sur {{ $labels.instance }}'
+
+      - alert: GenerationFailureRateHigh
+        expr: rate(takt_generations_failed_total[1h]) / rate(takt_generations_started_total[1h]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Taux d’échec de génération > 5 %'
+          description: '{{ $value | humanizePercentage }} des générations ont échoué sur la dernière heure'
+
+      - alert: SolverQueueBacklog
+        expr: takt_solver_queue_depth > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'File d’attente solver > 5 jobs'
+          description: '{{ $value }} job(s) solver en attente dans pg-boss'

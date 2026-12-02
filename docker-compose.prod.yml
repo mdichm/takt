@@ -53,8 +53,6 @@ services:
     restart: unless-stopped
     expose:
       - '3000'
-    env_file:
-      - .env.prod
     secrets:
       - smtp_password
       - database_url
@@ -88,17 +86,11 @@ services:
     image: takt/solver-worker:${IMAGE_TAG:-latest}
     container_name: takt-solver-worker
     restart: unless-stopped
-    env_file:
-      - .env.prod
-    secrets:
-      - database_url
     environment:
       - NODE_ENV=production
-      - DATABASE_URL_FILE=/run/secrets/database_url
       - WORKER_CONCURRENCY=2
-    depends_on:
-      postgres:
-        condition: service_healthy
+      # Le solveur CP-SAT n'a JAMAIS acces a DATABASE_URL (GG-10, TE-ARCH-01).
+      # Il ne reçoit que DERIVED_FILE_PATH et OUTPUT_PATH via le fichier derive.
     networks:
       - takt-network
     deploy:
@@ -117,8 +109,6 @@ services:
     image: postgres:16-alpine
     container_name: takt-postgres
     restart: unless-stopped
-    env_file:
-      - .env.prod
     secrets:
       - postgres_password
     environment:
@@ -152,8 +142,6 @@ services:
     image: pgbackrest/pgbackrest:latest
     container_name: takt-pgbackrest
     restart: unless-stopped
-    env_file:
-      - .env.prod
     secrets:
       - postgres_password
       - pgbackrest_s3_key
@@ -185,7 +173,7 @@ services:
     ports:
       - '9090:9090'
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -204,8 +192,6 @@ services:
     restart: unless-stopped
     ports:
       - '3001:3000'
-    env_file:
-      - .env.prod
     secrets:
       - grafana_admin_password
     environment:
@@ -213,8 +199,8 @@ services:
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
-      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
     depends_on:
       - prometheus
     networks:

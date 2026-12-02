@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Tests unitaires du pipe de validation Zod global
 // Fichier : apps/backend/src/modules/common/pipes/zod-validation.pipe.spec.ts

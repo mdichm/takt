@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Formatage des erreurs de validation Zod
 // Fichier : apps/backend/src/modules/common/pipes/zod-error.ts

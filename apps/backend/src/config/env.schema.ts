@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Schéma de validation de l'environnement
 // Fichier : apps/backend/src/config/env.schema.ts
@@ -8,6 +10,7 @@
 // ============================================================================
 
 import { z } from 'zod';
+import { resoudreSecrets } from './secrets';
 
 /**
  * Schéma Zod de l'environnement applicatif.
@@ -93,8 +96,12 @@ function classerAnomalies(issues: z.ZodIssue[]): AnomalieEnvironnement {
  *   explicite listant les variables manquantes »).
  */
 export function validateEnv(config: Record<string, unknown>): EnvConfig {
-  // Fallback : PGBOSS_DATABASE_URL réutilise DATABASE_URL si absent,
-  // cohérent avec le fallback déjà appliqué dans boss-queue.service.ts.
+  // Resolution des variables *_FILE (fichiers Docker secrets) avant validation.
+  // readSecret() lit process.env[NOM_FILE] en priorite, puis process.env[NOM].
+  config = resoudreSecrets(config as Record<string, string | undefined>);
+
+  // Fallback : PGBOSS_DATABASE_URL reutilise DATABASE_URL si absent,
+  // coherent avec le fallback deja applique dans boss-queue.service.ts.
   if (!config.PGBOSS_DATABASE_URL && config.DATABASE_URL) {
     config = { ...config, PGBOSS_DATABASE_URL: config.DATABASE_URL };
   }

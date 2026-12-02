@@ -209,11 +209,15 @@ jobs:
 
       - name: Build Backend Docker Image
         run: |
-          docker build -t takt/backend:${{ github.sha }} -f apps/backend/Dockerfile .
+          docker build -t takt/backend:sha-${{ github.sha }} -f apps/backend/Dockerfile .
 
       - name: Build Frontend Docker Image
         run: |
-          docker build -t takt/frontend:${{ github.sha }} -f apps/frontend/Dockerfile .
+          docker build -t takt/frontend:sha-${{ github.sha }} -f apps/frontend/Dockerfile .
+
+      - name: Build Solver Worker Docker Image
+        run: |
+          docker build -t takt/solver-worker:sha-${{ github.sha }} -f solver/Dockerfile .
 
       - name: Test Backend Image Starts
         run: |
@@ -223,17 +227,24 @@ jobs:
             -e JWT_ACTIVE_KEY_ID=active \
             -e JWT_ISSUER=takt-test \
             -e JWT_AUDIENCE=takt-api \
-            takt/backend:${{ github.sha }}
+            takt/backend:sha-${{ github.sha }}
           sleep 10
           curl -f http://localhost:3000/health || (docker logs backend-test && exit 1)
           docker stop backend-test
 
       - name: Test Frontend Image Starts
         run: |
-          docker run --rm -d --name frontend-test -p 8080:80 takt/frontend:${{ github.sha }}
+          docker run --rm -d --name frontend-test -p 8080:80 takt/frontend:sha-${{ github.sha }}
           sleep 5
           curl -f http://localhost:8080/ || (docker logs frontend-test && exit 1)
           docker stop frontend-test
+
+      - name: Test Solver Worker Starts (no DB access)
+        run: |
+          # Le worker CP-SAT ne reçoit jamais DATABASE_URL (GG-10, GG-16).
+          # --help est sa commande par défaut ; il doit quitter avec code 0.
+          output="$(docker run --rm takt/solver-worker:sha-${{ github.sha }})"
+          echo "$output" | grep -q "CP-SAT" || (echo "$output" && exit 1)
 
   # ------------------------------------------------------------
   # TESTS E2E (Playwright)
@@ -487,6 +498,102 @@ jobs:
         run: python3 solver/benchmarks/run.py --case 200 --enforce --format json
 
   # ------------------------------------------------------------
+  # SECRETS (SOPS + age) — chiffrement au repos, jamais en clair
+  # ------------------------------------------------------------
+  secrets:
+    name: Secrets (SOPS + age)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Pas d'exposition aux forks : la cle privee age ne doit pas quitter le depot principal.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Installer sops (3.8.1) et age (1.1.1) — versions pinnées SPEC_SECRETS.md §6.1
+        run: |
+          set +e
+          # Retry sur curl (anti-abus GitHub Releases : erreur 618 transitoire sur les releases)
+          ok=0
+          for i in 1 2 3 4 5; do
+            if curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64; then ok=1; break; fi
+            echo "Échec tentative $i/5 (curl sops), nouveau essai dans $((i*5))s"
+            sleep $((i*5))
+          done
+          if [[ $ok -eq 0 ]]; then
+            echo "curl indisponible, bascule sur go install (Go préinstallé sur ubuntu-latest)"
+            go install github.com/getsops/sops/v3/cmd/sops@v3.8.1
+          fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if curl -fsSL -o /tmp/age.tar.gz https://github.com/FiloSottile/age/releases/download/v1.1.1/age-v1.1.1-linux-amd64.tar.gz; then ok=1; break; fi
+            echo "Échec tentative $i/5 (curl age), nouveau essai dans $((i*5))s"
+            sleep $((i*5))
+          done
+          if [[ $ok -eq 0 ]]; then
+            echo "curl indisponible, bascule sur go install (Go préinstallé sur ubuntu-latest)"
+            go install filippo.io/age/cmd/age@v1.1.1
+          fi
+          chmod +x /tmp/sops
+          install -m 0755 /tmp/sops /usr/local/bin/sops
+          tar xzf /tmp/age.tar.gz -C /tmp
+          install -m 0755 /tmp/age/age /usr/local/bin/age
+          sops --version
+          age --version
+
+      - name: Dry-run — plan de dechiffrement sans ecriture
+        run: ./scripts/decrypt-secrets.sh --dry-run
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+
+      - name: Dechiffrement reel + assertions
+        run: |
+          ./scripts/decrypt-secrets.sh
+          # Le fichier chiffre doit exister et se dechiffrer
+          test -f .env.prod.enc
+          sops --decrypt --age "${SOPS_AGE_KEY}" .env.prod.enc | grep -q 'DATABASE_URL='
+          echo "OK: secrets dechiffres et verifies (aucune valeur journalisee)."
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+
+  # ------------------------------------------------------------
+  # LICENCE AGPL (SPDX headers)
+  # ------------------------------------------------------------
+  license-check:
+    name: License Check AGPL (SPDX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Run license check
+        run: ./scripts/license-check.sh
+
+  # ------------------------------------------------------------
+  # SECURITY AUDIT (pnpm audit + TE-SEC-01..06)
+  # ------------------------------------------------------------
+  security-audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run security audit
+        run: ./scripts/security-audit.sh
+      - name: Preuve par l'echec des controles TE-SEC (TAKT-L12-02)
+        run: ./scripts/test-security-audit.sh
+
+  # ------------------------------------------------------------
   # CHECK REQUIS POUR LA PROTECTION DE develop
   # ------------------------------------------------------------
   ci-gate:
@@ -503,20 +610,116 @@ jobs:
         check-module-dependencies,
         accessibility,
         solver,
+        secrets,
+        license-check,
+        security-audit,
       ]
     if: always()
     steps:
-      - name: Vérifier le résultat de la CI
+      - name: Verifier le resultat de la CI
         run: |
-          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \
-             [[ "${{ needs.test.result }}" != "success" ]] || \
-             [[ "${{ needs.build.result }}" != "success" ]] || \
-             [[ "${{ needs.docker-build.result }}" != "success" ]] || \
-             [[ "${{ needs.e2e.result }}" != "success" ]] || \
-             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \
-             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \
-             [[ "${{ needs.accessibility.result }}" != "success" ]] || \
-             [[ "${{ needs.solver.result }}" != "success" ]]; then
-            echo "La CI comporte au moins un job en échec."
+          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \\
+             [[ "${{ needs.test.result }}" != "success" ]] || \\
+             [[ "${{ needs.build.result }}" != "success" ]] || \\
+             [[ "${{ needs.docker-build.result }}" != "success" ]] || \\
+             [[ "${{ needs.e2e.result }}" != "success" ]] || \\
+             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \\
+             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \\
+             [[ "${{ needs.accessibility.result }}" != "success" ]] || \\
+             [[ "${{ needs.solver.result }}" != "success" ]] || \\
+             [[ "${{ needs.secrets.result }}" != "success" ]] || \
+             [[ "${{ needs.license-check.result }}" != "success" ]] || \
+             [[ "${{ needs.security-audit.result }}" != "success" ]]; then
+            echo "La CI comporte au moins un job en echec."
             exit 1
           fi
+
+  # ------------------------------------------------------------
+  # NOTIFICATION EN CAS D'ECHEC (email SMTP + Slack webhook)
+  # ------------------------------------------------------------
+  # Conditionnel : si aucun secret CI n'est defini, un avertissement est
+  # logue mais le pipeline n'est jamais masque par ce job (continue-on-error).
+  # Secrets CI attendus : CI_SLACK_WEBHOOK_URL, CI_SMTP_HOST, CI_SMTP_USER,
+  # CI_SMTP_PASSWORD, CI_SMTP_FROM (definis dans les settings du depot,
+  # jamais commites).
+  notify-on-failure:
+    name: Notification en cas d'echec
+    runs-on: ubuntu-latest
+    needs:
+      [
+        lint-and-typecheck,
+        test,
+        build,
+        docker-build,
+        e2e,
+        check-openapi,
+        check-module-dependencies,
+        accessibility,
+        solver,
+        secrets,
+        license-check,
+        security-audit,
+      ]
+    if: failure()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Notifier par email et/ou Slack
+        shell: bash
+        continue-on-error: true
+        run: |
+          failed=0
+
+          # --- Slack via webhook ---
+          if [[ -n "${CI_SLACK_WEBHOOK_URL:-}" ]]; then
+            payload=$(printf '{"text":"🚨 CI TAKT echee : %s","attachments":[{"color":"danger","fields":[{"title":"Workflow","value":"%s","short":true},{"title":"Run","value":"<|%s|>","short":true}]}]}' "$GITHUB_WORKFLOW" "$GITHUB_WORKFLOW" "$GITHUB_RUN_URL")
+            if curl -fsS -X POST -H 'Content-Type: application/json' --data "$payload" "$CI_SLACK_WEBHOOK_URL" >/dev/null 2>&1; then
+              echo "Notification Slack envoyee."
+            else
+              echo "Echec envoi notification Slack." >&2
+              failed=1
+            fi
+          else
+            echo "Avertissement: CI_SLACK_WEBHOOK_URL non definit — notification Slack ignoree."
+          fi
+
+          # --- Email via SMTP institutionnel ---
+          if [[ -n "${CI_SMTP_HOST:-}" && -n "${CI_SMTP_USER:-}" && -n "${CI_SMTP_PASSWORD:-}" ]]; then
+            from="${CI_SMTP_FROM:-CI TAKT <noreply@takt.internal>}"
+            python3 - "$CI_SMTP_HOST" "$CI_SMTP_USER" "$CI_SMTP_PASSWORD" "$from" "$GITHUB_RUN_URL" "$GITHUB_WORKFLOW" <<'PY'
+          import smtplib, sys
+          from email.message import EmailMessage
+          host, user, pwd, frm, runurl, wf = sys.argv[1:7]
+          msg = EmailMessage()
+          msg['Subject'] = f'[TAKT] CI echee : {wf}'
+          msg['From'] = frm
+          msg['To'] = user
+          msg.set_content(f'Le workflow {wf} a eche sur la branche {__import__("os").environ.get("GITHUB_REF_NAME","?")}.\nConsultez {runurl}')
+          try:
+              with smtplib.SMTP(host, 587) as s:
+                  s.starttls(); s.login(user, pwd); s.send_message(msg)
+              print("Notification email envoyee.")
+          except Exception as exc:
+              print(f"Echec envoi notification email: {exc}", file=sys.stderr)
+              sys.exit(1)
+          PY
+            [[ $? -ne 0 ]] && failed=1
+          else
+            echo "Avertissement: secrets SMTP CI incomplets — notification email ignoree."
+          fi
+
+          if [[ -z "${CI_SLACK_WEBHOOK_URL:-}" && -z "${CI_SMTP_HOST:-}" ]]; then
+            echo "Aucun canal de notification configure (secrets CI_SLACK_WEBHOOK_URL / CI_SMTP_*)."
+          fi
+
+          # Ne jamais masquer l'echec original de la CI.
+          exit 0
+        env:
+          CI_SLACK_WEBHOOK_URL: ${{ secrets.CI_SLACK_WEBHOOK_URL }}
+          CI_SMTP_HOST: ${{ secrets.CI_SMTP_HOST }}
+          CI_SMTP_USER: ${{ secrets.CI_SMTP_USER }}
+          CI_SMTP_PASSWORD: ${{ secrets.CI_SMTP_PASSWORD }}
+          CI_SMTP_FROM: ${{ secrets.CI_SMTP_FROM }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
 """
 Vérifie la cohérence du backlog :
 - chaque EX-* / EC-* couvert par au moins 1 ticket

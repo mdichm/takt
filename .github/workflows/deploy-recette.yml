@@ -60,3 +60,21 @@ jobs:
       - name: Nettoyer la stack de recette
         if: always()
         run: docker compose -f docker-compose.recette.yml down -v --remove-orphans
+
+      - name: Notifier en cas d'echec
+        if: failure()
+        continue-on-error: true
+        shell: bash
+        run: |
+          if [[ -n "${CI_SLACK_WEBHOOK_URL:-}" ]]; then
+            payload=$(printf '{"text":"🚨 Deploy recette TAKT echee","attachments":[{"color":"danger","fields":[{"title":"Run","value":"<|%s|>","short":true}]}]}' "$GITHUB_RUN_URL")
+            if curl -fsS -X POST -H 'Content-Type: application/json' --data "$payload" "$CI_SLACK_WEBHOOK_URL" >/dev/null 2>&1; then
+              echo "Notification Slack envoyee."
+            else
+              echo "Echec notification Slack." >&2
+            fi
+          else
+            echo "Avertissement: CI_SLACK_WEBHOOK_URL non definit — notification Slack ignoree."
+          fi
+        env:
+          CI_SLACK_WEBHOOK_URL: ${{ secrets.CI_SLACK_WEBHOOK_URL }}

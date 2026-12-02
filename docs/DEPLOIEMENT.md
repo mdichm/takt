@@ -141,8 +141,8 @@ docker compose -f docker-compose.recette.yml up -d --wait --wait-timeout 180
 Les secrets temporaires sont générés pendant le job et la stack est détruite avec
 `docker compose -f docker-compose.recette.yml down -v --remove-orphans`, y compris en cas
 d'échec. Le mot de passe PostgreSQL est monté comme fichier secret Docker ; les variables
-applicatives restent temporaires tant que la lecture unifiée `readSecret()` n'est pas
-implémentée par le ticket `TAKT-L11-03`. Ce mode contrôle la construction des images,
+applicatives sont résolues via la lecture unifiée `readSecret()` (implémentée par le ticket
+`TAKT-L11-03`). Ce mode contrôle la construction des images,
 l'application des migrations, les healthchecks et les smoke tests HTTP.
 
 **Limite :** la stack est éphémère. Elle n'est pas accessible après le run, ne permet pas

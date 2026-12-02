@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
 # Vérifie que .gitignore couvre les 5 cas requis par le DoD de TAKT-L01-01
 set -euo pipefail
 
@@ -8,7 +10,7 @@ FAILED=0
 echo "🔍 Vérification du .gitignore..."
 
 for pattern in "${CASES[@]}"; do
-    if git check-ignore -q "$pattern" 2>/dev/null; then
+    if grep -qE "^${pattern}(/)?$" .gitignore 2>/dev/null; then
         echo "  ✅ $pattern ignoré"
     else
         echo "  ❌ $pattern NON ignoré"

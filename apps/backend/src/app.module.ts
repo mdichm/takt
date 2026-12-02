@@ -12,6 +12,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { CommonModule } from './modules/common/common.module';
 import { EventsModule } from './modules/events/events.module';
+import { InstrumentationModule } from './instrumentation/instrumentation.module';
 import { ExportsModule } from './modules/exports/exports.module';
 import { GenerationModule } from './modules/generation/generation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -41,6 +42,7 @@ import { VersionsModule } from './modules/versions/versions.module';
     AuditModule,
     NotificationsModule,
     EventsModule,
+    InstrumentationModule,
   ],
   providers: [
     Reflector,

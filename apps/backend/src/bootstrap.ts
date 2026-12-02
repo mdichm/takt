@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Amorçage de l'application NestJS
 // Fichier : apps/backend/src/bootstrap.ts
@@ -50,7 +52,7 @@ export async function createApplication(): Promise<INestApplication> {
 
   // Préfixe global de l'API ; `/health` reste un endpoint opérationnel.
   app.setGlobalPrefix(config.get<string>('API_PREFIX') ?? 'api/v1', {
-    exclude: ['health'],
+    exclude: ['health', 'metrics'],
   });
 
   // Documentation OpenAPI (GG-02 : la spécification committée fait foi).

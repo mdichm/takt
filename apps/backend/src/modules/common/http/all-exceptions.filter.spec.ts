@@ -1,3 +1,5 @@
+// Copyright (C) 2026 TAKT
+// SPDX-License-Identifier: AGPL-3.0-only
 // ============================================================================
 // TAKT — Tests unitaires du filtre d'exceptions global
 // Fichier : apps/backend/src/modules/common/http/all-exceptions.filter.spec.ts

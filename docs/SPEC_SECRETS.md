@@ -62,8 +62,9 @@ cp .env.example .env.local
 ┌─────────────────────────────────────────────────────────────┐
 │  Serveur de déploiement                                      │
 │  /opt/takt/secrets/                                          │
-│  ├── jwt_access_secret.txt          (644, root:root)        │
-│  ├── jwt_refresh_secret.txt         (644, root:root)        │
+│  ├── jwt/                                                     │
+│  │   ├── active.private.pem     (600, root:root)           │
+│  │   └── active.public.pem     (644, root:root)            │
 │  ├── database_url.txt               (644, root:root)        │
 │  ├── postgres_password.txt          (644, root:root)        │
 │  ├── smtp_password.txt              (644, root:root)        │
@@ -301,10 +302,10 @@ export const config = {
 
 ## 10. Checklist de sécurité
 
-- [ ] Aucun fichier `.env*` (sauf `.env.example`) dans `.gitignore`
+- [ ] Aucun fichier `.env*` (sauf `.env.example` et `.env.prod.enc`, chiffré au repos) dans `.gitignore`
 - [ ] `secrets/` dans `.gitignore`
 - [ ] Clé age stockée hors repo (gestionnaire mots de passe institutionnel)
-- [ ] Fichiers secrets en 644, owned by root
+- [ ] Secrets texte en 600, paire RSA 600/644 ; chown 1001:1001 si exécuté en root (conteneur backend non-root)
 - [ ] Rotation documentée et planifiée
 - [ ] Audit trimestriel des secrets en production
 
