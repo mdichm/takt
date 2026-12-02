@@ -14,15 +14,9 @@ import { GenerationsService } from './generations.service';
 import { PreconditionsModule } from './preconditions/preconditions.module';
 import { BossQueueService } from './worker/boss-queue.service';
 import { GenerationWorkerService } from './worker/generation-worker.service';
-import { SOLVEUR, type ScenarioSolveur } from '../common/di/solveur.token';
+import { SolveurClientAdapter } from './worker/solver-client.adapter';
+import { SOLVEUR } from '../common/di/solveur.token';
 import { SelectionModule } from './selection/selection.module';
-
-/** Double du solveur CP-SAT pour les environnements où le solveur n'est pas encore connecté (TAKT-L07-02). */
-class SolveurDouble {
-  async solve(): Promise<readonly ScenarioSolveur[]> {
-    return [];
-  }
-}
 
 /** Module de préparation et d’exécution des générations de scénarios. */
 @Module({
@@ -41,7 +35,8 @@ class SolveurDouble {
     BossQueueService,
     GenerationWorkerService,
     GenerationsService,
-    { provide: SOLVEUR, useClass: SolveurDouble },
+    SolveurClientAdapter,
+    { provide: SOLVEUR, useExisting: SolveurClientAdapter },
   ],
   controllers: [GenerationsController],
   exports: [GenerationsService],
