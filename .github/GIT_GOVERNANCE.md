@@ -23,7 +23,7 @@ git switch -c feat/TAKT-L01-01-initialiser-depot-git origin/develop
 3. Effectuer un seul push de la branche, avec amend autorisé avant ce push.
 4. Ouvrir une pull request draft vers `develop`.
 5. Après validation locale et CI verte, passer la pull request en revue.
-6. Fusionner avec un merge commit, sans réécriture d'historique.
+6. Fusionner par squash-merge (historique linéaire, pas de merge commits — le dépôt les refuse).
 7. Supprimer la branche de ticket locale et distante après fusion.
 
 ## Commits
@@ -47,7 +47,7 @@ La protection de `main` est configurée dans les règles du dépôt GitHub avec 
 - aucune fusion lorsque `CI gate` échoue ;
 - aucune suppression ni réécriture de l'historique ;
 - approbation requise selon la politique du dépôt ;
-- Linear history désactivée afin de conserver les merge commits de traçabilité.
+- Linear history activée via squash-merge (pas de merge commits).
 
 La configuration distante est vérifiée avec l'API GitHub ou l'interface d'administration du dépôt. Une règle locale documentée ne peut pas, à elle seule, garantir la protection distante.
 

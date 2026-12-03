@@ -7,12 +7,12 @@ Toute modification suit un processus **PR doc‑only** avec **2 approbations** (
 
 ## Processus de modification
 
-1. **Créer une branche** `docs/rule-<sujet>` depuis `main`.
+1. **Créer une branche** `docs/rule-<sujet>` depuis `develop`.
 2. **Éditer** uniquement les fichiers `.md` concernés (pas de code).
 3. **Commit** avec message `docs(rule): <description courte>`.
 4. **Ouvrir une PR** en **draft** → `gh pr ready` quand prêt.
 5. **Revue** : PO valide l'alignement métier, Architecte valide la cohérence technique.
-6. **Merge** (merge commit, pas de rebase) → les règles sont actives immédiatement sur `main`.
+6. **Squash-merge** (pas de merge commit, le dépôt refuse les merge commits) → les règles sont actives immédiatement sur `main`.
 
 ## Règles immuables
 
