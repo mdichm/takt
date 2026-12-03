@@ -54,6 +54,16 @@ jobs:
           curl --fail --silent --show-error http://localhost:3000/health
           curl --fail --silent --show-error http://localhost:8080/health
 
+      - name: Diagnostiquer en cas d'echec
+        if: failure()
+        run: |
+          echo "==> Etat des services recette"
+          docker compose -f docker-compose.recette.yml ps || true
+          echo "==> Logs backend (100 dernieres lignes)"
+          docker compose -f docker-compose.recette.yml logs --tail=100 backend || true
+          echo "==> Logs frontend (100 dernieres lignes)"
+          docker compose -f docker-compose.recette.yml logs --tail=100 frontend || true
+
       - name: Exécuter les smoke tests
         run: |
           curl --fail --silent --show-error http://localhost:8080/accueil | grep -q '<div id="root">'
