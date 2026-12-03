@@ -45,6 +45,8 @@ services:
       PORT: 3000
       API_PREFIX: api/v1
       DATABASE_URL_FILE: /run/secrets/database_url
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET est requis}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET est requis}
       JWT_KEYS_DIRECTORY: /run/secrets/jwt
       JWT_ACTIVE_KEY_ID: ${JWT_ACTIVE_KEY_ID:-active}
       JWT_PREVIOUS_KEY_IDS: ${JWT_PREVIOUS_KEY_IDS:-}
