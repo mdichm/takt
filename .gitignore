@@ -5,6 +5,7 @@ dist/
 .env.*
 !.env.example
 !.env.prod.enc
+docker-compose.override.yml
 secrets/
 .env.prod
 coverage
