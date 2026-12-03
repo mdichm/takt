@@ -54,6 +54,8 @@ fi
 export POSTGRES_USER=takt
 export POSTGRES_DB=takt_recette
 export DATABASE_URL="postgresql://takt:test-password@postgres:5432/takt_recette"
+export JWT_ACCESS_SECRET=test-access-secret
+export JWT_REFRESH_SECRET=test-refresh-secret
 export JWT_KEYS_DIRECTORY=/run/secrets/jwt
 export JWT_ACTIVE_KEY_ID=active
 export SMTP_PASSWORD=test-smtp-password
