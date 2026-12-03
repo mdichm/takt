@@ -13,10 +13,6 @@ generator client {
   moduleFormat = "cjs"
 }
 
-prisma {
-  seed = "tsx prisma/seed.ts"
-}
-
 datasource db {
   provider = "postgresql"
 }
