@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
 Source de vérité unique du backlog TAKT.
-Contient la liste complète des 92 tickets avec leurs métadonnées.
+Contient la liste complète des 116 tickets avec leurs métadonnées (L00-L11: 92, L12: 12, L13: 3, L14: 9).
 Ne pas éditer les fichiers générés dans dist/ – modifier uniquement ce fichier.
 """
 from dataclasses import dataclass, asdict
@@ -975,6 +975,96 @@ TICKETS: List[Ticket] = [
         status="Terminé",
         deps=['TAKT-L13-01'],
         exigences=['EC-GES-08', 'RB-UI-06', 'RB-UF-03', 'REC-02', 'docs/UI_WIREFRAMES.md §EC-GES-08', 'docs/UI_USER_FLOWS.md UF-GES-06'],
+    ),
+    Ticket(
+        id="TAKT-L13-03",
+        lot="L13",
+        titre="Cohérence documentaire recette L13 (PV, déploiement, secrets JWT)",
+        sp=2,
+        status="Terminé",
+        deps=['TAKT-L13-01', 'TAKT-L13-02'],
+        exigences=['docs/PV_RECETTE.md', 'docs/DEPLOIEMENT.md', 'docs/SPEC_SECRETS.md', '.github/workflows/deploy-recette.yml'],
+    ),
+    Ticket(
+        id="TAKT-L14-01",
+        lot="L14",
+        titre="Corriger le gate CI (double backslash) et restaurer le job deploy-contract",
+        sp=2,
+        status="Terminé",
+        deps=[],
+        exigences=['.github/workflows/ci.yml', 'docs/GOVERNANCE_RULES.md'],
+    ),
+    Ticket(
+        id="TAKT-L14-02",
+        lot="L14",
+        titre="Supprimer JWT_ACCESS_SECRET et JWT_REFRESH_SECRET (incohérents avec RS256) du compose et du script recette",
+        sp=1,
+        status="Terminé",
+        deps=['TAKT-L14-01'],
+        exigences=['docs/SPEC_SECRETS.md', 'docs/DEPLOIEMENT.md', 'docker-compose.recette.yml', 'scripts/recette-metier.sh', 'GG-05', 'GG-11'],
+    ),
+    Ticket(
+        id="TAKT-L14-03",
+        lot="L14",
+        titre="Étendre check-deploy-recette.sh pour valider toutes les variables ${VAR:?} du compose recette",
+        sp=2,
+        status="Terminé",
+        deps=['TAKT-L14-01'],
+        exigences=['scripts/check-deploy-recette.sh', 'docker-compose.recette.yml', 'docs/CLOTURE_TAKT-L11-04.md §5'],
+    ),
+    Ticket(
+        id="TAKT-L14-04",
+        lot="L14",
+        titre="REC-06 : assertion de redirection post-login par rôle réel (dashboard vs ges/init)",
+        sp=1,
+        status="Terminé",
+        deps=['TAKT-L14-01'],
+        exigences=['REC-06', 'docs/PV_RECETTE.md', 'apps/frontend/e2e/recette-metier.spec.ts'],
+    ),
+    Ticket(
+        id="TAKT-L14-05",
+        lot="L14",
+        titre="REC-07 : seed idempotent en CI avec SEED_DEMO_PASSWORD, échec au lieu de skip",
+        sp=2,
+        status="Terminé",
+        deps=['TAKT-L14-01'],
+        exigences=['REC-07', 'docs/PV_RECETTE.md', 'packages/db/prisma/seed.ts', 'docs/TESTS.md'],
+    ),
+    Ticket(
+        id="TAKT-L14-06",
+        lot="L14",
+        titre="REC-04 : ajouter le service mock-smtp au docker-compose.recette.yml",
+        sp=1,
+        status="Terminé",
+        deps=['TAKT-L14-01'],
+        exigences=['REC-04', 'docs/PV_RECETTE.md', 'docker-compose.recette.yml'],
+    ),
+    Ticket(
+        id="TAKT-L14-07",
+        lot="L14",
+        titre="REC-03 : solveur CP-SAT réel via handoff fichier dérivé (sans DATABASE_URL sur le worker)",
+        sp=5,
+        status="Terminé",
+        deps=['TAKT-L14-05'],
+        exigences=['REC-03', 'docs/SPEC_SOLVER_CPSAT.md', 'GG-10', 'GG-16', 'packages/solver-client/src/client.ts', 'apps/backend/src/modules/generation/worker/solver-client.adapter.ts'],
+    ),
+    Ticket(
+        id="TAKT-L14-08",
+        lot="L14",
+        titre="Backlog/PV : ajouter TAKT-L13-03, corriger compteurs 106+N, pointer le PV vers les artifacts CI, corriger DERIVED_DIR",
+        sp=3,
+        status="À faire",
+        deps=['TAKT-L14-01', 'TAKT-L14-02', 'TAKT-L14-03'],
+        exigences=['docs/tools/tickets_data.py', 'docs/BACKLOG_TAKT.md', 'docs/PV_RECETTE.md', 'docs/SUIVI_VELOCITE_TAKT.md', 'docs/GOVERNANCE_RULES.md'],
+    ),
+    Ticket(
+        id="TAKT-L14-09",
+        lot="L14",
+        titre="PR doc-only : corriger GOVERNANCE_RULES.md et GIT_GOVERNANCE.md (squash, compteurs backlog)",
+        sp=1,
+        status="À faire",
+        deps=['TAKT-L14-08'],
+        exigences=['docs/GOVERNANCE_RULES.md', '.github/GIT_GOVERNANCE.md', 'PLAN_MACRO §6', 'GG-12'],
     ),
 ]
 
