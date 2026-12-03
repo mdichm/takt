@@ -5,7 +5,7 @@
 # ============================================================================
 
 # Build stage
-FROM node:24-alpine AS builder
+FROM node:24-slim AS builder
 
 WORKDIR /app
 
@@ -49,16 +49,22 @@ RUN DATABASE_URL=postgresql://build:build@localhost:5432/build \
     pnpm turbo run build --env-mode=loose --filter=@takt/backend...
 
 # Production stage
-FROM node:24-alpine AS runner
+FROM node:24-slim AS runner
 
 WORKDIR /app/apps/backend
 
-# Install dumb-init for proper signal handling
-RUN apk add --no-cache dumb-init
+# Install dumb-init + Python 3 + pip pour le solveur CP-SAT (GG-10 : pas de DATABASE_URL, GG-16 : pas de pg)
+RUN apt-get update && apt-get install -y --no-install-recommends dumb-init python3 python3-pip && \
+    rm -rf /var/lib/apt/lists/*
+
+# Dependances Python du solveur CP-SAT (contrainte centralee dans solver/requirements.txt)
+# ortools<9.15 pour disposer des wheels musllinux_1_2 (Alpine) — PyPI ortools 9.14.6206
+COPY solver/requirements.txt /tmp/requirements.txt
+RUN pip3 install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
 # Create non-root user
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nestjs -u 1001 -G nodejs
+RUN groupadd -g 1001 -r nodejs && \
+    useradd -r -u 1001 -G nodejs nestjs
 
 # Copy built application and workspace dependencies
 COPY --from=builder --chown=nestjs:nodejs /app/package.json /app/package.json
@@ -81,6 +87,9 @@ COPY --from=builder --chown=nestjs:nodejs /app/packages/solver-client/package.js
 COPY --from=builder --chown=nestjs:nodejs /app/packages/conflict-engine/dist /app/packages/conflict-engine/dist
 COPY --from=builder --chown=nestjs:nodejs /app/packages/conflict-engine/node_modules /app/packages/conflict-engine/node_modules
 COPY --from=builder --chown=nestjs:nodejs /app/packages/conflict-engine/package.json /app/packages/conflict-engine/package.json
+
+# Code du solveur CP-SAT (exécuté dans le conteneur backend, sans DATABASE_URL — GG-10 / GG-16)
+COPY --chown=nestjs:nodejs solver ./solver
 
 USER nestjs
 
