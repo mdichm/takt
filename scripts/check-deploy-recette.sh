@@ -45,6 +45,7 @@ if [[ ${#SECRETS_MANQUANTS[@]} -gt 0 ]]; then
   exit 1
 fi
 
+
 if grep -q 'api/v1/health' "$WORKFLOW"; then
   echo "Le smoke test ne doit pas utiliser la route inexistante /api/v1/health." >&2
   exit 1
@@ -56,6 +57,23 @@ export DATABASE_URL="postgresql://takt:test-password@postgres:5432/takt_recette"
 export JWT_KEYS_DIRECTORY=/run/secrets/jwt
 export JWT_ACTIVE_KEY_ID=active
 export SMTP_PASSWORD=test-smtp-password
+
+# ------------------------------------------------------------
+# Contrat : chaque variable ${VAR:?...} requise dans le compose
+# doit etre definie dans l'environnement avant docker compose up.
+# ------------------------------------------------------------
+declare -a VARS_REQUISES_MANQUANTES=()
+while IFS= read -r var; do
+  if [[ -z "${!var:-}" ]]; then
+    VARS_REQUISES_MANQUANTES+=("$var")
+  fi
+done < <(grep -oE '\$\{[A-Za-z_][A-Za-z0-9_]*:[?][^}]*\}' "$COMPOSE" | sed 's/^\${\([A-Za-z_][A-Za-z0-9_]*\):.*/\1/' | sort -u)
+
+if [[ ${#VARS_REQUISES_MANQUANTES[@]} -gt 0 ]]; then
+  echo "Variables d'environnement requises par le compose mais non definies :" >&2
+  printf '  - %s\n' "${VARS_REQUISES_MANQUANTS[@]}" >&2
+  exit 1
+fi
 
 mkdir -p secrets/jwt
 printf 'test-only-value\n' > secrets/postgres_password.txt
