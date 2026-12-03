@@ -18,7 +18,6 @@ jobs:
     name: Deploy Recette
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: recette
     env:
       POSTGRES_USER: takt
       POSTGRES_DB: takt_recette
