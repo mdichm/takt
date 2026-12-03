@@ -102,6 +102,18 @@ jobs:
         env:
           DATABASE_URL: ${{ env.DATABASE_URL }}
 
+      # Générer un SEED_DEMO_PASSWORD déterministe pour ce run CI (jamais en dur, GG-11)
+      - name: Générer SEED_DEMO_PASSWORD pour le seed CI
+        run: |
+          echo "SEED_DEMO_PASSWORD=$(openssl rand -hex 16)" >> $GITHUB_ENV
+
+      # Seed idempotent de la base de développement (upsert, jamais en production)
+      - name: Seed base de développement
+        run: pnpm --filter @takt/db db:seed
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          SEED_DEMO_PASSWORD: ${{ env.SEED_DEMO_PASSWORD }}
+
       # Construire les packages workspace (dist/) requis à l'exécution par les
       # tests d'intégration (vitest invoqué directement, hors turbo).
       - name: Build workspace packages
