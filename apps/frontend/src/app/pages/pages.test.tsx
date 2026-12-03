@@ -85,6 +85,7 @@ import EC_ADM_01 from './EC-ADM-01';
 import EC_ADM_02 from './EC-ADM-02';
 import EC_ADM_03 from './EC-ADM-03';
 import EC_ADM_04 from './EC-ADM-04';
+import EC_GES_01 from './EC-GES-01';
 import EC_GES_02 from './EC-GES-02';
 import EC_GES_03 from './EC-GES-03';
 import EC_GES_04 from './EC-GES-04';
@@ -102,22 +103,6 @@ import EC_DIR_04 from './EC-DIR-04';
 import EC_DIR_05 from './EC-DIR-05';
 import EC_RDEP_01 from './EC-RDEP-01';
 import EC_RDEP_02 from './EC-RDEP-02';
-
-const PAGES_PLACEHOLDER: React.ComponentType[] = [];
-
-/**
- * Tous les écrans EC-* ont été branchés sur leur page réelle (correction REC-01/REC-02).
- * Ce test vérifie qu'il ne reste aucun placeholder EcranPlaceholder.
- */
-describe('pages EC-* (placeholders, lot L09)', () => {
-  afterEach(() => {
-    cleanup();
-  });
-
-  it('ne contient plus aucun fichier de page placeholder', () => {
-    expect(PAGES_PLACEHOLDER).toHaveLength(0);
-  });
-});
 
 /**
  * EC-COM-01 est une page réelle (lot L09-01) qui délègue à LoginPage.
@@ -387,6 +372,29 @@ describe('page EC-COM-03 (réelle, lot L09-03)', () => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
     expect(screen.getByText(/Profil utilisateur/i)).toBeInTheDocument();
+    cleanup();
+  });
+});
+
+/** EC-GES-01 est une page réelle (lot L13-01) qui intègre le formulaire d'initialisation et l'assistant d'import. */
+describe('page EC-GES-01 (réelle, lot L13-01)', () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it('EC-GES-01 se charge et affiche le titre dinitialisation', async () => {
+    renderWithQuery(<EC_GES_01 />);
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
+    );
+    expect(screen.getByText(/Initialiser un nouveau semestre/i)).toBeInTheDocument();
+    cleanup();
+  });
+
+  it('EC-GES-01 rend lassistant dimport (section import du wireframe)', async () => {
+    renderWithQuery(<EC_GES_01 />);
+    expect(screen.getByText(/Import CSV des référentiels/i)).toBeInTheDocument();
     cleanup();
   });
 });
