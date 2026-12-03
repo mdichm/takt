@@ -102,6 +102,18 @@ jobs:
         env:
           DATABASE_URL: ${{ env.DATABASE_URL }}
 
+      # Générer un SEED_DEMO_PASSWORD déterministe pour ce run CI (jamais en dur, GG-11)
+      - name: Générer SEED_DEMO_PASSWORD pour le seed CI
+        run: |
+          echo "SEED_DEMO_PASSWORD=$(openssl rand -hex 16)" >> $GITHUB_ENV
+
+      # Seed idempotent de la base de développement (upsert, jamais en production)
+      - name: Seed base de développement
+        run: pnpm --filter @takt/db db:seed
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          SEED_DEMO_PASSWORD: ${{ env.SEED_DEMO_PASSWORD }}
+
       # Construire les packages workspace (dist/) requis à l'exécution par les
       # tests d'intégration (vitest invoqué directement, hors turbo).
       - name: Build workspace packages
@@ -594,6 +606,19 @@ jobs:
         run: ./scripts/test-security-audit.sh
 
   # ------------------------------------------------------------
+  # CONTRAT DE DEPLOIEMENT RECETTE EPHEMERE
+  # ------------------------------------------------------------
+  deploy-contract:
+    name: Contrat de déploiement de recette
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Run deploy recette contract check
+        run: ./scripts/check-deploy-recette.sh
+
+  # ------------------------------------------------------------
   # CHECK REQUIS POUR LA PROTECTION DE develop
   # ------------------------------------------------------------
   ci-gate:
@@ -613,23 +638,25 @@ jobs:
         secrets,
         license-check,
         security-audit,
+        deploy-contract,
       ]
     if: always()
     steps:
       - name: Verifier le resultat de la CI
         run: |
-          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \\
-             [[ "${{ needs.test.result }}" != "success" ]] || \\
-             [[ "${{ needs.build.result }}" != "success" ]] || \\
-             [[ "${{ needs.docker-build.result }}" != "success" ]] || \\
-             [[ "${{ needs.e2e.result }}" != "success" ]] || \\
-             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \\
-             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \\
-             [[ "${{ needs.accessibility.result }}" != "success" ]] || \\
-             [[ "${{ needs.solver.result }}" != "success" ]] || \\
+          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \
+             [[ "${{ needs.test.result }}" != "success" ]] || \
+             [[ "${{ needs.build.result }}" != "success" ]] || \
+             [[ "${{ needs.docker-build.result }}" != "success" ]] || \
+             [[ "${{ needs.e2e.result }}" != "success" ]] || \
+             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \
+             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \
+             [[ "${{ needs.accessibility.result }}" != "success" ]] || \
+             [[ "${{ needs.solver.result }}" != "success" ]] || \
              [[ "${{ needs.secrets.result }}" != "success" ]] || \
              [[ "${{ needs.license-check.result }}" != "success" ]] || \
-             [[ "${{ needs.security-audit.result }}" != "success" ]]; then
+             [[ "${{ needs.security-audit.result }}" != "success" ]] || \
+             [[ "${{ needs.deploy-contract.result }}" != "success" ]]; then
             echo "La CI comporte au moins un job en echec."
             exit 1
           fi

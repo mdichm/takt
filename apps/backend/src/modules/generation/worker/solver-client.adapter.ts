@@ -47,7 +47,7 @@ export class SolveurClientAdapter implements Solveur {
       const solverClientPkg = '@takt/solver-client';
       const { SolverClient } = await import(solverClientPkg);
       this.client = new SolverClient({
-        derivedDir: process.env.DERIVED_FILE_DIR ?? '/tmp/takt/derived',
+        derivedDir: process.env.DERIVED_DIR ?? '/tmp/derived',
         scenariosDir: process.env.SCENARIOS_DIR ?? '/tmp/takt/scenarios',
         solverCommand: process.env.SOLVER_COMMAND ?? 'python3 -m solver.cp_sat_model',
         timeoutMs: Number(process.env.SOLVER_TIMEOUT_MS ?? 300_000),
