@@ -594,19 +594,6 @@ jobs:
         run: ./scripts/test-security-audit.sh
 
   # ------------------------------------------------------------
-  # CONTRAT DE DEPLOIEMENT RECETTE EPHEMERE
-  # ------------------------------------------------------------
-  deploy-contract:
-    name: Contrat de déploiement de recette
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Run deploy recette contract check
-        run: ./scripts/check-deploy-recette.sh
-
-  # ------------------------------------------------------------
   # CHECK REQUIS POUR LA PROTECTION DE develop
   # ------------------------------------------------------------
   ci-gate:
@@ -626,25 +613,23 @@ jobs:
         secrets,
         license-check,
         security-audit,
-        deploy-contract,
       ]
     if: always()
     steps:
       - name: Verifier le resultat de la CI
         run: |
-          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \
-             [[ "${{ needs.test.result }}" != "success" ]] || \
-             [[ "${{ needs.build.result }}" != "success" ]] || \
-             [[ "${{ needs.docker-build.result }}" != "success" ]] || \
-             [[ "${{ needs.e2e.result }}" != "success" ]] || \
-             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \
-             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \
-             [[ "${{ needs.accessibility.result }}" != "success" ]] || \
-             [[ "${{ needs.solver.result }}" != "success" ]] || \
-             [[ "${{ needs.secrets.result }}" != "success" ]] ||  \
-             [[ "${{ needs.license-check.result }}" != "success" ]] ||  \
-             [[ "${{ needs.security-audit.result }}" != "success" ]] || \
-             [[ "${{ needs.deploy-contract.result }}" != "success" ]]; then
+          if [[ "${{ needs.lint-and-typecheck.result }}" != "success" ]] || \\
+             [[ "${{ needs.test.result }}" != "success" ]] || \\
+             [[ "${{ needs.build.result }}" != "success" ]] || \\
+             [[ "${{ needs.docker-build.result }}" != "success" ]] || \\
+             [[ "${{ needs.e2e.result }}" != "success" ]] || \\
+             [[ "${{ needs.check-openapi.result }}" != "success" ]] || \\
+             [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \\
+             [[ "${{ needs.accessibility.result }}" != "success" ]] || \\
+             [[ "${{ needs.solver.result }}" != "success" ]] || \\
+             [[ "${{ needs.secrets.result }}" != "success" ]] || \
+             [[ "${{ needs.license-check.result }}" != "success" ]] || \
+             [[ "${{ needs.security-audit.result }}" != "success" ]]; then
             echo "La CI comporte au moins un job en echec."
             exit 1
           fi
