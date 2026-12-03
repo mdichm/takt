@@ -58,7 +58,7 @@ services:
       SMTP_PASSWORD_FILE: /run/secrets/smtp_password
       DERIVED_DIR: /tmp/derived
       SCENARIOS_DIR: /tmp/scenarios
-      SOLVER_COMMAND: echo "solveur simulé pour la recette éphémère"
+      SOLVER_COMMAND: python3 -m solver.cp_sat_model
     ports:
       - '3000:3000'
     depends_on:
@@ -95,6 +95,18 @@ services:
       timeout: 3s
       retries: 10
       start_period: 5s
+    networks:
+      - takt-recette-network
+
+  # ------------------------------------------------------------
+  # Mock SMTP (pour tests notifications en recette)
+  # ------------------------------------------------------------
+  mock-smtp:
+    image: mailhog/mailhog:v1.0.1
+    container_name: takt-mock-smtp-recette
+    ports:
+      - '1025:1025'
+      - '8025:8025'
     networks:
       - takt-recette-network
 
