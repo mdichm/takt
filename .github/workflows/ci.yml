@@ -641,8 +641,8 @@ jobs:
              [[ "${{ needs.check-module-dependencies.result }}" != "success" ]] || \
              [[ "${{ needs.accessibility.result }}" != "success" ]] || \
              [[ "${{ needs.solver.result }}" != "success" ]] || \
-             [[ "${{ needs.secrets.result }}" != "success" ]] ||  \
-             [[ "${{ needs.license-check.result }}" != "success" ]] ||  \
+             [[ "${{ needs.secrets.result }}" != "success" ]] || \
+             [[ "${{ needs.license-check.result }}" != "success" ]] || \
              [[ "${{ needs.security-audit.result }}" != "success" ]] || \
              [[ "${{ needs.deploy-contract.result }}" != "success" ]]; then
             echo "La CI comporte au moins un job en echec."
