@@ -53,8 +53,9 @@ FROM node:24-alpine AS runner
 
 WORKDIR /app/apps/backend
 
-# Install dumb-init for proper signal handling
-RUN apk add --no-cache dumb-init
+# Install dumb-init + Python 3 + OR-Tools pour le solveur CP-SAT (GG-10 : pas de DATABASE_URL, GG-16 : pas de pg)
+RUN apk add --no-cache dumb-init python3 py3-pip && \
+    pip3 install --no-cache-dir ortools>=9.14,<10
 
 # Create non-root user
 RUN addgroup -g 1001 -S nodejs && \
@@ -81,6 +82,9 @@ COPY --from=builder --chown=nestjs:nodejs /app/packages/solver-client/package.js
 COPY --from=builder --chown=nestjs:nodejs /app/packages/conflict-engine/dist /app/packages/conflict-engine/dist
 COPY --from=builder --chown=nestjs:nodejs /app/packages/conflict-engine/node_modules /app/packages/conflict-engine/node_modules
 COPY --from=builder --chown=nestjs:nodejs /app/packages/conflict-engine/package.json /app/packages/conflict-engine/package.json
+
+# Code du solveur CP-SAT (exécuté dans le conteneur backend, sans DATABASE_URL — GG-10 / GG-16)
+COPY --chown=nestjs:nodejs solver ./solver
 
 USER nestjs
 

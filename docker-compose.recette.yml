@@ -58,7 +58,7 @@ services:
       SMTP_PASSWORD_FILE: /run/secrets/smtp_password
       DERIVED_DIR: /tmp/derived
       SCENARIOS_DIR: /tmp/scenarios
-      SOLVER_COMMAND: echo "solveur simulé pour la recette éphémère"
+      SOLVER_COMMAND: python3 -m solver.cp_sat_model
     ports:
       - '3000:3000'
     depends_on:
