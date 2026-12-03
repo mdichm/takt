@@ -69,20 +69,26 @@ async function verifieEcran(
 
 test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
   // ------------------------------------------------------------------
-  // UF-GES-01 — Initialisation de l année/semestre (gest) — EC-GES-01 placeholder
+  // UF-GES-01 — Initialisation de l année/semestre (gest) — EC-GES-01 (TAKT-L13-01)
   // ------------------------------------------------------------------
   test.describe('UF-GES-01 — Initialisation de l année/semestre', () => {
-    test('gest accède à EC-GES-01 (écran placeholder → BLOQUÉ)', async ({
+    test('gest accède à EC-GES-01 et voit le formulaire d initialisation', async ({
       page,
     }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest');
       await page.goto('/ges/init', { waitUntil: 'networkidle' });
       await capture(page, 'uf-ges-01-ecran');
-      await expect(page.locator('body')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(
+        'Initialiser un nouveau semestre',
+      );
+      await expect(
+        page.getByLabelText(/libelle annee/i),
+      ).toBeVisible();
+      await expect(page.getByLabelText(/numero semestre/i)).toBeVisible();
       test.info().annotations.push({
-        type: 'issue',
+        type: 'proof',
         description:
-          'EC-GES-01 est un EcranPlaceholder — UF-GES-01 non exécutable en UI (anomalie résiduelle)',
+          'EC-GES-01 rendu (EcGES01Page) — formulaire année/semestre visible (TAKT-L13-01)',
       });
     });
   });
@@ -180,20 +186,23 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
   });
 
   // ------------------------------------------------------------------
-  // UF-GES-06 — Soumission vers validation Département (gest) — placeholder
+  // UF-GES-06 — Soumission vers validation Département (gest) — EC-GES-08 (TAKT-L13-02)
   // ------------------------------------------------------------------
   test.describe('UF-GES-06 — Soumission de la répartition', () => {
-    test('gest accède à EC-GES-08 (écran placeholder → BLOQUÉ)', async ({
+    test('gest accède à EC-GES-08 et voit le garde-fou de couverture', async ({
       page,
     }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest');
       await page.goto('/ges/submit', { waitUntil: 'networkidle' });
       await capture(page, 'uf-ges-06-soumission');
-      await expect(page.locator('body')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(
+        'Soumettre pour validation',
+      );
+      await expect(page.getByText(/couverture/i)).toBeVisible();
       test.info().annotations.push({
-        type: 'issue',
+        type: 'proof',
         description:
-          'EC-GES-08 est un EcranPlaceholder — UF-GES-06 non exécutable en UI (anomalie résiduelle)',
+          'EC-GES-08 rendu (SoumissionValidationPage) — garde-fou couverture 100 % visible (TAKT-L13-02)',
       });
     });
   });

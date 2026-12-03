@@ -1,14 +1,8 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { EcranPlaceholder } from '@/app/components/EcranPlaceholder';
-import ImportAssistant from '@/components/organisms/ImportAssistant/ImportAssistant';
+import ECGes01Page from '@/pages/EC-GES-01';
 
 export default function EC_GES_01(): JSX.Element {
-  return (
-    <>
-      <EcranPlaceholder code="EC-GES-01" />
-      <ImportAssistant />
-    </>
-  );
+  return <ECGes01Page />;
 }

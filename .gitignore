@@ -5,6 +5,10 @@ dist/
 .env.*
 !.env.example
 !.env.prod.enc
+<<<<<<< HEAD
+docker-compose.override.yml
+=======
+>>>>>>> origin/main
 secrets/
 .env.prod
 coverage

@@ -42,10 +42,13 @@ jobs:
           printf '%s' "postgresql://${POSTGRES_USER}:${postgres_password}@postgres:5432/${POSTGRES_DB}" > secrets/database_url.txt
           echo "SMTP_PASSWORD=${smtp_password}" >> "${GITHUB_ENV}"
           printf '%s' "${smtp_password}" > secrets/smtp_password.txt
+<<<<<<< HEAD
+=======
           jwt_access_secret="$(openssl rand -hex 32)"
           jwt_refresh_secret="$(openssl rand -hex 32)"
           echo "JWT_ACCESS_SECRET=${jwt_access_secret}" >> "${GITHUB_ENV}"
           echo "JWT_REFRESH_SECRET=${jwt_refresh_secret}" >> "${GITHUB_ENV}"
+>>>>>>> origin/main
 
       - name: Construire la stack de recette
         run: docker compose -f docker-compose.recette.yml build

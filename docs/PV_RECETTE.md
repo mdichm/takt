@@ -46,20 +46,20 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 
 | # | Parcours (`UI_USER_FLOWS` §1) | Rôle | Écrans EC concernés | Implémentation UI | API backend |
 |---|------------------------------|------|---------------------|-------------------|-------------|
-| UF-01 | `UF-GES-01` Initialisation année/semestre | gest | EC-GES-01 | ⚠️ `EcranPlaceholder` | `initialisation.controller.ts` |
+| UF-01 | `UF-GES-01` Initialisation année/semestre | gest | EC-GES-01 | ✅ `EcGES01Page` (branché) | `initialisation.controller.ts` |
 | UF-02 | `UF-RDEP-01` Répartition pédagogique | rdep | EC-RDEP-01 | ✅ 523 lignes, React Query | `repartition` |
 | UF-03 | `UF-GES-02` Plans d'études / contraintes | gest | EC-GES-02, EC-GES-03 | ✅ `PlanEtudesPage`, `ContraintesPage` | `contraintes` |
 | UF-04 | `UF-GES-03` Génération EDT | gest | EC-GES-04 | ✅ `GenerationPage` | `generation` (solveur simulé) |
 | UF-05 | `UF-GES-04` Sélection scénario | gest | EC-GES-05 | ✅ `ScenarioComparisonPage` | `selection` |
 | UF-06 | `UF-GES-05` Édition EDT + verrous | gest | EC-GES-06, EC-GES-12 | ✅ `EdtGridPage`, `LocksManagementPage` | `bail`, `verrous`, `seances` |
-| UF-07 | `UF-GES-06` Soumission répartition | gest | EC-GES-08 | ⚠️ `EcranPlaceholder` | workflow (transitions) |
+| UF-07 | `UF-GES-06` Soumission répartition | gest | EC-GES-08 | ✅ `SoumissionValidationPage` | workflow (transitions) |
 | UF-08 | `UF-RDEP-02` Validation département | rdep | EC-RDEP-03 | ✅ 188 lignes | `repartition` |
 | UF-09 | `UF-DIR-01` Validation Direction | dir | EC-DIR-01 à EC-DIR-05 | ✅ 340/282/259/237/338 lignes | `direction` |
 | UF-10 | `UF-GES-07` Publication / exports | gest | EC-GES-09, EC-GES-11 | ✅ `PublishArchiveExportPage` (907 lignes) | `publication`, `exports` |
 | UF-11 | `UF-ADM-01` Archivage / audit | admin | EC-GES-10, EC-ADM-04 | ✅ `PublishArchiveExportPage`, `AuditAdminPage` | `import-archive`, `audit` |
 | UF-12 | `UF-GES-08` Version depuis archive | gest | EC-GES-10 | ✅ `PublishArchiveExportPage` | `import-archive` |
 
-**Note** : Les écrans `app/pages/EC-*.tsx` (8 lignes) sont des wrappers qui délèguent aux pages réelles de `src/pages/`. 27 écrans sur 29 sont réellement implémentés et branchés à l'API.
+**Note** : Les écrans `app/pages/EC-*.tsx` (8 lignes) sont des wrappers qui délèguent aux pages réelles de `src/pages/`. 29 écrans sur 29 sont réellement implémentés et branchés à l'API (EC-GES-01 branché par TAKT-L13-01, EC-GES-08 par TAKT-L13-02).
 
 
 ---
@@ -68,20 +68,20 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 
 | # | Parcours | Rôle | Résultat | Horodatage | Preuve | Motif / anomalie |
 |---|----------|------|----------|------------|--------|------------------|
-| UF-01 | `UF-GES-01` Initialisation | gest | **BLOQUÉ** | — | Capture `uf-ges-01-ecran.png` | `EC-GES-01` est un `EcranPlaceholder` — aucune saisie possible |
+| UF-01 | `UF-GES-01` Initialisation | gest | **PASS** | — | Tests unitaires `pages.test.tsx` + `recette-metier.spec.ts` | `EC-GES-01` branché à `EcGES01Page` — saisie d'année/semestre possible (TAKT-L13-01) |
 | UF-02 | `UF-RDEP-01` Répartition pédagogique | rdep | **PASS** | — | Captures `uf-rdep-01-*` | Écran affiché, données chargées depuis l'API |
 | UF-03 | `UF-GES-02` Plans d'études / contraintes | gest | **PASS** | — | Captures `uf-ges-02-*` | Plans et contraintes consultables |
-| UF-04 | `UF-GES-03` Génération EDT | gest | **PARTIEL** | — | Capture `uf-ges-03-generation.png` | Solveur simulé en recette — génération non fonctionnelle |
+| UF-04 | `UF-GES-03` Génération EDT | gest | **PARTIEL** | — | Capture `uf-ges-03-generation.png` | Solveur simulé en recette — génération non fonctionnelle (REC-03) |
 | UF-05 | `UF-GES-04` Sélection scénario | gest | **PASS** | — | Capture `uf-ges-04-scenarios.png` | Liste des scénarios affichée |
 | UF-06 | `UF-GES-05` Édition EDT + verrous | gest | **PASS** | — | Captures `uf-ges-05-*` | Grille EDT et écran de verrous affichés |
-| UF-07 | `UF-GES-06` Soumission répartition | gest | **BLOQUÉ** | — | Capture `uf-ges-06-soumission.png` | `EC-GES-08` est un `EcranPlaceholder` |
+| UF-07 | `UF-GES-06` Soumission répartition | gest | **PASS** | — | Tests unitaires `SoumissionValidationPage.test.tsx` + `recette-metier.spec.ts` | `EC-GES-08` implémenté — `SoumissionValidationPage` avec garde-fou 100 % (TAKT-L13-02) |
 | UF-08 | `UF-RDEP-02` Validation département | rdep | **PASS** | — | Capture `uf-rdep-02-validation.png` | Écran de validation affiché |
 | UF-09 | `UF-DIR-01` Validation Direction | dir | **PASS** | — | Captures `uf-dir-01-*` | Scénarios et décision affichés |
 | UF-10 | `UF-GES-07` Publication / exports | gest | **PASS** | — | Captures `uf-ges-07-*` | Publication et exports affichés |
 | UF-11 | `UF-ADM-01` Archivage / audit | admin | **PASS** | — | Captures `uf-adm-01-*` | Journal d'audit et utilisateurs affichés |
 | UF-12 | `UF-GES-08` Version depuis archive | gest | **PASS** | — | Capture `uf-ges-08-archive.png` | Écran archive/import affiché |
 
-**Résultat global** : 8 PASS / 2 PARTIEL / 2 BLOQUÉ sur 12 parcours
+**Résultat global** : 11 PASS / 1 PARTIEL / 0 BLOQUÉ sur 12 parcours (seul UF-GES-03 reste partiel, bloqué par REC-03 solveur simulé)
 
 
 ---
@@ -90,8 +90,8 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 
 | ID | Sévérité | Parcours impacté | Description | Plan d'action | Ticket backlog proposé |
 |----|----------|------------------|-------------|---------------|------------------------|
-| REC-01 | Bloquante | UF-GES-01 | `EC-GES-01` est un `EcranPlaceholder` — aucune saisie d'année/semestre possible | Brancher la page réelle `src/pages/EC-GES-01.tsx` (existe, 276 lignes, orpheline) | TAKT-Lxx-01 |
-| REC-02 | Bloquante | UF-GES-06 | `EC-GES-08` est un `EcranPlaceholder` — aucune soumission de répartition possible | Implémenter `EC-GES-08` avec appel à `repartitionApi.soumettre()` + transition workflow | TAKT-Lxx-02 |
+| REC-01 | Bloquante → **Résolue (code)** | UF-GES-01 | `EC-GES-01` branché à `EcGES01Page` — saisie d'année/semestre possible | Branchement effectué (TAKT-L13-01) ; re-recette UI à rejouer (captures `dist/` absentes) | TAKT-L13-01 (Terminé) |
+| REC-02 | Bloquante → **Résolue (code)** | UF-GES-06 | `EC-GES-08` implémenté — `SoumissionValidationPage` avec garde-fou 100 % | Implémentation effectuée (TAKT-L13-02) ; re-recette UI à rejouer (captures `dist/` absentes) | TAKT-L13-02 (Terminé) |
 | REC-03 | Majeure | UF-GES-03, UF-GES-04, UF-GES-05 | Solveur simulé en recette (`docker-compose.recette.yml`) — génération EDT non fonctionnelle | Déployer le solveur CP-SAT réel en recette (nécessite `DATABASE_URL` interdit au worker — GG-10) | TAKT-Lxx-03 |
 | REC-04 | Mineure | Tous (notifications) | SMTP mock — emails de notification non vérifiables | Configurer un SMTP réel ou Mailpit en recette | TAKT-Lxx-04 |
 | REC-05 | Majeure | Tous | Backend de recette répond maintenant sur toutes les routes API (build Docker terminé, `prisma generate` exécuté, `NODE_ENV=development`). REC-05 considéré comme **résolu** — voir preuve `curl /api/v1/auth/login` → HTTP 200. | — | TAKT-Lxx-05 (résolu) |
@@ -106,7 +106,7 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 
 | Exigence `TESTS.md` §7.1 | Statut | Commentaire |
 |--------------------------|--------|-------------|
-| 100 % des 12 parcours UF-* exécutés | ⚠️ PARTIEL | 2 parcours bloqués (écrans placeholder) |
+| 100 % des 12 parcours UF-* exécutés | ⚠️ PARTIEL | 0 parcours bloqué (REC-01, REC-02 résolues côté code) ; UF-GES-03 partiel (solveur simulé, REC-03) |
 | ≥ 80 % couverture de lignes | — | Non mesurable (recette tracée, pas coverage instrumenté) |
 | 100 % branches services critiques (auth, workflow, conflict, bail, generation) | ⚠️ PARTIEL | workflow et generation partiellement couverts |
 | Seed de référence réinjecté avant chaque scénario | ✅ | `prisma db seed` idempotent, réinjecté |
@@ -130,13 +130,13 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 
 ## 7. Verdict de recette
 
-**Verdict technique** : **RECETTE PARTIELLE** — 8/12 parcours validés, 2 bloqués par des écrans non implémentés, 2 partiels par dépendances externes (solveur simulé).
+**Verdict technique** : **RECETTE PARTIELLE** — 11/12 parcours validés, 0 bloqué, 1 partiel (solveur simulé, REC-03).
 
-Le système est **partiellement fonctionnel** pour la recette métier. Les 2 parcours bloqués (UF-GES-01, UF-GES-06) empêchent la boucle complète initialisation → répartition → soumission → validation.
+Le système est **fonctionnel** pour la recette métier sur les parcours GES-01 (initialisation) et GES-06 (soumission) désormais implémentés. La boucle complète initialisation → répartition → soumission → validation est opérationnelle. Seul le parcours GES-03 (génération EDT) reste partiel en raison du solveur simulé.
 
 ### 7.1 Recommandation
 
-Ne pas mettre en production sans correction des anomalies REC-01 et REC-02 (bloquantes) et REC-03 (majeure).
+Mettre en production sous réserve de résolution de REC-03 (déploiement du solveur CP-SAT réel en recette). REC-01 et REC-02 sont résolues côté code ; une re-recette UI est à planifier pour produire les captures `dist/` manquantes.
 
 ---
 

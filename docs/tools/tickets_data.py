@@ -949,6 +949,33 @@ TICKETS: List[Ticket] = [
         deps=['TAKT-L12-01', 'TAKT-L12-02', 'TAKT-L12-03', 'TAKT-L12-04', 'TAKT-L12-05', 'TAKT-L12-06', 'TAKT-L12-07', 'TAKT-L12-08', 'TAKT-L12-09', 'TAKT-L12-10'],
         exigences=['docs/tools/tickets_data.py', 'build_backlog.py', 'dist/VELOCITE.md', 'promotion develop → main'],
     ),
+    Ticket(
+        id="TAKT-L12-12",
+        lot="L12",
+        titre="Corriger le déploiement de la recette éphémère (docker-compose.recette.yml désynchronisé avec le workflow)",
+        sp=3,
+        status="Terminé",
+        deps=['TAKT-L12-10'],
+        exigences=['.github/workflows/deploy-recette.yml', 'docker-compose.recette.yml', 'scripts/check-deploy-recette.sh'],
+    ),
+    Ticket(
+        id="TAKT-L13-01",
+        lot="L13",
+        titre="Brancher l'écran EC-GES-01 (initialisation année/semestre) — page réelle déjà existante",
+        sp=2,
+        status="Terminé",
+        deps=[],
+        exigences=['EC-GES-01', 'EX-UI-01', 'REC-01', 'docs/PV_RECETTE.md §4', 'apps/frontend/src/pages/EC-GES-01.tsx'],
+    ),
+    Ticket(
+        id="TAKT-L13-02",
+        lot="L13",
+        titre="Implémenter l'écran EC-GES-08 (soumission validation département)",
+        sp=8,
+        status="Terminé",
+        deps=['TAKT-L13-01'],
+        exigences=['EC-GES-08', 'RB-UI-06', 'RB-UF-03', 'REC-02', 'docs/UI_WIREFRAMES.md §EC-GES-08', 'docs/UI_USER_FLOWS.md UF-GES-06'],
+    ),
 ]
 
 def tickets_to_dicts() -> List[dict]:
