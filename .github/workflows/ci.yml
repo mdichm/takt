@@ -309,11 +309,28 @@ jobs:
           done
           curl -f http://localhost:3000/health
 
+      - name: Amorcer les comptes de démonstration (seed idempotent)
+        run: |
+          # Mot de passe généré pour ce run, jamais en dur (GG-11). Sans seed ni
+          # SEED_DEMO_PASSWORD, les parcours métier (recette-metier.spec.ts, dont
+          # la connexion réelle via nginx) sont silencieusement ignorés (TAKT-L14-11).
+          seed_password="$(openssl rand -hex 16)"
+          docker compose -f docker-compose.test.yml exec -T \
+            -e DATABASE_URL=postgresql://postgres:postgres@postgres:5432/takt_test \
+            backend sh -c "cd /app/packages/db && ./node_modules/.bin/prisma generate"
+          docker compose -f docker-compose.test.yml exec -T \
+            -e NODE_ENV=development \
+            -e DATABASE_URL=postgresql://postgres:postgres@postgres:5432/takt_test \
+            -e SEED_DEMO_PASSWORD="${seed_password}" \
+            backend sh -c "cd /app/packages/db && ./node_modules/.bin/tsx prisma/seed.ts"
+          echo "SEED_DEMO_PASSWORD=${seed_password}" >> "${GITHUB_ENV}"
+
       - name: Run E2E Tests
         run: pnpm --filter @takt/frontend test:e2e
         env:
           BASE_URL: http://localhost:8080
           API_URL: http://localhost:3000/api/v1
+          SEED_DEMO_PASSWORD: ${{ env.SEED_DEMO_PASSWORD }}
 
       - name: Upload E2E Report
         uses: actions/upload-artifact@v4

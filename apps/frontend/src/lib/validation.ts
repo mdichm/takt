@@ -22,8 +22,10 @@ export const zReponseLogin = zEnvelope(
       nom: z.string().min(1),
       prenom: z.string().min(1),
       role: z.string().min(1),
-      /** Département rattaché (nullable : un utilisateur sans département n'a pas de département). */
-      departementId: z.string().uuid().optional(),
+      /** Département rattaché : le backend renvoie `null` pour un utilisateur
+       *  sans département (et la clé peut être absente) → nullish, pas optional
+       *  seul, qui rejetait `null` et bloquait la connexion (TAKT-L14-11). */
+      departementId: z.string().uuid().nullish(),
     }),
   }),
 );
@@ -44,6 +46,13 @@ export function zReponseListe(items: ZodTypeAny) {
 export { zLogin, zRefresh, zPaginationMeta };
 
 export type ReponseLogin = z.infer<typeof zReponseLogin>;
+/**
+ * Contenu de `data` pour la connexion. C'est le type à passer en paramètre
+ * générique à `api.post` : le client HTTP dé-enveloppe déjà la réponse
+ * (`{ data: contenu, meta }`), il ne faut pas dé-envelopper une seconde fois
+ * dans les pages (TAKT-L14-11).
+ */
+export type ContenuLogin = NonNullable<ReponseLogin['data']>;
 export type ReponseRefresh = z.infer<typeof zReponseRefresh>;
 export type ReponseListe = z.infer<ReturnType<typeof zReponseListe>>;
 
