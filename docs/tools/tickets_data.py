@@ -1053,7 +1053,7 @@ TICKETS: List[Ticket] = [
         lot="L14",
         titre="Backlog/PV : ajouter TAKT-L13-03, corriger compteurs 106+N, pointer le PV vers les artifacts CI, corriger DERIVED_DIR",
         sp=3,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L14-01', 'TAKT-L14-02', 'TAKT-L14-03'],
         exigences=['docs/tools/tickets_data.py', 'docs/BACKLOG_TAKT.md', 'docs/PV_RECETTE.md', 'docs/SUIVI_VELOCITE_TAKT.md', 'docs/GOVERNANCE_RULES.md'],
     ),
@@ -1065,6 +1065,15 @@ TICKETS: List[Ticket] = [
         status="À faire",
         deps=['TAKT-L14-08'],
         exigences=['docs/GOVERNANCE_RULES.md', '.github/GIT_GOVERNANCE.md', 'PLAN_MACRO §6', 'GG-12'],
+    ),
+    Ticket(
+        id="TAKT-L14-10",
+        lot="L14",
+        titre="Corriger le healthcheck backend recette (wget absent sur node:24-slim) et quoting SQL sousScores",
+        sp=2,
+        status="Terminé",
+        deps=['TAKT-L14-01'],
+        exigences=['apps/backend/Dockerfile', 'docker-compose.recette.yml', 'docker-compose.yml', 'docker-compose.prod.yml', 'apps/backend/src/instrumentation/business-collector.service.ts', '.github/workflows/deploy-recette.yml'],
     ),
 ]
 

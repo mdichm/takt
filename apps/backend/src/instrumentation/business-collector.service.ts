@@ -120,7 +120,7 @@ export class BusinessCollectorService implements OnModuleInit, OnModuleDestroy {
 
     // Taux de couverture moyen = AVG(sousScores.coverage) / 100.
     const couverture = await this.prisma.$queryRawUnsafe<{ avg: string | null }[]>(
-      `SELECT avg((sousScores->>'coverage')::numeric) AS avg FROM "Scenario"`,
+      `SELECT avg(("sousScores"->>'coverage')::numeric) AS avg FROM "Scenario"`,
     );
     const valeur = couverture[0]?.avg;
     if (valeur !== null && valeur !== undefined) {
