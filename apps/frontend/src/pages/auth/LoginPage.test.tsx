@@ -21,7 +21,7 @@ vi.mock('@/stores/userStore', () => {
 import { api } from '@/lib/api';
 import { ReponseApi } from '@/lib/api';
 import { userStore } from '@/stores/userStore';
-import { ReponseLogin } from '@/lib/validation';
+import { ContenuLogin } from '@/lib/validation';
 
 const mockPost = vi.mocked(api.post);
 const mockDefinirSession = vi.mocked(userStore.getState().definirSession);
@@ -53,23 +53,22 @@ describe('LoginPage (EC-COM-01, L09-01)', () => {
   });
 
   it('définit la session et redirige vers l’écran par défaut du rôle après un login réussi', async () => {
+    // Le client HTTP dé-enveloppe déjà la réponse : le mock reproduit le contrat
+    // réel de api.post ({ data: contenu, meta }) et non l'enveloppe brute du
+    // serveur. Le double enveloppage masquait le défaut de la page (TAKT-L14-11).
     mockPost.mockResolvedValue({
       data: {
-        data: {
-          accessToken: 'jeton-access-test',
-          utilisateur: {
-            id: 'u-1',
-            email: 'alice@takt.fr',
-            nom: 'Dupont',
-            prenom: 'Alice',
-            role: 'gest',
-          },
+        accessToken: 'jeton-access-test',
+        utilisateur: {
+          id: 'u-1',
+          email: 'alice@takt.fr',
+          nom: 'Dupont',
+          prenom: 'Alice',
+          role: 'gest',
         },
-        error: null,
-        meta: { requestId: 'req-1', timestamp: '2026-01-01T00:00:00Z' },
       },
       meta: { requestId: 'req-1', timestamp: '2026-01-01T00:00:00Z' },
-    } as ReponseApi<ReponseLogin>);
+    } as ReponseApi<ContenuLogin>);
 
     rendreLoginPage();
     fireEvent.change(screen.getByLabelText(/adresse e-mail/i, { selector: 'input' }), {

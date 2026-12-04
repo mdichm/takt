@@ -54,6 +54,20 @@ jobs:
           curl --fail --silent --show-error http://localhost:3000/health
           curl --fail --silent --show-error http://localhost:8080/health
 
+      - name: Amorcer les comptes de démonstration (seed idempotent)
+        run: |
+          # Mot de passe généré pour ce run, jamais en dur (GG-11).
+          seed_password="$(openssl rand -hex 16)"
+          docker compose -f docker-compose.recette.yml exec -T \
+            -e DATABASE_URL="${DATABASE_URL}" \
+            backend sh -c "cd /app/packages/db && ./node_modules/.bin/prisma generate"
+          docker compose -f docker-compose.recette.yml exec -T \
+            -e NODE_ENV=development \
+            -e DATABASE_URL="${DATABASE_URL}" \
+            -e SEED_DEMO_PASSWORD="${seed_password}" \
+            backend sh -c "cd /app/packages/db && ./node_modules/.bin/tsx prisma/seed.ts"
+          echo "SEED_DEMO_PASSWORD=${seed_password}" >> "${GITHUB_ENV}"
+
       - name: Diagnostiquer en cas d'echec
         if: failure()
         run: |
@@ -67,6 +81,13 @@ jobs:
       - name: Exécuter les smoke tests
         run: |
           curl --fail --silent --show-error http://localhost:8080/accueil | grep -q '<div id="root">'
+          # Non-régression TAKT-L14-11 : le proxy API nginx doit laisser passer
+          # la connexion (un proxy_pass par variable sans `resolver` répond 502).
+          curl --fail --silent --show-error --max-time 15 \
+            -X POST http://localhost:8080/api/v1/auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"gest@takt.internal\",\"motDePasse\":\"${SEED_DEMO_PASSWORD}\"}" \
+            | grep -q '"accessToken"'
 
       - name: Nettoyer la stack de recette
         if: always()

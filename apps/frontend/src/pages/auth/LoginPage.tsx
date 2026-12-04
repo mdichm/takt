@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { FormulaireConnexion } from './FormulaireConnexion';
 import { TitreApplication } from '@/components/atoms/TitreApplication';
 import { api } from '@/lib/api';
-import { zReponseLogin, type ReponseLogin } from '@/lib/validation';
+import { zReponseLogin, type ContenuLogin } from '@/lib/validation';
 import { userStore } from '@/stores/userStore';
 import { construireSession, type UtilisateurLogin } from '@/stores/types';
 import { REDIRECTION_PAR_DEFAUT } from '@/app/routes';
@@ -31,16 +31,15 @@ export function LoginPage(): JSX.Element {
     setErreur(null);
     setChargement(true);
     try {
-      const reponse = await api.post<ReponseLogin>('/auth/login', donnees, {
+      const reponse = await api.post<ContenuLogin>('/auth/login', donnees, {
         schema: zReponseLogin,
         sansRefresh: true,
       });
-      const payload = reponse?.data;
-      if (!payload) {
-        setErreur('Une erreur est survenue lors de la connexion.');
-        return;
-      }
-      const { data: contenu } = payload;
+      // Le client HTTP dé-enveloppe déjà la réponse : reponse.data contient
+      // directement { accessToken, utilisateur }. Dé-envelopper une seconde
+      // fois produisait `undefined` et un message d'erreur générique malgré
+      // un HTTP 200 (TAKT-L14-11).
+      const contenu = reponse?.data;
       if (!contenu) {
         setErreur('Une erreur est survenue lors de la connexion.');
         return;
@@ -50,6 +49,10 @@ export function LoginPage(): JSX.Element {
       userStore.getState().definirSession(session, accessToken);
       navigate(REDIRECTION_PAR_DEFAUT[session.role], { replace: true });
     } catch (err) {
+      // Journal technique conservé : le message utilisateur reste générique
+      // (pas d'énumération de compte), mais sans ce log une défaillance de
+      // validation ou de session est indiagnostiquable (TAKT-L14-11).
+      console.error('[connexion] échec technique de la connexion', err);
       if (err instanceof Error && 'statut' in err) {
         const statut = (err as { statut: number }).statut;
         if (statut === 401) {

@@ -97,6 +97,8 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 | REC-05 | Majeure | Tous | Backend de recette répond maintenant sur toutes les routes API (build Docker terminé, `prisma generate` exécuté, `NODE_ENV=development`). REC-05 considéré comme **résolu** — voir preuve `curl /api/v1/auth/login` → HTTP 200. | — | TAKT-Lxx-05 (résolu) |
 | REC-06 | Majeure → **Résolue (code)** | Tous | L'assertion de redirection post-login vérifie maintenant l'URL spécifique à chaque rôle (`REDIRECTION_PAR_DEFAUT`) au lieu d'une attente codée en dur `/dashboard` | Corrigé via TAKT-L14-04 ; E2E mis à jour pour vérifier `/ges/init`, `/rdep/allocation`, `/dir/scenario`, `/admin/users` | TAKT-L14-04 (Terminé) |
 | REC-07 | Majeure → **Résolue (code)** | Tous (CI) | `SEED_DEMO_PASSWORD` généré dynamiquement en CI et `prisma db seed` exécuté après les migrations | Déployé via TAKT-L14-05 ; seed idempotent, jamais en production | TAKT-L14-05 (Terminé) |
+| REC-08 | Bloquante → **Résolue (code + CI)** | Tous (connexion navigateur) | Connexion impossible depuis le navigateur (« Une erreur est survenue lors de la connexion. ») malgré une API saine. Trois défauts cumulés : (1) `proxy_pass` par variable sans directive `resolver` → nginx répond 502 sur `/api/*` ; (2) `departementId: null` rejeté par `zReponseLogin` (`.optional()` au lieu de `.nullish()`) ; (3) double dé-enveloppage de la réponse dans `LoginPage` | Corrigé via TAKT-L14-11 : `resolver 127.0.0.11` dans `apps/frontend/nginx.conf`, schéma `nullish`, consommation du contenu déjà dé-enveloppé, log technique de l'échec. Non-régression : smoke `POST :8080/api/v1/auth/login` dans `scripts/recette-metier.sh` et `deploy-recette.yml`, seed + `SEED_DEMO_PASSWORD` transmis au job `e2e` (les 12 parcours UF-* n'étaient plus skippés silencieusement) | TAKT-L14-11 (Terminé) |
+| REC-09 | Majeure → **Ouverte** | UF-GES-04, UF-GES-05, UF-RDEP-02, UF-GES-07, UF-GES-08 (+ alerte sur EC-GES-02) | Certains contrôleurs backend **double-enveloppent** la réponse : `{ data: { data, error, meta }, error, meta }` (preuve : `GET /api/v1/generations`), contrairement à `GET /api/v1/versions` conforme. La validation Zod du frontend échoue → écrans bloqués en « Chargement… » ou « La réponse du serveur est invalide » (GG-06) | Ticket dédié TAKT-L14-12 : aligner ces contrôleurs sur l'enveloppe unique (intercepteur global). Les 5 parcours E2E concernés sont marqués `test.fail()` avec annotation : ils **continuent de s'exécuter** et Playwright signalera « expected to fail but passed » une fois corrigé | TAKT-L14-12 (À faire) |
 
 **Consigne** : Conformément au DoD de TAKT-L11-05, **aucune correction n'est apportée dans ce ticket**. Les anomalies sont consignées pour traitement dans un nouveau backlog (règle "Hors périmètre : corrections post-recette").
 
@@ -130,19 +132,25 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 
 ## 7. Verdict de recette
 
-**Verdict technique** : **RECETTE COMPLÈTE** — 12/12 parcours validés, 0 bloqué.
+**Verdict technique** : **RECETTE PARTIELLE** — connexion navigateur rétablie ; 7/12 parcours validés en navigateur réel, 5 parcours en échec attendu (défaut backend REC-09).
 
-Toutes les anomalies de recette ont été résolues côté code (L14-01 à L14-07) :
+Le verdict précédent (« 12/12 parcours validés, 0 bloqué ») était surestimé : les parcours `recette-metier.spec.ts` étaient **silencieusement skippés** en CI (`SEED_DEMO_PASSWORD` non transmis au job `e2e`), et la connexion depuis le navigateur était en échec (REC-08). Depuis TAKT-L14-11, les 12 parcours sont réellement exécutés contre une stack seedée.
+
+Anomalies résolues côté code :
 - REC-03 : solveur CP-SAT réel déployé (TAKT-L14-07), CI solver vert
 - REC-04 : service mock-smtp ajouté (TAKT-L14-06)
 - REC-06 : assertion de redirection par rôle (TAKT-L14-04)
 - REC-07 : seed idempotent en CI (TAKT-L14-05)
+- REC-08 : connexion navigateur rétablie — `resolver` nginx, schéma Zod `nullish`, suppression du double dé-enveloppage dans `LoginPage` (TAKT-L14-11) ; preuve : 12 parcours exécutés en navigateur réel contre la stack Docker locale
 
-Une re-recette UI est à planifier pour produire les captures `dist/` manquantes et confirmer le solveur CP-SAT réel en environnement de recette (le déploiement Docker Compose sur runner GitHub-hosted rencontre un problème d'infrastructure indépendant du code).
+Anomalie ouverte :
+- REC-09 : double enveloppe `{data,error,meta}` sur certains contrôleurs backend (TAKT-L14-12) — 5 parcours marqués `test.fail()`, toujours exécutés
+
+Une re-recette UI reste à planifier pour produire les captures `dist/` manquantes et confirmer le solveur CP-SAT réel en environnement de recette.
 
 ### 7.1 Recommandation
 
-Mettre en production sous réserve de signature du PV par la MOA et le Tech Lead. REC-03 est résolue (solveur CP-SAT réel déployé, CI vert). Une re-recette UI est à planifier pour produire les captures `dist/` manquantes.
+Ne pas promouvoir en production avant la résolution de REC-09 (TAKT-L14-12) : cinq écrans métier restent inutilisables (scénarios, grille EDT/verrous, validation départementale, publication/exports, archive). La promotion reste en outre subordonnée à la signature du PV par la MOA et le Tech Lead, ainsi qu'à la création de `nginx.prod.conf` (fichier monté par `docker-compose.prod.yml` mais absent du dépôt).
 
 ---
 
