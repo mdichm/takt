@@ -143,13 +143,14 @@ Anomalies résolues côté code :
 - REC-07 : seed idempotent en CI (TAKT-L14-05)
 - REC-08 : connexion navigateur rétablie — `resolver` nginx, schéma Zod `nullish`, suppression du double dé-enveloppage dans `LoginPage` (TAKT-L14-11) ; preuve : 12 parcours exécutés en navigateur réel contre la stack Docker locale
 - REC-09 : enveloppe unique `{data,error,meta}` garantie de bout en bout — contrôleurs `generation`/`preconditions`/`selection` alignés sur l'intercepteur global, coercion des query params par `ZodQueryInterceptor`, et consommation de l'enveloppe côté frontend via les schémas partagés `zEnvelope` sans revalidation (TAKT-L14-12) ; preuve : 12/12 parcours UF-* verts
+- REC-10 : `nginx.prod.conf` absent du dépôt alors qu'il est monté par `docker-compose.prod.yml` — résolu par TAKT-L14-13 ; le reverse proxy de production est configuré (terminaison TLS, redirection HTTP → HTTPS, CORS restreint au domaine interne, rate limiting par IP et par utilisateur, routage API/SPA) et validé par `nginx -t` ainsi que par tests fonctionnels sur conteneur
 
 Anomalie ouverte :
-- Aucune sur les 12 parcours UF-* ; la promotion reste toutefois subordonnée à la signature du PV par la MOA et le Tech Lead, ainsi qu'à la création de `nginx.prod.conf` (fichier monté par `docker-compose.prod.yml` mais absent du dépôt).
+- Aucune sur les 12 parcours UF-* ; la promotion reste toutefois subordonnée à la signature du PV par la MOA et le Tech Lead.
 
 ### 7.1 Recommandation
 
-La promotion en production peut être engagée : REC-09 est résolue et les 12 parcours métier sont validés en navigateur réel. La promotion reste subordonnée à la signature du PV par la MOA et le Tech Lead, ainsi qu'à la création de `nginx.prod.conf` (fichier monté par `docker-compose.prod.yml` mais absent du dépôt).
+La promotion en production peut être engagée : REC-09 est résolue, les 12 parcours métier sont validés en navigateur réel et REC-10 est résolu. La promotion reste subordonnée à la signature du PV par la MOA et le Tech Lead.
 
 ---
 
