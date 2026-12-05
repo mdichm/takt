@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
 Source de vérité unique du backlog TAKT.
-Contient la liste complète des 119 tickets avec leurs métadonnées (L00-L11: 92, L12: 12, L13: 3, L14: 12).
+Contient la liste complète des 121 tickets avec leurs métadonnées (L00-L11: 92, L12: 12, L13: 3, L14: 14).
 Ne pas éditer les fichiers générés dans dist/ – modifier uniquement ce fichier.
 """
 from dataclasses import dataclass, asdict
@@ -1092,6 +1092,24 @@ TICKETS: List[Ticket] = [
         status="À faire",
         deps=['TAKT-L14-11'],
         exigences=['GG-06', 'ST_TAKT §3.3', 'apps/backend/src/modules/generation', 'apps/frontend/src/lib/validation.ts', 'apps/frontend/e2e/recette-metier.spec.ts'],
+    ),
+    Ticket(
+        id="TAKT-L14-13",
+        lot="L14",
+        titre="Créer le fichier nginx.prod.conf monté par docker-compose.prod.yml (absent du dépôt)",
+        sp=1,
+        status="À faire",
+        deps=['TAKT-L14-12'],
+        exigences=['apps/frontend/nginx.prod.conf', 'docker-compose.prod.yml', 'docs/PV_RECETTE.md'],
+    ),
+    Ticket(
+        id="TAKT-L14-14",
+        lot="L14",
+        titre="Corriger les vulnérabilités cross-spawn (CVE-2026-137197/198/199) et débloquer le job Security Audit",
+        sp=2,
+        status="Terminé",
+        deps=['TAKT-L14-11'],
+        exigences=['GG-02', 'scripts/security-audit.sh', 'scripts/security-allowlist.json', 'scripts/check_audit.py', 'package.json', 'pnpm-lock.yaml', 'docs/RAPPORT_AUDIT_SECURITE.md'],
     ),
 ]
 
