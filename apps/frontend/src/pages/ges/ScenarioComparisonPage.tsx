@@ -219,6 +219,16 @@ export function ScenarioComparisonPage(): JSX.Element {
     scenariosSelectionnes.includes(s.id),
   );
 
+  if (!versionId) {
+    return (
+      <div style={{ padding: 'var(--space-l)' }}>
+        <h1>{t('titre')}</h1>
+        <p>{t('sousTitre')}</p>
+        <p>{t('selectionnerVersion')}</p>
+      </div>
+    );
+  }
+
   if (sallesChargement || enseignantsChargement || generationsChargement) {
     return <EtatChargement libelle={t('chargement')} />;
   }
@@ -238,16 +248,6 @@ export function ScenarioComparisonPage(): JSX.Element {
           'Une erreur est survenue lors du chargement.'
         }
       />
-    );
-  }
-
-  if (!versionId) {
-    return (
-      <div style={{ padding: 'var(--space-l)' }}>
-        <h1>{t('titre')}</h1>
-        <p>{t('sousTitre')}</p>
-        <p>{t('selectionnerVersion')}</p>
-      </div>
     );
   }
 

@@ -152,3 +152,45 @@ describe('directionApi.transitionnerVersion (TAKT-L06-11)', () => {
     ).rejects.toThrow('Aucune version retournée par la transition.');
   });
 });
+
+/**
+ * Non-régression TAKT-L14-12 : l'API renvoie une enveloppe UNIQUE
+ * `{ data, error, meta }`. Le client HTTP la dé-enveloppe et ne restitue que
+ * `{ data, meta }` : le client métier ne doit donc plus revalider
+ * l'enveloppe (le champ `error` y est absent).
+ */
+describe('directionApi.listerVersions (enveloppe unique — TAKT-L14-12)', () => {
+  it('retourne les items et la pagination depuis une enveloppe unique', async () => {
+    const version = versionItemValide({ etat: 'publie' });
+    fabriqueReponse = () =>
+      reponseJson(
+        200,
+        enveloppe(
+          {
+            items: [version],
+            meta: { page: 1, pageSize: 20, total: 1 },
+          },
+          null,
+        ),
+      );
+
+    const resultat = await directionApi.listerVersions();
+
+    expect(resultat.items).toHaveLength(1);
+    expect(resultat.items[0]?.id).toBe(UUID_VERSION);
+    expect(resultat.meta).toEqual({ page: 1, pageSize: 20, total: 1 });
+  });
+
+  it('retourne une liste vide quand la réponse ne contient aucune version', async () => {
+    fabriqueReponse = () =>
+      reponseJson(
+        200,
+        enveloppe({ items: [], meta: { page: 1, pageSize: 20, total: 0 } }, null),
+      );
+
+    const resultat = await directionApi.listerVersions();
+
+    expect(resultat.items).toEqual([]);
+    expect(resultat.meta).toEqual({ page: 1, pageSize: 20, total: 0 });
+  });
+});

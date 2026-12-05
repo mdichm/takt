@@ -59,15 +59,11 @@ export class GenerationsController {
   @ZodValidation({ query: zGenerationListFilters })
   async lister(
     @Query() filtres: unknown,
-  ): Promise<{ data: GenerationList; error: null; meta: { timestamp: string } }> {
+  ): Promise<GenerationList> {
     const resultat = await this.generationsService.listerGenerations(
       filtres as never,
     );
-    return {
-      data: resultat as unknown as GenerationList,
-      error: null,
-      meta: { timestamp: new Date().toISOString() },
-    };
+    return resultat as unknown as GenerationList;
   }
 
   /**
@@ -83,7 +79,7 @@ export class GenerationsController {
   async creer(
     @Body() corps: unknown,
     @Req() req: RequeteAvecUtilisateur,
-  ): Promise<{ data: GenerationItem; error: null; meta: { timestamp: string } }> {
+  ): Promise<GenerationItem> {
     const utilisateurId = req.user?.sub;
     if (!utilisateurId) {
       throw new Error('Utilisateur non authentifié');
@@ -95,11 +91,7 @@ export class GenerationsController {
       utilisateurId,
     );
 
-    return {
-      data: generation as unknown as GenerationItem,
-      error: null,
-      meta: { timestamp: new Date().toISOString() },
-    };
+    return generation as unknown as GenerationItem;
   }
 
   /**
@@ -118,17 +110,13 @@ export class GenerationsController {
   async annuler(
     @Param('id') id: string,
     @Req() req: RequeteAvecUtilisateur,
-  ): Promise<{ data: { id: string; statut: string }; error: null; meta: { timestamp: string } }> {
+  ): Promise<{ id: string; statut: string }> {
     const utilisateurId = req.user?.sub;
     if (!utilisateurId) {
       throw new Error('Utilisateur non authentifié');
     }
     const resultat = await this.generationsService.annulerGeneration(id, utilisateurId);
-    return {
-      data: resultat as unknown as { id: string; statut: string },
-      error: null,
-      meta: { timestamp: new Date().toISOString() },
-    };
+    return resultat as unknown as { id: string; statut: string };
   }
 
   /**
@@ -141,22 +129,14 @@ export class GenerationsController {
   @ApiResponse({ status: 404, description: 'Génération non trouvée' })
   async scenarios(
     @Param('id') id: string,
-  ): Promise<{
-    data: { items: GenerationItem[]; statut: GenerationStatut };
-    error: null;
-    meta: { timestamp: string };
-  }> {
+  ): Promise<{ items: GenerationItem[]; statut: GenerationStatut }> {
     const [generation, scenarios] = await Promise.all([
       this.generationsService.obtenirGeneration(id),
       this.generationsService.listerScenarios(id),
     ]);
     return {
-      data: {
-        items: scenarios as unknown as GenerationItem[],
-        statut: generation.statut as GenerationStatut,
-      },
-      error: null,
-      meta: { timestamp: new Date().toISOString() },
+      items: scenarios as unknown as GenerationItem[],
+      statut: generation.statut as GenerationStatut,
     };
   }
 

@@ -12,6 +12,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -27,6 +28,7 @@ import {
   type CreneauUpdate,
 } from '@takt/contracts';
 import { ZodValidation } from '../../common/pipes/zod-validation.decorator';
+import { ZodQueryPipe } from '../../common/pipes/zod-validation.pipe';
 import { CreneauService } from './creneau.service';
 import { JwtAuthGuard, UtilisateurConnecte } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -54,8 +56,9 @@ export class CreneauController {
   @ApiResponse({ status: 200, description: 'Liste des créneaux' })
   @ApiResponse({ status: 401, description: 'Non authentifié' })
   @ApiResponse({ status: 403, description: 'Interdit' })
-  async list(@Req() req: RequeteAvecUtilisateur): Promise<unknown> {
-    const query = (req.query ?? {}) as unknown as CreneauListFilters;
+  async list(
+    @Query(new ZodQueryPipe(zCreneauList)) query: CreneauListFilters,
+  ): Promise<unknown> {
     return this.creneauService.list(query);
   }
 
