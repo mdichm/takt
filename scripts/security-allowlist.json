@@ -1,13 +1,11 @@
 {
   "version": 1,
-  "justification": "Vulnérabilités critical/high acceptées en attendant des mises à jour majeures (hors périmètre TAKT-L11-06). Chaque entrée est rattachée au ticket de suivi TAKT-L12-11 qui planifie les correctifs de dépendances.",
+  "justification": "Vulnérabilités critical/high acceptées en attendant des mises à jour majeures (hors périmètre TAKT-L11-06). Chaque entrée est rattachée au ticket de suivi TAKT-L12-11 qui planifie les correctifs de dépendances. Les vulnérabilités cross-spawn (1250823, 1251546, 1251581) ont été corrigées par override pnpm vers 7.1.2 dans le ticket TAKT-L14-14 et ne figurent donc plus ici.",
   "echeance": "2027-06-30",
   "entrees": [
     { "id": 1139528, "module": "vitest", "severity": "critical", "justification": "Outil de tests (dev uniquement), pas d'exposition runtime. Correctif majeur (3.2.6) à planifier.", "ticket": "TAKT-L12-11" },
     { "id": 1241260, "module": "tinypool", "severity": "critical", "justification": "Outil de tests Vitest (dev uniquement). Correctif majeur (2.1.1) à planifier.", "ticket": "TAKT-L12-11" },
     { "id": 1241261, "module": "tinypool", "severity": "critical", "justification": "Outil de tests Vitest (dev uniquement). Correctif majeur (2.1.2) à planifier.", "ticket": "TAKT-L12-11" },
-    { "id": 1250823, "module": "cross-spawn", "severity": "critical", "justification": "Présent en dépendance de production (pnpm audit --prod). Utilisé par Vitest/eslint, pas d'exploitation directe applicative. Correctif majeur (7.1.0) à planifier.", "ticket": "TAKT-L12-11" },
-    { "id": 1251546, "module": "cross-spawn", "severity": "high", "justification": "GHSA-m6qr-m48x-3xhh : injection d'arguments sous Windows uniquement (backslashes avant guillemet). Runtime de production Linux/Docker ; cross-spawn est invoqué par les outils de build/tests, jamais par le code applicatif avec des entrées utilisateur. Même correctif 7.1.0 que l'entrée 1250823.", "ticket": "TAKT-L12-11" },
     { "id": 1109842, "module": "glob", "severity": "high", "justification": "Utilisé par Vitest/eslint (build). Pas d'exploitation directe applicative. Correctif majeur (10.5.0) à planifier.", "ticket": "TAKT-L12-11" },
     { "id": 1113635, "module": "multer", "severity": "high", "justification": "Middleware upload fichier. Aucun endpoint d'upload exposé actuellement. Correctif majeur (2.x) à planifier.", "ticket": "TAKT-L12-11" },
     { "id": 1113636, "module": "multer", "severity": "high", "justification": "Middleware upload fichier. Aucun endpoint d'upload exposé actuellement. Correctif majeur (2.x) à planifier.", "ticket": "TAKT-L12-11" },
