@@ -256,7 +256,7 @@ jobs:
           # Le worker CP-SAT ne reçoit jamais DATABASE_URL (GG-10, GG-16).
           # --help est sa commande par défaut ; il doit quitter avec code 0.
           output="$(docker run --rm takt/solver-worker:sha-${{ github.sha }})"
-          echo "$output" | grep -q "CP-SAT" || (echo "$output" && exit 1)
+          grep -q "CP-SAT" <<< "$output" || (echo "$output" && exit 1)
 
   # ------------------------------------------------------------
   # TESTS E2E (Playwright)
@@ -580,7 +580,12 @@ jobs:
           ./scripts/decrypt-secrets.sh
           # Le fichier chiffre doit exister et se dechiffrer
           test -f .env.prod.enc
-          sops --decrypt --age "${SOPS_AGE_KEY}" .env.prod.enc | grep -q 'DATABASE_URL='
+          # La sortie est capturee avant d'etre testee : un tube vers `grep -q`
+          # ferait sortir grep des la premiere correspondance, ce qui fermerait le
+          # tube et tuerait sops de SIGPIPE (code 141).
+          secrets_dechiffres="$(sops --decrypt --age "${SOPS_AGE_KEY}" .env.prod.enc)"
+          grep -q 'DATABASE_URL=' <<< "$secrets_dechiffres"
+          unset secrets_dechiffres
           echo "OK: secrets dechiffres et verifies (aucune valeur journalisee)."
         env:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}

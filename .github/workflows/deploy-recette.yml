@@ -80,14 +80,18 @@ jobs:
 
       - name: Exécuter les smoke tests
         run: |
-          curl --fail --silent --show-error http://localhost:8080/accueil | grep -q '<div id="root">'
+          # La reponse est capturee avant d'etre testee : un tube vers `grep -q`
+          # ferait sortir grep des la premiere correspondance, ce qui fermerait le
+          # tube et tuerait curl de SIGPIPE (code 23/141).
+          page_accueil="$(curl --fail --silent --show-error http://localhost:8080/accueil)"
+          grep -q '<div id="root">' <<< "$page_accueil"
           # Non-régression TAKT-L14-11 : le proxy API nginx doit laisser passer
           # la connexion (un proxy_pass par variable sans `resolver` répond 502).
-          curl --fail --silent --show-error --max-time 15 \
+          reponse_login="$(curl --fail --silent --show-error --max-time 15 \
             -X POST http://localhost:8080/api/v1/auth/login \
             -H 'Content-Type: application/json' \
-            -d "{\"email\":\"gest@takt.internal\",\"motDePasse\":\"${SEED_DEMO_PASSWORD}\"}" \
-            | grep -q '"accessToken"'
+            -d "{\"email\":\"gest@takt.internal\",\"motDePasse\":\"${SEED_DEMO_PASSWORD}\"}")"
+          grep -q '"accessToken"' <<< "$reponse_login"
 
       - name: Nettoyer la stack de recette
         if: always()
