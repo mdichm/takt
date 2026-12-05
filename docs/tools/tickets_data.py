@@ -1098,9 +1098,9 @@ TICKETS: List[Ticket] = [
         lot="L14",
         titre="Créer le fichier nginx.prod.conf monté par docker-compose.prod.yml (absent du dépôt)",
         sp=1,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L14-12'],
-        exigences=['apps/frontend/nginx.prod.conf', 'docker-compose.prod.yml', 'docs/PV_RECETTE.md'],
+        exigences=['nginx.prod.conf', 'docker-compose.prod.yml', 'docs/PV_RECETTE.md', 'docs/DEPLOIEMENT.md', 'certs/README.md'],
     ),
     Ticket(
         id="TAKT-L14-14",
