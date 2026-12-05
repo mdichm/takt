@@ -1062,7 +1062,7 @@ TICKETS: List[Ticket] = [
         lot="L14",
         titre="PR doc-only : corriger GOVERNANCE_RULES.md et GIT_GOVERNANCE.md (squash, compteurs backlog)",
         sp=1,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L14-08'],
         exigences=['docs/GOVERNANCE_RULES.md', '.github/GIT_GOVERNANCE.md', 'PLAN_MACRO §6', 'GG-12'],
     ),
