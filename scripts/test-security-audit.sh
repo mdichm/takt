@@ -91,6 +91,30 @@ verifier "CONFORME: aucun TAKT_L12_... (secret_conforme.txt)" 1 \
   grep -E 'TAKT_L12_[0-9A-Z]{20,}' "$FIXTURES/secret_conforme.txt"
 echo ""
 
+# ---------------------------------------------------------------------------
+# Non-regression SIGPIPE (TAKT-L14-16) : les controles de securite ne doivent
+# pas conclure "aucune violation" lorsque la sortie du grep depasse le buffer
+# du tube (64 Ko). Un tube vers `grep -q` faisait mourir le grep precedent de
+# SIGPIPE et `pipefail` renverrait alors un statut non nul.
+# ---------------------------------------------------------------------------
+echo "-- SIGPIPE : detection preservee au-dela du buffer du tube --"
+SIGPIPE_DIR="$(mktemp -d)"
+trap 'rm -rf "$SIGPIPE_DIR"' EXIT
+# 5000 fichiers => sortie bien superieure au buffer du tube de 64 Ko.
+for i in $(seq 1 5000); do
+  printf 'const createHash = 1;\n' > "$SIGPIPE_DIR/f$i.ts"
+done
+# Repertoire conforme : aucun hash, meme volume de fichiers.
+mkdir -p "$SIGPIPE_DIR/conforme"
+for i in $(seq 1 5000); do
+  printf 'const argon2id = 1;\n' > "$SIGPIPE_DIR/conforme/f$i.ts"
+done
+verifier "VIOLATION: createHash detecte malgre une sortie > 64 Ko" 0 \
+  bash -c "set -euo pipefail; T=\"\$(grep -rIlE 'md5|sha1|sha256|sha512|createHash' '$SIGPIPE_DIR/' 2>/dev/null | grep -v node_modules | grep -v '.spec.ts' || true)\"; [ -n \"\$T\" ]"
+verifier "CONFORME: aucune violation sur un repertoire sans hash" 0 \
+  bash -c "set -euo pipefail; T=\"\$(grep -rIlE 'md5|sha1|sha256|sha512|createHash' '$SIGPIPE_DIR/conforme/' 2>/dev/null | grep -v node_modules | grep -v '.spec.ts' || true)\"; [ -z \"\$T\" ]"
+echo ""
+
 echo "========================================"
 echo "RESULTAT : $PASSES reussi(s), $FAILS echec(s)"
 if [ "$FAILS" -gt 0 ]; then

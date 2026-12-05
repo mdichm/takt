@@ -1120,6 +1120,15 @@ TICKETS: List[Ticket] = [
         deps=['TAKT-L14-13'],
         exigences=['scripts/check-deploy-recette.sh', 'GG-14'],
     ),
+    Ticket(
+        id="TAKT-L14-16",
+        lot="L14",
+        titre="Éliminer les tubes à risque SIGPIPE (faux négatifs des contrôles de sécurité et pannes CI)",
+        sp=2,
+        status="Terminé",
+        deps=['TAKT-L14-15'],
+        exigences=['scripts/security-audit.sh', 'scripts/test-security-audit.sh', 'scripts/smoke-dev.sh', 'scripts/decrypt-secrets.sh', '.github/workflows/ci.yml', '.github/workflows/deploy-recette.yml', 'GG-14'],
+    ),
 ]
 
 def tickets_to_dicts() -> List[dict]:
