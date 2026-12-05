@@ -81,8 +81,13 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out secrets/jwt/ac
 openssl pkey -in secrets/jwt/active.private.pem -pubout -out secrets/jwt/active.public.pem 2>/dev/null
 trap 'rm -rf secrets/jwt secrets/postgres_password.txt' EXIT
 
+# La liste des services est interrogeee une seule fois, puis stockee en variable.
+# Un tube direct vers `grep -q` ferait sortir grep des la premiere correspondance :
+# le tube se fermerait et `docker compose` mourrait de SIGPIPE (code 255), ce qui
+# interromprait le script via `set -e` / `pipefail` de maniere intermittente.
+SERVICES_COMPOSE="$(docker compose -f "$COMPOSE" config --services)"
 for service in postgres backend frontend; do
-  docker compose -f "$COMPOSE" config --services | grep -qx "$service"
+  grep -qx "$service" <<< "$SERVICES_COMPOSE"
 done
 
 # ------------------------------------------------------------

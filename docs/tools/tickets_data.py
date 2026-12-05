@@ -1111,6 +1111,15 @@ TICKETS: List[Ticket] = [
         deps=['TAKT-L14-11'],
         exigences=['GG-02', 'scripts/security-audit.sh', 'scripts/security-allowlist.json', 'scripts/check_audit.py', 'package.json', 'pnpm-lock.yaml', 'docs/RAPPORT_AUDIT_SECURITE.md'],
     ),
+    Ticket(
+        id="TAKT-L14-15",
+        lot="L14",
+        titre="Corriger l'échec intermittent du contrat de déploiement de recette (SIGPIPE sur docker compose config --services)",
+        sp=1,
+        status="Terminé",
+        deps=['TAKT-L14-13'],
+        exigences=['scripts/check-deploy-recette.sh', 'GG-14'],
+    ),
 ]
 
 def tickets_to_dicts() -> List[dict]:
