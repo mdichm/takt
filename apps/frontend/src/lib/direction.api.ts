@@ -1,37 +1,57 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { z, type ZodTypeAny } from 'zod';
+import { z } from 'zod';
 import { api, type ReponseApi, versPagination } from './api';
 import { validerReponseApi } from './validation';
 import {
   zEnvelope,
   zVersionItem,
   zVersionListe,
-    type ActionTransition,
+  zExportItem,
+  zExportListe,
+  zStatutValidationRepartition,
+  type ActionTransition,
   type EtatVersion,
   type ExportInput,
+  type ExportItem,
+  type ExportListe,
+  type StatutValidationRepartition,
   type VersionItem,
+  type VersionListe,
 } from '@takt/contracts';
 
 const zEnveloppeTransition = zEnvelope(zVersionItem);
+const zEnveloppeStatutsValidation = zEnvelope(z.array(zStatutValidationRepartition));
 
 interface ListePaginee<T> {
   items: T[];
   meta: { page: number; pageSize: number; total: number };
 }
 
+/**
+ * Normalise la liste des versions à partir du contenu `data` de l'enveloppe.
+ *
+ * La validation de l'enveloppe est déjà réalisée par `api.get` (schéma
+ * `zEnvelope`) : il ne faut pas revalider l'enveloppe réduite, dont le champ
+ * `error` a été retiré (TAKT-L14-12).
+ */
 function normaliserVersionListe(
-  reponse: ReponseApi<unknown>,
+  reponse: ReponseApi<VersionListe>,
 ): ListePaginee<VersionItem> {
-  const donnees = validerReponseApi(zEnvelope(zVersionListe), reponse);
-  const items = (donnees.data?.items ?? []).map((item: unknown) =>
+  const liste = reponse.data;
+  const items = (liste?.items ?? []).map((item: unknown) =>
     validerReponseApi(zVersionItem, item),
   );
-  const meta = (donnees.data?.meta ?? reponse.meta) as { requestId: string; timestamp: string; page?: number; pageSize?: number; total?: number };
   return {
     items,
-    meta: versPagination(meta),
+    meta: versPagination({
+      requestId: reponse.meta.requestId,
+      timestamp: reponse.meta.timestamp,
+      page: liste?.meta.page,
+      pageSize: liste?.meta.pageSize,
+      total: liste?.meta.total,
+    }),
   };
 }
 
@@ -57,7 +77,7 @@ export const directionApi = {
     if (filtres?.sortBy) params.set('sortBy', filtres.sortBy);
     if (filtres?.sortDirection) params.set('sortDirection', filtres.sortDirection);
 
-    const reponse = await api.get<unknown>(`/versions?${params.toString()}`, {
+    const reponse = await api.get<VersionListe>(`/versions?${params.toString()}`, {
       schema: zEnvelope(zVersionListe),
     });
     return normaliserVersionListe(reponse);
@@ -128,19 +148,20 @@ export const directionApi = {
     }>
   > {
     const params = new URLSearchParams({ versionId });
-    const reponse = await api.get<unknown>(
+    const reponse = await api.get<StatutValidationRepartition[]>(
       `/repartition/revalidation/statuts?${params.toString()}`,
-      { schema: zEnvelope(zVersionListe) },
+      { schema: zEnveloppeStatutsValidation },
     );
-    const donnees = reponse.data as
-      | { items: unknown[] }
-      | unknown[]
-      | null;
-    const items = Array.isArray(donnees) ? donnees : donnees?.items ?? [];
-    return items.map((i) => i as { departementId: string; etat: string; revision: number; motif?: string | null });
+    const statuts = reponse.data ?? [];
+    return statuts.map((statut) => ({
+      departementId: statut.departementId,
+      etat: statut.etat,
+      revision: statut.revision,
+      motif: statut.motif ?? null,
+    }));
   },
 
-  /*───── Exports (backend L10-02…L10-05 — absent en prod) ─────*/
+  /*───── Exports ─────*/
 
   /** Demande la génération d'un export (POST /api/v1/exports). */
   async preparerExport(donnees: ExportInput): Promise<{
@@ -148,34 +169,8 @@ export const directionApi = {
     url: string;
     expiresAt: string;
   }> {
-    // any-justify: schéma local temporaire en attendant le contrat d'export partagé (L10).
-    const zExportItem = z.object({
-      id: z.string().uuid(),
-      versionId: z.string().uuid(),
-      format: z.enum(['xlsx', 'pdf', 'ics']),
-      cheminFichier: z.string(),
-      dateGeneration: z.string().datetime(),
-      url: z.string().url().optional(),
-      expiresAt: z.string().datetime().optional(),
-      tailleOctets: z.number().int().nonnegative().optional(),
-      statut: z.enum(['en_cours', 'pret', 'echec', 'expire']).optional(),
-    });
-    const zEnveloppeExport = (schema: ZodTypeAny) =>
-      z.object({
-        data: schema.nullable(),
-        error: z.nullable(
-          z.object({ code: z.string(), message: z.string().optional() }),
-        ),
-        meta: z.object({
-          requestId: z.string(),
-          timestamp: z.string(),
-          page: z.number().int().positive().optional(),
-          pageSize: z.number().int().positive().max(200).optional(),
-          total: z.number().int().nonnegative().optional(),
-        }),
-      });
-    const reponse = await api.post<unknown>('/exports', donnees, {
-      schema: zEnveloppeExport(zExportItem),
+    const reponse = await api.post<ExportItem>('/exports', donnees, {
+      schema: zEnvelope(zExportItem),
     });
     if (!reponse.data) {
       throw new Error('Aucun export retourné.');
@@ -205,55 +200,25 @@ export const directionApi = {
     tailleOctets?: number;
     statut?: string;
   }>> {
-    // any-justify: schéma local temporaire en attendant le contrat d'export partagé (L10).
-    const zExportItem = z.object({
-      id: z.string().uuid(),
-      versionId: z.string().uuid(),
-      format: z.enum(['xlsx', 'pdf', 'ics']),
-      cheminFichier: z.string(),
-      dateGeneration: z.string().datetime(),
-      url: z.string().url().optional(),
-      expiresAt: z.string().datetime().optional(),
-      tailleOctets: z.number().int().nonnegative().optional(),
-      statut: z.enum(['en_cours', 'pret', 'echec', 'expire']).optional(),
-    });
-    const zExportListe = z.object({
-      items: z.array(zExportItem),
-      meta: z.object({
-        page: z.number().int().positive(),
-        pageSize: z.number().int().positive().max(200),
-        total: z.number().int().nonnegative(),
-      }),
-    });
-    const zEnveloppeExport = (schema: ZodTypeAny) =>
-      z.object({
-        data: schema.nullable(),
-        error: z.nullable(
-          z.object({ code: z.string(), message: z.string().optional() }),
-        ),
-        meta: z.object({
-          requestId: z.string(),
-          timestamp: z.string(),
-          page: z.number().int().positive().optional(),
-          pageSize: z.number().int().positive().max(200).optional(),
-          total: z.number().int().nonnegative().optional(),
-        }),
-      });
-
     const params = new URLSearchParams();
     if (filtres?.page) params.set('page', String(filtres.page));
     if (filtres?.pageSize) params.set('pageSize', String(filtres.pageSize));
     if (filtres?.format) params.set('format', filtres.format);
 
-    const reponse = await api.get<unknown>(`/exports?${params.toString()}`, {
-      schema: zEnveloppeExport(zExportListe),
+    const reponse = await api.get<ExportListe>(`/exports?${params.toString()}`, {
+      schema: zEnvelope(zExportListe),
     });
-    const donnees = validerReponseApi(zEnveloppeExport(zExportListe), reponse);
-    const itemsList = (donnees.data as { items: unknown[] } | null)?.items ?? [];
-    const items = itemsList.map((item: unknown) =>
+    const liste = reponse.data;
+    const items = (liste?.items ?? []).map((item: unknown) =>
       validerReponseApi(zExportItem, item),
     );
-    const meta = (donnees.data?.meta ?? reponse.meta) as { requestId: string; timestamp: string; page?: number; pageSize?: number; total?: number };
+    const meta = versPagination({
+      requestId: reponse.meta.requestId,
+      timestamp: reponse.meta.timestamp,
+      page: liste?.meta.page,
+      pageSize: liste?.meta.pageSize,
+      total: liste?.meta.total,
+    });
     return {
       items: items.map((i) => ({
         id: i.id,
@@ -265,7 +230,7 @@ export const directionApi = {
         tailleOctets: i.tailleOctets ?? undefined,
         statut: i.statut ?? undefined,
       })),
-      meta: versPagination(meta),
+      meta,
     };
   },
 };

@@ -1089,7 +1089,7 @@ TICKETS: List[Ticket] = [
         lot="L14",
         titre="Corriger la double enveloppe {data,error,meta} renvoyée par certains contrôleurs backend",
         sp=3,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L14-11'],
         exigences=['GG-06', 'ST_TAKT §3.3', 'apps/backend/src/modules/generation', 'apps/frontend/src/lib/validation.ts', 'apps/frontend/e2e/recette-metier.spec.ts'],
     ),

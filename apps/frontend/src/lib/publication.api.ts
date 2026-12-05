@@ -1,19 +1,24 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { z, type ZodTypeAny } from 'zod';
 import { api, type ReponseApi, versPagination } from './api';
 import { validerReponseApi } from './validation';
 import {
+  zEnvelope,
   zVersionItem,
   zVersionListe,
   zApercuDuplication,
+  zExportItem,
+  zExportListe,
   type ActionTransition,
   type ApercuDuplication,
   type DuplicationVersion,
   type EtatVersion,
   type ExportInput,
+  type ExportItem,
+  type ExportListe,
   type VersionItem,
+  type VersionListe,
 } from '@takt/contracts';
 
 /**
@@ -21,67 +26,45 @@ import {
  * et EC-GES-11 (Exports).
  *
  * Les endpoints utilisés existent déjà côté backend (liste/détail des versions,
- * transition d'état, duplication d'une archive). Les endpoints d'export
- * (/exports) sont prévus par les contrats Zod (zExport) mais leur implémentation
- * backend dépend des tickets L10-01 à L10-05. Ce client est donc écrit contre
- * les contrats attendus et testé avec des réponses mockées.
+ * transition d'état, duplication d'une archive, liste des exports).
  *
- * Aucun schéma de réponse d'export n'existe encore dans @takt/contracts
- * (dépend de L10-02…L10-04). Un schéma local minimal est utilisé en attendant,
- * avec justification GG-04 ci-dessous.
+ * Les schémas de réponse proviennent tous de @takt/contracts : l'enveloppe
+ * unique `{ data, error, meta }` est décrite par `zEnvelope` et les charges
+ * utiles par `zVersionItem`, `zVersionListe`, `zExportItem` et `zExportListe`.
+ *
+ * Le client HTTP dé-enveloppe déjà la réponse et ne restitue que
+ * `{ data, meta }` : les normalisateurs portent donc sur le CONTENU de
+ * `data`. Revalider `{ data, meta }` contre un schéma d'enveloppe échouait
+ * car le champ `error` n'y figure plus (TAKT-L14-12).
  */
-
-// any-justify: schéma local temporaire en attendant le contrat d'export partagé (L10).
-const zExportItem = z.object({
-  id: z.string().uuid(),
-  versionId: z.string().uuid(),
-  format: z.enum(['xlsx', 'pdf', 'ics']),
-  cheminFichier: z.string(),
-  dateGeneration: z.string().datetime(),
-  url: z.string().url().optional(),
-  expiresAt: z.string().datetime().optional(),
-  tailleOctets: z.number().int().nonnegative().optional(),
-  statut: z.enum(['en_cours', 'pret', 'echec', 'expire']).optional(),
-});
-
-const zExportListe = z.object({
-  items: z.array(zExportItem),
-  meta: z.object({
-    page: z.number().int().positive(),
-    pageSize: z.number().int().positive().max(200),
-    total: z.number().int().nonnegative(),
-  }),
-});
-
-const zEnveloppeExport = (schema: ZodTypeAny) =>
-  z.object({
-    data: schema.nullable(),
-    error: z.nullable(z.object({ code: z.string(), message: z.string().optional() })),
-    meta: z.object({
-      requestId: z.string(),
-      timestamp: z.string(),
-      page: z.number().int().positive().optional(),
-      pageSize: z.number().int().positive().max(200).optional(),
-      total: z.number().int().nonnegative().optional(),
-    }),
-  });
 
 interface ListePaginee<T> {
   items: T[];
   meta: { page: number; pageSize: number; total: number };
 }
 
+/**
+ * Normalise la liste des versions à partir du contenu `data` de l'enveloppe.
+ *
+ * La validation de l'enveloppe est déjà réalisée par `api.get` (schéma
+ * `zEnvelope`) : il ne faut pas revalider l'enveloppe réduite.
+ */
 function normaliserVersionListe(
-  reponse: ReponseApi<unknown>,
+  reponse: ReponseApi<VersionListe>,
 ): ListePaginee<VersionItem> {
-  const donnees = validerReponseApi(zEnveloppeExport(zVersionListe), reponse);
-  const items = (donnees.data?.items ?? []).map((item: unknown) =>
+  const liste = reponse.data;
+  const items = (liste?.items ?? []).map((item: unknown) =>
     validerReponseApi(zVersionItem, item),
   );
-  const meta = donnees.data?.meta ?? reponse.meta;
   return {
     items,
-    meta: versPagination(meta),
+    meta: versPagination({
+      requestId: reponse.meta.requestId,
+      timestamp: reponse.meta.timestamp,
+      page: liste?.meta.page,
+      pageSize: liste?.meta.pageSize,
+      total: liste?.meta.total,
+    }),
   };
 }
 
@@ -107,8 +90,8 @@ export const publicationApi = {
     if (filtres?.sortBy) params.set('sortBy', filtres.sortBy);
     if (filtres?.sortDirection) params.set('sortDirection', filtres.sortDirection);
 
-    const reponse = await api.get<unknown>(`/versions?${params.toString()}`, {
-      schema: zEnveloppeExport(zVersionListe),
+    const reponse = await api.get<VersionListe>(`/versions?${params.toString()}`, {
+      schema: zEnvelope(zVersionListe),
     });
     return normaliserVersionListe(reponse);
   },
@@ -117,7 +100,7 @@ export const publicationApi = {
   async obtenirVersion(id: string): Promise<VersionItem> {
     const reponse = await api.get<VersionItem>(
       `/versions/${encodeURIComponent(id)}`,
-      { schema: zEnveloppeExport(zVersionItem) },
+      { schema: zEnvelope(zVersionItem) },
     );
     if (!reponse.data) {
       throw new Error('Version introuvable.');
@@ -140,7 +123,7 @@ export const publicationApi = {
         ...(typeMotif !== undefined ? { typeMotif } : {}),
       },
       {
-        schema: zEnveloppeExport(zVersionItem),
+        schema: zEnvelope(zVersionItem),
       },
     );
     if (!reponse.data) {
@@ -154,7 +137,7 @@ export const publicationApi = {
     const reponse = await api.post<VersionItem>(
       `/versions/${encodeURIComponent(id)}/dupliquer`,
       {},
-      { schema: zEnveloppeExport(zVersionItem) },
+      { schema: zEnvelope(zVersionItem) },
     );
     if (!reponse.data) {
       throw new Error('Aucune version retournée par la duplication.');
@@ -170,7 +153,7 @@ export const publicationApi = {
     const reponse = await api.post<VersionItem>(
       `/versions/${encodeURIComponent(id)}/dupliquer`,
       cible,
-      { schema: zEnveloppeExport(zVersionItem) },
+      { schema: zEnvelope(zVersionItem) },
     );
     if (!reponse.data) {
       throw new Error('Aucune version retournée par la duplication.');
@@ -180,9 +163,9 @@ export const publicationApi = {
 
   /** Aperçu du volume à dupliquer (GET /api/v1/versions/:id/dupliquer/apercu). */
   async apercuDuplication(id: string): Promise<ApercuDuplication> {
-    const reponse = await api.get<unknown>(
+    const reponse = await api.get<ApercuDuplication>(
       `/versions/${encodeURIComponent(id)}/dupliquer/apercu`,
-      { schema: zEnveloppeExport(zApercuDuplication) },
+      { schema: zEnvelope(zApercuDuplication) },
     );
     if (!reponse.data) {
       throw new Error('Aucun aperçu retourné.');
@@ -198,8 +181,8 @@ export const publicationApi = {
     url: string;
     expiresAt: string;
   }> {
-    const reponse = await api.post<unknown>('/exports', donnees, {
-      schema: zEnveloppeExport(zExportItem),
+    const reponse = await api.post<ExportItem>('/exports', donnees, {
+      schema: zEnvelope(zExportItem),
     });
     if (!reponse.data) {
       throw new Error('Aucun export retourné.');
@@ -236,15 +219,13 @@ export const publicationApi = {
     if (filtres?.pageSize) params.set('pageSize', String(filtres.pageSize));
     if (filtres?.format) params.set('format', filtres.format);
 
-    const reponse = await api.get<unknown>(`/exports?${params.toString()}`, {
-      schema: zEnveloppeExport(zExportListe),
+    const reponse = await api.get<ExportListe>(`/exports?${params.toString()}`, {
+      schema: zEnvelope(zExportListe),
     });
-    const donnees = validerReponseApi(zEnveloppeExport(zExportListe), reponse);
-    const itemsList = (donnees.data as { items: unknown[] } | null)?.items ?? [];
-    const items = itemsList.map((item: unknown) =>
+    const liste = reponse.data;
+    const items = (liste?.items ?? []).map((item: unknown) =>
       validerReponseApi(zExportItem, item),
     );
-    const meta = donnees.data?.meta ?? reponse.meta;
     return {
       items: items.map((i) => ({
         id: i.id,
@@ -256,7 +237,13 @@ export const publicationApi = {
         tailleOctets: i.tailleOctets ?? undefined,
         statut: i.statut ?? undefined,
       })),
-      meta: versPagination(meta),
+      meta: versPagination({
+        requestId: reponse.meta.requestId,
+        timestamp: reponse.meta.timestamp,
+        page: liste?.meta.page,
+        pageSize: liste?.meta.pageSize,
+        total: liste?.meta.total,
+      }),
     };
   },
 };
