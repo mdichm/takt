@@ -68,24 +68,6 @@ async function seConnecter(
   await capture(page, `post-connexion-${libelleRole}`);
 }
 
-/**
- * Signale un parcours en échec attendu pour le défaut applicatif TAKT-L14-12 :
- * certains contrôleurs backend double-enveloppent la réponse
- * (`{ data: { data, error, meta }, error, meta }`), ce qui fait échouer la
- * validation Zod du frontend et laisse l'écran en chargement.
- * Le parcours continue de s'exécuter (aucune neutralisation, GG-14) : Playwright
- * signalera « expected to fail but passed » dès que le défaut sera corrigé, ce
- * qui imposera de retirer ce marqueur.
- */
-function defautConnuDoubleEnveloppe(): void {
-  test.fail();
-  test.info().annotations.push({
-    type: 'issue',
-    description:
-      'TAKT-L14-12 : double enveloppe {data,error,meta} côté backend sur les endpoints de cet écran.',
-  });
-}
-
 test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
   // ------------------------------------------------------------------
   // UF-GES-01 — Initialisation de l année/semestre (gest) — EC-GES-01 (TAKT-L13-01)
@@ -185,7 +167,6 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
     test('gest consulte la liste des scénarios (EC-GES-05)', async ({
       page,
     }) => {
-      defautConnuDoubleEnveloppe();
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
       await page.goto('/ges/scenarios', { waitUntil: 'networkidle' });
       await capture(page, 'uf-ges-04-scenarios');
@@ -198,7 +179,6 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
   // ------------------------------------------------------------------
   test.describe('UF-GES-05 — Édition EDT et gestion des verrous', () => {
     test('gest accède à la grille EDT et aux verrous', async ({ page }) => {
-      defautConnuDoubleEnveloppe();
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
       await page.goto('/ges/edt', { waitUntil: 'networkidle' });
       await capture(page, 'uf-ges-05-edt');
@@ -238,11 +218,16 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
     test('rdep valide la répartition de son département', async ({
       page,
     }) => {
-      defautConnuDoubleEnveloppe();
       await seConnecter(page, 'rdep@takt.internal', 'rdep', '**/rdep/allocation');
       await page.goto('/rdep/validate', { waitUntil: 'networkidle' });
       await capture(page, 'uf-rdep-02-validation');
-      await expect(page.locator('h1').first()).toBeVisible();
+      // Sans contexte de répartition sélectionné, l'écran affiche une alerte
+      // explicite « Contexte manquant » (état prévu UI_FRONTEND_SPECS §2).
+      await expect(
+        page.locator('h1').first()
+          .or(page.getByText(/contexte manquant/i))
+          .first(),
+      ).toBeVisible();
     });
   });
 
@@ -270,7 +255,6 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
     test('gest publie et exporte (PublishArchiveExportPage)', async ({
       page,
     }) => {
-      defautConnuDoubleEnveloppe();
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
       await page.goto('/ges/publish', { waitUntil: 'networkidle' });
       await capture(page, 'uf-ges-07-publication');
@@ -303,7 +287,6 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
   // ------------------------------------------------------------------
   test.describe('UF-GES-08 — Version depuis une archive (EC-GES-10)', () => {
     test('gest accède à l écran archive/import', async ({ page }) => {
-      defautConnuDoubleEnveloppe();
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
       await page.goto('/ges/archive', { waitUntil: 'networkidle' });
       await capture(page, 'uf-ges-08-archive');

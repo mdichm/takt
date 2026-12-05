@@ -13,7 +13,7 @@ const RESULTAT_FAUX: ResultatPreconditions = {
 };
 
 describe('PreconditionsController (TAKT-L07-07) — wiring controleur', () => {
-  it('appelle le service et retourne lenveloppe { data, error, meta }', async () => {
+  it('appelle le service et retourne la donnée métier nue (enveloppe par intercepteur global)', async () => {
     const service = {
       checkGenerationPreconditions: async (): Promise<ResultatPreconditions> =>
         RESULTAT_FAUX,
@@ -22,11 +22,7 @@ describe('PreconditionsController (TAKT-L07-07) — wiring controleur', () => {
 
     const reponse = await controller.preconditions({ versionId: '11111111-1111-1111-1111-111111111111' });
 
-    expect(reponse).toMatchObject({
-      data: RESULTAT_FAUX,
-      error: null,
-    });
-    expect(reponse.meta).toHaveProperty('timestamp');
+    expect(reponse).toEqual(RESULTAT_FAUX);
   });
 
   it('propage le resultat du service (cas avec violations)', async () => {
@@ -45,7 +41,6 @@ describe('PreconditionsController (TAKT-L07-07) — wiring controleur', () => {
 
     const reponse = await controller.preconditions({ versionId: '11111111-1111-1111-1111-111111111111' });
 
-    expect(reponse.data).toEqual(resultatAvecViolations);
-    expect(reponse.error).toBeNull();
+    expect(reponse).toEqual(resultatAvecViolations);
   });
 });

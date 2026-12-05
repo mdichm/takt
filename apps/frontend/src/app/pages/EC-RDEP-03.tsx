@@ -99,6 +99,14 @@ function EC_RDEP_03(): JSX.Element {
     if (!motifRejet.trim()) return;
     await transitionner('rejeterPedagogique');
   }, [motifRejet, transitionner]);
+  if (!contexteRepartition) {
+    return (
+      <section style={{ padding: 'var(--space-l)', display: 'flex', flexDirection: 'column', gap: 'var(--space-m)' }}>
+        <Alerte variante="erreur" titre={dictRdep.contexteManquant} message={dictRdep.contexteManquantDetaille} />
+      </section>
+    );
+  }
+
   if (chargementDonnees) {
     return (
       <section style={{ padding: 'var(--space-l)', display: 'flex', flexDirection: 'column', gap: 'var(--space-m)' }}>
@@ -117,13 +125,6 @@ function EC_RDEP_03(): JSX.Element {
     );
   }
 
-  if (!contexteRepartition) {
-    return (
-      <section style={{ padding: 'var(--space-l)', display: 'flex', flexDirection: 'column', gap: 'var(--space-m)' }}>
-        <Alerte variante="erreur" titre={dictRdep.contexteManquant} message={dictRdep.contexteManquantDetaille} />
-      </section>
-    );
-  }
   return (
     <section data-testid="ec-rdep-03" style={{ padding: 'var(--space-l)', display: 'flex', flexDirection: 'column', gap: 'var(--space-l)' }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-s)' }}>

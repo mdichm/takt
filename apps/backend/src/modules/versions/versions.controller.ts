@@ -10,6 +10,7 @@ import {
   Inject,
   Param,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -29,6 +30,7 @@ import {
   type RoleCode,
 } from '@takt/contracts';
 import { ZodValidation } from '../common/pipes/zod-validation.decorator';
+import { ZodQueryPipe } from '../common/pipes/zod-validation.pipe';
 import { VersionsService } from './versions.service';
 import { VersionDuplicateService } from './duplicate';
 import { WorkflowService } from './workflow/workflow.service';
@@ -76,8 +78,10 @@ export class VersionsController {
   @ApiResponse({ status: 200, description: 'Liste des versions' })
   @ApiResponse({ status: 401, description: 'Non authentifié' })
   @ApiResponse({ status: 403, description: 'Interdit' })
-  async list(@Req() req: RequeteAvecUtilisateur): Promise<unknown> {
-    const query = (req.query ?? {}) as unknown as VersionListFilters;
+  async list(
+    @Query(new ZodQueryPipe(zVersionList)) query: VersionListFilters,
+    @Req() req: RequeteAvecUtilisateur,
+  ): Promise<unknown> {
     return this.versionsService.lister(query, req.departementIds ?? []);
   }
 

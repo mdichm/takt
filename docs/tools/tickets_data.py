@@ -1089,9 +1089,18 @@ TICKETS: List[Ticket] = [
         lot="L14",
         titre="Corriger la double enveloppe {data,error,meta} renvoyée par certains contrôleurs backend",
         sp=3,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L14-11'],
         exigences=['GG-06', 'ST_TAKT §3.3', 'apps/backend/src/modules/generation', 'apps/frontend/src/lib/validation.ts', 'apps/frontend/e2e/recette-metier.spec.ts'],
+    ),
+    Ticket(
+        id="TAKT-L14-13",
+        lot="L14",
+        titre="Créer le fichier nginx.prod.conf monté par docker-compose.prod.yml (absent du dépôt)",
+        sp=1,
+        status="À faire",
+        deps=['TAKT-L14-12'],
+        exigences=['apps/frontend/nginx.prod.conf', 'docker-compose.prod.yml', 'docs/PV_RECETTE.md'],
     ),
 ]
 
