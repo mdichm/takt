@@ -137,7 +137,9 @@ sops --decrypt --age "$AGE_KEY" "$ENC_FILE" > "$ENV_DECRYPTED"
 
 extract_var() {
     local nom="$1"
-    grep -E "^${nom}=" "$ENV_DECRYPTED" | head -1 | cut -d= -f2- | sed -e "s/^['\"]//" -e "s/['\"]$//" || true
+    # `grep -m1` remplace `grep | head -1` : ce dernier fermait le tube
+    # prematurement, ce qui pouvait tuer grep de SIGPIPE sous `pipefail`.
+    grep -m1 -E "^${nom}=" "$ENV_DECRYPTED" | cut -d= -f2- | sed -e "s/^['\"]//" -e "s/['\"]$//" || true
 }
 
 mkdir -p "$SECRETS_DIR" "$JWT_DIR"

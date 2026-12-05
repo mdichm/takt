@@ -218,6 +218,7 @@ export class GenerationsService {
         id: true,
         versionId: true,
         statut: true,
+        snapshotId: true,
         fichierDerivesId: true,
         scores: true,
         dureeMs: true,

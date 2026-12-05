@@ -131,3 +131,58 @@ describe('publicationApi.transitionnerVersion (TAKT-L06-11)', () => {
     ).rejects.toThrow('Aucune version retournée par la transition.');
   });
 });
+
+/**
+ * Non-régression TAKT-L14-12 : l'API renvoie une enveloppe UNIQUE
+ * `{ data, error, meta }`. Le client HTTP la dé-enveloppe et ne restitue que
+ * `{ data, meta }` : le client métier ne doit donc plus revalider
+ * l'enveloppe (le champ `error` y est absent), sous peine d'un
+ * VALIDATION_ERROR qui bloque l'écran en « Chargement… » (UF-GES-07/08).
+ */
+describe('publicationApi.listerVersions (enveloppe unique — TAKT-L14-12)', () => {
+  it('retourne les items et la pagination depuis une enveloppe unique', async () => {
+    const version = versionItemValide({ etat: 'valide' });
+    fabriqueReponse = () =>
+      reponseJson(
+        200,
+        enveloppe(
+          {
+            items: [version],
+            meta: { page: 1, pageSize: 100, total: 1 },
+          },
+          null,
+        ),
+      );
+
+    const resultat = await publicationApi.listerVersions({ page: 1, pageSize: 100 });
+
+    expect(resultat.items).toHaveLength(1);
+    expect(resultat.items[0]?.id).toBe(UUID_VERSION);
+    expect(resultat.meta).toEqual({ page: 1, pageSize: 100, total: 1 });
+  });
+
+  it('retourne une liste vide quand la réponse ne contient aucune version', async () => {
+    fabriqueReponse = () =>
+      reponseJson(
+        200,
+        enveloppe({ items: [], meta: { page: 1, pageSize: 100, total: 0 } }, null),
+      );
+
+    const resultat = await publicationApi.listerVersions();
+
+    expect(resultat.items).toEqual([]);
+    expect(resultat.meta).toEqual({ page: 1, pageSize: 100, total: 0 });
+  });
+
+  it('rejette une charge utile ne respectant pas le contrat', async () => {
+    fabriqueReponse = () =>
+      reponseJson(
+        200,
+        enveloppe({ items: [{ id: 'pas-un-uuid' }], meta: { page: 1, pageSize: 100, total: 1 } }, null),
+      );
+
+    await expect(publicationApi.listerVersions()).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+    });
+  });
+});

@@ -58,7 +58,7 @@ export class SelectionController {
     @Param('id') id: string,
     @Body() corps: unknown,
     @Req() req: RequeteAvecUtilisateur,
-  ): Promise<{ data: ScenarioSelectReponse; error: null; meta: { timestamp: string } }> {
+  ): Promise<ScenarioSelectReponse> {
     const utilisateurId = req.user?.sub;
     if (!utilisateurId) {
       throw new Error('Utilisateur non authentifié');
@@ -71,10 +71,6 @@ export class SelectionController {
       utilisateurId,
     );
 
-    return {
-      data: resultat,
-      error: null,
-      meta: { timestamp: new Date().toISOString() },
-    };
+    return resultat;
   }
 }

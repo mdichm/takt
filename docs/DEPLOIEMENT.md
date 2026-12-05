@@ -90,11 +90,33 @@ TAKT déploie trois environnements distincts sur site (réseau interne instituti
 
 | Service      | Image                    | Port exposé         | Volumes                             | Dépendances |
 | ------------ | ------------------------ | ------------------- | ----------------------------------- | ----------- |
-| nginx        | nginx:alpine             | 80, 443             | /etc/nginx/conf.d, /etc/letsencrypt | backend     |
+| nginx        | nginx:alpine             | 80, 443             | /etc/nginx/nginx.conf, /etc/nginx/certs | backend     |
 | backend      | takt/backend:latest      | 3000 (interne)      | /app/secrets                        | db          |
 | db           | postgres:16              | 5432 (interne)      | /var/lib/postgresql/data            | —           |
 | worker-cpsat | takt/worker-cpsat:latest | —                   | /app/secrets                        | db          |
 | frontend     | takt/frontend:latest     | — (servi par Nginx) | —                                   | —           |
+
+Le reverse proxy de production est configuré par `nginx.prod.conf`, à la racine
+du dépôt, monté sur `/etc/nginx/nginx.conf` en lecture seule par
+`docker-compose.prod.yml`. Ce fichier constitue la configuration **complète**
+du Nginx de production (blocs `events` et `http`) : il assure la terminaison
+TLS, la redirection HTTP → HTTPS, le filtrage CORS, le rate limiting par IP et
+par utilisateur, et le routage vers `backend:3000` (API) et `frontend:80` (SPA).
+
+Il ne faut pas le confondre avec `apps/frontend/nginx.conf`, qui est un simple
+bloc `server` embarqué dans l'image frontend et monté sur
+`/etc/nginx/conf.d/default.conf` : ce dernier sert la SPA en interne, sans TLS.
+
+| Fichier                         | Role                                                                 |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `nginx.prod.conf`               | Reverse proxy de production (TLS, CORS, rate limiting, routage)      |
+| `apps/frontend/nginx.conf`      | Serveur statique interne de l'image frontend (SPA + fallback)        |
+| `certs/fullchain.pem`           | Certificat TLS et chaine de confiance (provisionne hors depot)       |
+| `certs/privkey.pem`             | Cle privee TLS correspondante (provisionnee hors depot)              |
+
+Les certificats sont montes depuis `./certs` (voir `certs/README.md`). Sans
+`fullchain.pem` et `privkey.pem`, le conteneur Nginx refuse de demarrer : c'est
+le comportement attendu, TLS etant obligatoire en production (`DEP-SEC-01`).
 
 ### 2.4 Gestion des secrets
 
@@ -104,7 +126,7 @@ TAKT déploie trois environnements distincts sur site (réseau interne instituti
 | Clé secrète JWT              | Fichier secret | /run/secrets/jwt_secret              |
 | Clé de signature JWT         | Fichier secret | /run/secrets/jwt_signing_key         |
 | Identifiants SMTP            | Fichier secret | /run/secrets/smtp_credentials        |
-| Clés TLS                     | Fichier secret | /etc/letsencrypt/live/takt.internal/ |
+| Clés TLS                     | Fichier secret | /etc/nginx/certs/ (monté depuis ./certs) |
 
 ### 2.5 Démarrage local avec Docker
 

@@ -71,8 +71,16 @@ echo ""
 echo "=== 4. Vérifications statiques TE-SEC-01 à TE-SEC-06 ==="
 echo ""
 
+# Les controles de securite ci-dessous capturent la sortie dans une variable
+# avant de la tester, sans passer par un tube vers `grep -q`.
+# Un tube ferait sortir grep des la premiere correspondance : le tube se
+# fermerait, le grep precedent mourrait de SIGPIPE (code 141/255) et `pipefail`
+# renverrait un statut non nul. Le controle conclurait alors "aucune violation"
+# alors que la violation est presente (faux negatif de securite).
+
 # TE-SEC-01 : aucun accès direct au solver CP-SAT (code et commentaires confondus)
-if grep -rhIE --include='*.py' --include='*.ts' '(import\s+prisma|from\s+prisma|Prisma\()' "$RACINE/solver/" 2>/dev/null | grep -vE '^\s*#' | grep -q .; then
+TE_SEC_01="$(grep -rhIE --include='*.py' --include='*.ts' '(import\s+prisma|from\s+prisma|Prisma\()' "$RACINE/solver/" 2>/dev/null | grep -vE '^\s*#' || true)"
+if [ -n "$TE_SEC_01" ]; then
   echo "ERREUR TE-SEC-01: Prisma/DATABASE_URL présent dans solver/." >&2
   ERREURS=$((ERREURS + 1))
 else
@@ -80,14 +88,16 @@ else
 fi
 
 # TE-SEC-02 : hachage mots de passe avec argon2id uniquement
-if grep -rIlE "md5|sha1|sha256|sha512|createHash" "$RACINE/apps/backend/src/" 2>/dev/null | grep -v node_modules | grep -v ".spec.ts" | grep -q .; then
+TE_SEC_02="$(grep -rIlE "md5|sha1|sha256|sha512|createHash" "$RACINE/apps/backend/src/" 2>/dev/null | grep -v node_modules | grep -v ".spec.ts" || true)"
+if [ -n "$TE_SEC_02" ]; then
   echo "ATTENTION TE-SEC-02: Fonctions de hachage détectées — vérifier qu'il s'agit de hash de fichier (non mot de passe)." >&2
 else
   echo "OK TE-SEC-02: Argon2id utilisé pour le hachage des mots de passe (pas de MD5/SHA sur mot de passe)."
 fi
 
 # TE-SEC-03 : clés JWT jamais en dur
-if grep -rIlE "JWT_PRIVATE_KEY|JWT_SECRET|jwtSecret\s*=\s*['\"]" "$RACINE/apps/backend/src/" 2>/dev/null | grep -v node_modules | grep -v ".spec.ts" | grep -q .; then
+TE_SEC_03="$(grep -rIlE "JWT_PRIVATE_KEY|JWT_SECRET|jwtSecret\s*=\s*['\"]" "$RACINE/apps/backend/src/" 2>/dev/null | grep -v node_modules | grep -v ".spec.ts" || true)"
+if [ -n "$TE_SEC_03" ]; then
   echo "ERREUR TE-SEC-03: Clé JWT potentiellement en dur détectée." >&2
   ERREURS=$((ERREURS + 1))
 else
@@ -107,7 +117,9 @@ TESEC04_ERREURS=0
 
 # 1. Chaque contrôleur département-scopé doit avoir DepartmentScopeGuard.
 for ctrl in $DEPT_SCOPED_CONTROLLERS; do
-  chemin="$(find "$RACINE/apps/backend/src/modules" -name "$ctrl" -not -name '*.spec.ts' 2>/dev/null | head -1)"
+  # `find ... -print -quit` remplace `find ... | head -1` : ce dernier fermait le
+  # tube prematurely, ce qui tuait `find` de SIGPIPE sous `pipefail`.
+  chemin="$(find "$RACINE/apps/backend/src/modules" -name "$ctrl" -not -name '*.spec.ts' -print -quit 2>/dev/null || true)"
   if [ -z "$chemin" ]; then
     echo "ERREUR TE-SEC-04: Contrôleur département-scopé introuvable: $ctrl" >&2
     TESEC04_ERREURS=$((TESEC04_ERREURS + 1))
@@ -126,7 +138,7 @@ for f in $(grep -rIlE '@Post|@Put|@Patch|@Delete' "$RACINE/apps/backend/src/modu
   done
   if [ "$est_dept_scoped" -eq 1 ]; then continue; fi
   est_exempte=0
-  if echo " $EXEMPTED_LIST " | grep -q " $nom "; then est_exempte=1; fi
+  if [[ " $EXEMPTED_LIST " == *" $nom "* ]]; then est_exempte=1; fi
   if [ "$est_exempte" -ne 1 ]; then
     echo "ERREUR TE-SEC-04: $f n'est ni département-scopé ni exempté (ajouter à department-scope-exemptions.json ou protéger)." >&2
     TESEC04_ERREURS=$((TESEC04_ERREURS + 1))
@@ -148,7 +160,7 @@ if [ -n "$MUTATIONS_JA" ]; then
   while IFS= read -r line; do
     [ -z "$line" ] && continue
     # Exception documentée : purge de rétention 5 ans (EX-DAT-05) dans audit-read.service.ts (méthode purgeDonneesAnciennes)
-    if echo "$line" | grep -q "audit-read.service.ts"; then
+    if [[ "$line" == *"audit-read.service.ts"* ]]; then
       continue
     fi
     echo "ERREUR TE-SEC-05: Mutation directe sur JournalAudit détectée: $line" >&2
@@ -163,7 +175,8 @@ else
 fi
 
 # TE-SEC-06 : module d'export asynchrone avec contrôle d'accès (nom réel : ExportsController)
-if grep -rIlE "ExportsController|export.*async" "$RACINE/apps/backend/src/modules/exports/" 2>/dev/null | grep -v .spec.ts | grep -q .; then
+TE_SEC_06="$(grep -rIlE "ExportsController|export.*async" "$RACINE/apps/backend/src/modules/exports/" 2>/dev/null | grep -v .spec.ts || true)"
+if [ -n "$TE_SEC_06" ]; then
   echo "OK TE-SEC-06: Module d'export présent avec contrôle d'accès (ExportsController, 202 Accepted asynchrone)."
 else
   echo "ERREUR TE-SEC-06: Module d'export introuvable ou sans contrôle d'accès." >&2

@@ -54,8 +54,6 @@ fi
 export POSTGRES_USER=takt
 export POSTGRES_DB=takt_recette
 export DATABASE_URL="postgresql://takt:test-password@postgres:5432/takt_recette"
-export JWT_ACCESS_SECRET=test-access-secret
-export JWT_REFRESH_SECRET=test-refresh-secret
 export JWT_KEYS_DIRECTORY=/run/secrets/jwt
 export JWT_ACTIVE_KEY_ID=active
 export SMTP_PASSWORD=test-smtp-password
@@ -83,8 +81,13 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out secrets/jwt/ac
 openssl pkey -in secrets/jwt/active.private.pem -pubout -out secrets/jwt/active.public.pem 2>/dev/null
 trap 'rm -rf secrets/jwt secrets/postgres_password.txt' EXIT
 
+# La liste des services est interrogeee une seule fois, puis stockee en variable.
+# Un tube direct vers `grep -q` ferait sortir grep des la premiere correspondance :
+# le tube se fermerait et `docker compose` mourrait de SIGPIPE (code 255), ce qui
+# interromprait le script via `set -e` / `pipefail` de maniere intermittente.
+SERVICES_COMPOSE="$(docker compose -f "$COMPOSE" config --services)"
 for service in postgres backend frontend; do
-  docker compose -f "$COMPOSE" config --services | grep -qx "$service"
+  grep -qx "$service" <<< "$SERVICES_COMPOSE"
 done
 
 # ------------------------------------------------------------

@@ -30,6 +30,10 @@ echo "Vérification du backend..."
 curl --fail --silent --show-error http://localhost:3000/health
 
 echo "Vérification du frontend sur une route profonde..."
-curl --fail --silent --show-error http://localhost:8080/accueil | grep -q '<div id="root">'
+# La page est capturée avant d'être testée : un tube vers `grep -q` ferait sortir
+# grep dès la première correspondance, ce qui fermerait le tube et tuerait curl
+# de SIGPIPE (code 23/141) sous `set -o pipefail`.
+page_accueil="$(curl --fail --silent --show-error http://localhost:8080/accueil)"
+grep -q '<div id="root">' <<< "$page_accueil"
 
 echo "Stack Docker de développement : OK"

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
 Source de vérité unique du backlog TAKT.
-Contient la liste complète des 116 tickets avec leurs métadonnées (L00-L11: 92, L12: 12, L13: 3, L14: 9).
+Contient la liste complète des 121 tickets avec leurs métadonnées (L00-L11: 92, L12: 12, L13: 3, L14: 14).
 Ne pas éditer les fichiers générés dans dist/ – modifier uniquement ce fichier.
 """
 from dataclasses import dataclass, asdict
@@ -1062,7 +1062,7 @@ TICKETS: List[Ticket] = [
         lot="L14",
         titre="PR doc-only : corriger GOVERNANCE_RULES.md et GIT_GOVERNANCE.md (squash, compteurs backlog)",
         sp=1,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L14-08'],
         exigences=['docs/GOVERNANCE_RULES.md', '.github/GIT_GOVERNANCE.md', 'PLAN_MACRO §6', 'GG-12'],
     ),
@@ -1074,6 +1074,60 @@ TICKETS: List[Ticket] = [
         status="Terminé",
         deps=['TAKT-L14-01'],
         exigences=['apps/backend/Dockerfile', 'docker-compose.recette.yml', 'docker-compose.yml', 'docker-compose.prod.yml', 'apps/backend/src/instrumentation/business-collector.service.ts', '.github/workflows/deploy-recette.yml'],
+    ),
+    Ticket(
+        id="TAKT-L14-11",
+        lot="L14",
+        titre="Corriger le proxy API nginx (resolver DNS absent, 502 au login) et réactiver les parcours E2E métier",
+        sp=2,
+        status="Terminé",
+        deps=['TAKT-L14-10'],
+        exigences=['apps/frontend/nginx.conf', 'scripts/recette-metier.sh', '.github/workflows/deploy-recette.yml', '.github/workflows/ci.yml', 'apps/frontend/e2e/recette-metier.spec.ts', 'TE-TEST-05', 'GG-12'],
+    ),
+    Ticket(
+        id="TAKT-L14-12",
+        lot="L14",
+        titre="Corriger la double enveloppe {data,error,meta} renvoyée par certains contrôleurs backend",
+        sp=3,
+        status="Terminé",
+        deps=['TAKT-L14-11'],
+        exigences=['GG-06', 'ST_TAKT §3.3', 'apps/backend/src/modules/generation', 'apps/frontend/src/lib/validation.ts', 'apps/frontend/e2e/recette-metier.spec.ts'],
+    ),
+    Ticket(
+        id="TAKT-L14-13",
+        lot="L14",
+        titre="Créer le fichier nginx.prod.conf monté par docker-compose.prod.yml (absent du dépôt)",
+        sp=1,
+        status="Terminé",
+        deps=['TAKT-L14-12'],
+        exigences=['nginx.prod.conf', 'docker-compose.prod.yml', 'docs/PV_RECETTE.md', 'docs/DEPLOIEMENT.md', 'certs/README.md'],
+    ),
+    Ticket(
+        id="TAKT-L14-14",
+        lot="L14",
+        titre="Corriger les vulnérabilités cross-spawn (CVE-2026-137197/198/199) et débloquer le job Security Audit",
+        sp=2,
+        status="Terminé",
+        deps=['TAKT-L14-11'],
+        exigences=['GG-02', 'scripts/security-audit.sh', 'scripts/security-allowlist.json', 'scripts/check_audit.py', 'package.json', 'pnpm-lock.yaml', 'docs/RAPPORT_AUDIT_SECURITE.md'],
+    ),
+    Ticket(
+        id="TAKT-L14-15",
+        lot="L14",
+        titre="Corriger l'échec intermittent du contrat de déploiement de recette (SIGPIPE sur docker compose config --services)",
+        sp=1,
+        status="Terminé",
+        deps=['TAKT-L14-13'],
+        exigences=['scripts/check-deploy-recette.sh', 'GG-14'],
+    ),
+    Ticket(
+        id="TAKT-L14-16",
+        lot="L14",
+        titre="Éliminer les tubes à risque SIGPIPE (faux négatifs des contrôles de sécurité et pannes CI)",
+        sp=2,
+        status="Terminé",
+        deps=['TAKT-L14-15'],
+        exigences=['scripts/security-audit.sh', 'scripts/test-security-audit.sh', 'scripts/smoke-dev.sh', 'scripts/decrypt-secrets.sh', '.github/workflows/ci.yml', '.github/workflows/deploy-recette.yml', 'GG-14'],
     ),
 ]
 

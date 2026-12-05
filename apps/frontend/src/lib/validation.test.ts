@@ -28,6 +28,30 @@ describe('schémas de réponse Zod', () => {
     expect(resultat.data!.utilisateur.email).toBe('u@takt.test');
   });
 
+  it('accepte departementId null (réponse réelle du backend pour un compte sans département)', () => {
+    // Non-régression TAKT-L14-11 : le backend renvoie departementId=null pour
+    // les comptes sans département. `.optional()` seul rejetait null, ce qui
+    // faisait échouer la connexion avec un message générique malgré un HTTP 200.
+    const donnees = {
+      data: {
+        accessToken: 'at.123',
+        utilisateur: {
+          id: '381250b0-9293-4002-8c62-299742ffa632',
+          email: 'gest@takt.internal',
+          nom: 'Gestion',
+          prenom: 'Temps',
+          role: 'gest',
+          departementId: null,
+          estActif: true,
+        },
+      },
+      error: null,
+      meta,
+    };
+    const resultat = zReponseLogin.parse(donnees);
+    expect(resultat.data!.utilisateur.departementId).toBeNull();
+  });
+
   it('refuse une réponse de connexion sans accessToken', () => {
     const donnees = {
       data: {

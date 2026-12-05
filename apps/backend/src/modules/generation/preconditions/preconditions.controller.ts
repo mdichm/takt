@@ -52,20 +52,12 @@ export class PreconditionsController {
   @ZodValidation({ query: zPreconditionsParams })
   async preconditions(
     @Query() query: unknown,
-  ): Promise<{
-    data: ResultatPreconditions;
-    error: null;
-    meta: { timestamp: string };
-  }> {
+  ): Promise<ResultatPreconditions> {
     const { versionId } = zPreconditionsParams.parse(query);
     const resultat = await this.preconditionsService.checkGenerationPreconditions(
       versionId,
     );
 
-    return {
-      data: resultat as unknown as ResultatPreconditions,
-      error: null,
-      meta: { timestamp: new Date().toISOString() },
-    };
+    return resultat as unknown as ResultatPreconditions;
   }
 }

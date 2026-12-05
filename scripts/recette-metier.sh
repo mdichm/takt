@@ -67,16 +67,10 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
 openssl pkey -in "${JWT_DIR}/active.private.pem" -pubout \
   -out "${JWT_DIR}/active.public.pem" 2>/dev/null
 
-# Secrets symétriques JWT (access et refresh)
-JWT_ACCESS_SECRET="$(openssl rand -hex 32)"
-JWT_REFRESH_SECRET="$(openssl rand -hex 32)"
-
 # Fichier d'environnement pour le compose (POSTGRES_USER est requis par le compose)
 cat > "${ENV_FILE}" <<EOF
 POSTGRES_USER=${POSTGRES_USER}
 POSTGRES_DB=takt_recette
-JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
-JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
 JWT_ACTIVE_KEY_ID=active
 JWT_PREVIOUS_KEY_IDS=
 JWT_ISSUER=takt-recette
@@ -127,6 +121,25 @@ docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" exec -T \
   -e DATABASE_URL="${DATABASE_URL}" \
   -e SEED_DEMO_PASSWORD="${SEED_DEMO_PASSWORD}" \
   backend sh -c "cd /app/packages/db && ./node_modules/.bin/tsx prisma/seed.ts"
+
+# -----------------------------------------------------------------------------
+# 5. Non-régression : proxy API nginx (frontend :8080 -> backend)
+#    Un proxy_pass par variable sans directive `resolver` répond 502 Bad Gateway
+#    sur toutes les requêtes /api/* : ce contrôle garantit que la connexion
+#    depuis le navigateur aboutit réellement (TAKT-L14-11).
+# -----------------------------------------------------------------------------
+echo "==> Vérification du proxy API nginx (connexion via le frontend :8080)"
+if curl --fail --silent --show-error --max-time 15 \
+  -X POST http://localhost:8080/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d "{\"email\":\"gest@takt.internal\",\"motDePasse\":\"${SEED_DEMO_PASSWORD}\"}" \
+  >/dev/null; then
+  echo "   proxy API OK : connexion gest@takt.internal via :8080 réussie"
+else
+  echo "ERREUR : connexion impossible via le proxy nginx (POST :8080/api/v1/auth/login)" >&2
+  docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" logs --tail=30 frontend >&2 || true
+  exit 1
+fi
 
 echo ""
 echo "============================================================"

@@ -68,7 +68,7 @@ export function PublishArchiveExportPage({
   /*───── Données versions ─────*/
   const {
     data: versionsData,
-    isLoading: versionsChargement,
+    isPending: versionsEnCours,
     error: versionsErreur,
     refetch: refetchVersions,
   } = useQuery<{ items: VersionItem[]; meta: MetaPagination }, Error>({
@@ -247,7 +247,7 @@ export function PublishArchiveExportPage({
 
   /*───── Rendu ─────*/
   const enChargement =
-    versionsChargement ||
+    versionsEnCours ||
     exportsChargement ||
     transitionEnCours ||
     duplicationEnCours ||
@@ -270,15 +270,15 @@ export function PublishArchiveExportPage({
   }
 
   if (versionsErreur || exportsErreur) {
+    // Le message doit être une chaîne : `versionsErreur` est un objet Error,
+    // dont le rendu direct provoquerait une erreur React (#31).
+    const messageErreur =
+      versionsErreur?.message ?? exportsErreur?.message ?? t('erreurGenerique');
     return (
       <section style={{ padding: 'var(--space-l)' }}>
         <EtatErreur
           titre={t('erreurTitre')}
-          message={
-            (versionsErreur ??
-              exportsErreur?.message ??
-              t('erreurGenerique')) as string
-          }
+          message={messageErreur}
           onReessayer={() => {
             refetchVersions();
             refetchExports?.();

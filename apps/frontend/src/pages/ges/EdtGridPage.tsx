@@ -218,10 +218,6 @@ export function EdtGridPage({ versionId: versionIdDepuisUrl }: EdtGridPageProps)
     verrousChargement ||
     bailAcquisitionEnCours;
 
-  if (chargement) {
-    return <EtatChargement libelle={t('chargement')} />;
-  }
-
   if (!versionId) {
     return (
       <div style={{ padding: 'var(--space-l)' }}>
@@ -230,6 +226,10 @@ export function EdtGridPage({ versionId: versionIdDepuisUrl }: EdtGridPageProps)
         <p>{t('selectionnerVersion')}</p>
       </div>
     );
+  }
+
+  if (chargement) {
+    return <EtatChargement libelle={t('chargement')} />;
   }
 
   if (seances.length === 0 && creneaux.length === 0) {
