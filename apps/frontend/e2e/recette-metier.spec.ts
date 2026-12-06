@@ -74,7 +74,10 @@ async function allerEtatFinal(
     if (options.exigerContexte) {
       await expect(page.getByText(/contexte manquant/i)).toHaveCount(0);
     }
-    await expect(page.getByRole('status')).toHaveCount(0, { timeout: 15000 });
+    const indicateurChargement = page.locator(
+      '[role="status"][aria-busy="true"], [role="status"][aria-label*="Chargement" i]',
+    );
+    await expect(indicateurChargement).toHaveCount(0, { timeout: 15000 });
     expect(erreursApi, `Réponses API en erreur : ${erreursApi.join(', ')}`).toEqual([]);
   } finally {
     page.off('response', surReponse);
@@ -142,7 +145,10 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
           .or(page.getByText(/affectation|contexte de répartition/i))
           .first(),
       ).toBeVisible();
-      const btnAjouter = page.getByRole('button', { name: /ajouter/i });
+      const btnAjouter = page
+        .getByTestId('ec-rdep-01')
+        .getByRole('button', { name: /ajouter/i })
+        .first();
       if ((await btnAjouter.count()) > 0) {
         await btnAjouter.click();
         await capture(page, 'uf-rdep-01-edition-ouverte');

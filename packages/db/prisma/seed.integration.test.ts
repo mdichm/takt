@@ -138,6 +138,21 @@ describe('Seed de développement (TAKT-L03-07)', () => {
     expect(version.semestre.numero).toBe(1);
   });
 
+  it('rend la version initiale exploitable par le RDEP du département INFO', async () => {
+    await main();
+    await main();
+
+    const affectations = await prisma.affectationPedagogique.findMany({
+      where: { versionId: '00000000-0000-4000-8000-000000000901' },
+      include: { departement: true, semestre: true, version: true },
+    });
+
+    expect(affectations).toHaveLength(1);
+    expect(affectations[0]?.departement.code).toBe('INFO');
+    expect(affectations[0]?.semestre.numero).toBe(1);
+    expect(affectations[0]?.version.etat).toBe('initial');
+  });
+
   it("refuse de s'exécuter si NODE_ENV=production", async () => {
     process.env.NODE_ENV = 'production';
 

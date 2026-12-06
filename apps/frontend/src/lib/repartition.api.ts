@@ -38,6 +38,7 @@ import {
   type Departement,
   zEnvelope,
 } from '@takt/contracts';
+import { zReponseListe } from './validation';
 
 /*──────────────────────────────────────────────────────────────────────────────
   Normalisation des enveloppes de liste hétérogènes (C8)
@@ -52,20 +53,20 @@ import {
   Schémas de réponse d'enveloppe (pour validation via api.get/post)
 ──────────────────────────────────────────────────────────────────────────────*/
 
-const zEnveloppeAffectations = zEnvelope(zAffectationPedagogique);
-const zEnveloppePlanEtudesMatieres = zEnvelope(zPlanEtudesMatiere);
+const zEnveloppeAffectations = zReponseListe(zAffectationPedagogique);
+const zEnveloppePlanEtudesMatieres = zReponseListe(zPlanEtudesMatiere);
 const zEnveloppeValider = zEnvelope(zRepartitionValider);
 const zEnveloppeAnnuler = zEnvelope(zRepartitionAnnuler);
-const zEnveloppeStatutValidation = zEnvelope(zStatutValidationRepartition);
+const zEnveloppeStatutValidation = zReponseListe(zStatutValidationRepartition);
 const zEnveloppeRevalidationDetecter = zEnvelope(zRevalidationDetecterReponse);
 const zEnveloppeRevalidationValider = zEnvelope(zRevalidationValiderReponse);
-const zEnveloppeDepartements = zEnvelope(zDepartement);
-const zEnveloppePlanEtudes = zEnvelope(zPlanEtudes);
-const zEnveloppeEnseignants = zEnvelope(zEnseignant);
-const zEnveloppeSalles = zEnvelope(zSalle);
-const zEnveloppeGroupes = zEnvelope(zGroupe);
-const zEnveloppeTypesEnseignement = zEnvelope(zTypeEnseignement);
-const zEnveloppeMatieres = zEnvelope(zMatiere);
+const zEnveloppeDepartements = zReponseListe(zDepartement);
+const zEnveloppePlanEtudes = zReponseListe(zPlanEtudes);
+const zEnveloppeEnseignants = zReponseListe(zEnseignant);
+const zEnveloppeSalles = zReponseListe(zSalle);
+const zEnveloppeGroupes = zReponseListe(zGroupe);
+const zEnveloppeTypesEnseignement = zReponseListe(zTypeEnseignement);
+const zEnveloppeMatieres = zReponseListe(zMatiere);
 
 /*──────────────────────────────────────────────────────────────────────────────
   Client API typé — Répartition (TAKT-L05-06)

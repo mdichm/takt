@@ -132,7 +132,7 @@ async function main(): Promise<void> {
   });
 
   // Version initiale de démonstration : UUID stable pour garantir l'idempotence.
-  await getPrisma().version.upsert({
+  const versionDemonstration = await getPrisma().version.upsert({
     where: { id: '00000000-0000-4000-8000-000000000901' },
     update: {
       anneeId: annee.id,
@@ -256,7 +256,7 @@ async function main(): Promise<void> {
   ]);
 
   // Groupes de référence
-  await Promise.all([
+  const groupes = await Promise.all([
     getPrisma().groupe.upsert({
       where: { code: 'TD1-A' },
       update: { libelle: 'TD Groupe A L1' },
@@ -274,12 +274,12 @@ async function main(): Promise<void> {
     }),
   ]);
   // Types d’enseignement de référence
-  await Promise.all(
+  const typesEnseignement = await Promise.all(
     [
-      ["CM", "Cours magistral", "#3B82F6"],
-      ["TD", "Travaux dirigés", "#10B981"],
-      ["TP", "Travaux pratiques", "#F59E0B"],
-      ["PROJET", "Projet tutoré", "#8B5CF6"],
+      ['CM', 'Cours magistral', '#3B82F6'],
+      ['TD', 'Travaux dirigés', '#10B981'],
+      ['TP', 'Travaux pratiques', '#F59E0B'],
+      ['PROJET', 'Projet tutoré', '#8B5CF6'],
     ].map(([code, libelle, couleur]) =>
       getPrisma().typeEnseignement.upsert({
         where: { code },
@@ -290,13 +290,13 @@ async function main(): Promise<void> {
   );
 
   // Grades de référence
-  await Promise.all(
+  const grades = await Promise.all(
     [
-      ["L1", "Licence 1ère année"],
-      ["L2", "Licence 2ème année"],
-      ["L3", "Licence 3ème année"],
-      ["M1", "Master 1ère année"],
-      ["M2", "Master 2ème année"],
+      ['L1', 'Licence 1ère année'],
+      ['L2', 'Licence 2ème année'],
+      ['L3', 'Licence 3ème année'],
+      ['M1', 'Master 1ère année'],
+      ['M2', 'Master 2ème année'],
     ].map(([code, libelle]) =>
       getPrisma().grade.upsert({
         where: { code },
@@ -305,6 +305,123 @@ async function main(): Promise<void> {
       }),
     ),
   );
+
+  // Données pédagogiques de démonstration pour le département INFO. Sans cette
+  // affectation initiale, la portée RDEP exclut la version `initial` et aucun
+  // contexte de répartition ne peut être construit (TAKT-L14-17).
+  const departementInfo = deptByCode.get('INFO')!;
+  const typeCm = typesEnseignement.find((type) => type.code === 'CM')!;
+  const gradeL1 = grades.find((grade) => grade.code === 'L1')!;
+  const moduleInfo = await getPrisma().module.upsert({
+    where: { code: 'INFO-MOD-001' },
+    update: { libelle: 'Algorithmique 1', typeEnseignementId: typeCm.id, gradeId: gradeL1.id },
+    create: {
+      id: '00000000-0000-4000-8000-000000000931',
+      code: 'INFO-MOD-001',
+      libelle: 'Algorithmique 1',
+      typeEnseignementId: typeCm.id,
+      gradeId: gradeL1.id,
+    },
+  });
+  const matiereInfo = await getPrisma().matiere.upsert({
+    where: { code: 'INFO-MAT-001' },
+    update: { libelle: 'Algorithmique 1', moduleId: moduleInfo.id },
+    create: {
+      id: '00000000-0000-4000-8000-000000000932',
+      code: 'INFO-MAT-001',
+      libelle: 'Algorithmique 1',
+      moduleId: moduleInfo.id,
+    },
+  });
+  const enseignantInfo = await getPrisma().enseignant.upsert({
+    where: { matricule: 'ENS-INFO-001' },
+    update: { nom: 'Demo', prenom: 'Enseignant', email: 'enseignant.info@takt.internal' },
+    create: {
+      id: '00000000-0000-4000-8000-000000000933',
+      matricule: 'ENS-INFO-001',
+      nom: 'Demo',
+      prenom: 'Enseignant',
+      email: 'enseignant.info@takt.internal',
+      gradeId: gradeL1.id,
+    },
+  });
+  await getPrisma().enseignantDepartement.upsert({
+    where: {
+      enseignantId_departementId: {
+        enseignantId: enseignantInfo.id,
+        departementId: departementInfo.id,
+      },
+    },
+    update: {},
+    create: { enseignantId: enseignantInfo.id, departementId: departementInfo.id },
+  });
+  const planEtudesInfo = await getPrisma().planEtudes.upsert({
+    where: { id: '00000000-0000-4000-8000-000000000934' },
+    update: {
+      parcoursId: parcours[0].id,
+      niveauId: niveaux[0].id,
+      anneeUniversitaireId: annee.id,
+      semestreId: semestreInitial.id,
+      departementId: departementInfo.id,
+    },
+    create: {
+      id: '00000000-0000-4000-8000-000000000934',
+      parcoursId: parcours[0].id,
+      niveauId: niveaux[0].id,
+      anneeUniversitaireId: annee.id,
+      semestreId: semestreInitial.id,
+      departementId: departementInfo.id,
+    },
+  });
+  await getPrisma().planEtudesMatiere.upsert({
+    where: { id: '00000000-0000-4000-8000-000000000935' },
+    update: {
+      planEtudesId: planEtudesInfo.id,
+      matiereId: matiereInfo.id,
+      typeEnseignementId: typeCm.id,
+      volumeHoraire: 4,
+      dureeCreneaux: 90,
+      coefficient: 1,
+    },
+    create: {
+      id: '00000000-0000-4000-8000-000000000935',
+      planEtudesId: planEtudesInfo.id,
+      matiereId: matiereInfo.id,
+      typeEnseignementId: typeCm.id,
+      volumeHoraire: 4,
+      dureeCreneaux: 90,
+      coefficient: 1,
+    },
+  });
+  await getPrisma().affectationPedagogique.upsert({
+    where: {
+      versionId_enseignantId_matiereId_groupeId: {
+        versionId: versionDemonstration.id,
+        enseignantId: enseignantInfo.id,
+        matiereId: matiereInfo.id,
+        groupeId: groupes[0].id,
+      },
+    },
+    update: {
+      semestreId: semestreInitial.id,
+      departementId: departementInfo.id,
+      typeEnseignementId: typeCm.id,
+      volumeHebdo: 4,
+      dureeCreneaux: 90,
+    },
+    create: {
+      id: '00000000-0000-4000-8000-000000000936',
+      versionId: versionDemonstration.id,
+      semestreId: semestreInitial.id,
+      departementId: departementInfo.id,
+      enseignantId: enseignantInfo.id,
+      matiereId: matiereInfo.id,
+      groupeId: groupes[0].id,
+      typeEnseignementId: typeCm.id,
+      volumeHebdo: 4,
+      dureeCreneaux: 90,
+    },
+  });
 
   // ============================================================================
   // Référentiel salles (TAKT-L04-04) — Sites, Types de salle, Équipements, Salles
