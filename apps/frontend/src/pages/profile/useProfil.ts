@@ -3,6 +3,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { profilApi } from './profil.api';
+import { userStore } from '@/stores/userStore';
 import type { ProfilUtilisateur } from '@takt/contracts';
 
 /** Clé de cache TanStack Query pour le profil utilisateur. */
@@ -13,13 +14,14 @@ export const cleProfil = ['profil', 'me'];
  * Retourne les données du profil, l'état de chargement et l'éventuelle erreur.
  */
 export function useProfil() {
+  const etatSession = userStore((state) => state.etatSession);
   const { data, isLoading, error, refetch } = useQuery<ProfilUtilisateur | null, Error>({
     queryKey: cleProfil,
     queryFn: async () => {
       const reponse = await profilApi.getProfil();
       return reponse.data ?? null;
     },
-    enabled: true,
+    enabled: etatSession === 'authentifie',
     staleTime: 5 * 60 * 1000,
   });
 

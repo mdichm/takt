@@ -4,6 +4,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { versionStore } from '@/stores/versionStore';
+import { useContexteRepartition } from '@/hooks/useContexteRepartition';
 import {
   repartitionApi,
   type PlanEtudes,
@@ -41,6 +42,7 @@ interface DonneesPage {
 function EC_RDEP_01(): JSX.Element {
   const dictBouton = traduction('bouton') as (typeof DICTIONNAIRE_FR)['bouton'];
   const dictRdep = traduction('rdep') as (typeof DICTIONNAIRE_FR)['rdep'];
+  useContexteRepartition();
   const { contexteRepartition } = versionStore((state) => ({
     contexteRepartition: state.contexteRepartition,
   }));

@@ -50,6 +50,40 @@ async function capture(page: import('@playwright/test').Page, etape: string) {
   });
 }
 
+async function allerEtatFinal(
+  page: import('@playwright/test').Page,
+  chemin: string,
+  options: { titre?: RegExp; exigerContexte?: boolean } = {},
+): Promise<void> {
+  const erreursApi: string[] = [];
+  const surReponse = (reponse: import('@playwright/test').Response) => {
+    if (reponse.url().includes('/api/') && reponse.status() >= 400) {
+      erreursApi.push(`${reponse.status()} ${reponse.url()}`);
+    }
+  };
+  page.on('response', surReponse);
+
+  try {
+    await page.goto(chemin, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { level: 1 }).or(page.getByRole('alert')).first()).toBeVisible({
+      timeout: 15000,
+    });
+    if (options.titre) {
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(options.titre);
+    }
+    if (options.exigerContexte) {
+      await expect(page.getByText(/contexte manquant/i)).toHaveCount(0);
+    }
+    const indicateurChargement = page.locator(
+      '[role="status"][aria-busy="true"], [role="status"][aria-label*="Chargement" i]',
+    );
+    await expect(indicateurChargement).toHaveCount(0, { timeout: 15000 });
+    expect(erreursApi, `Réponses API en erreur : ${erreursApi.join(', ')}`).toEqual([]);
+  } finally {
+    page.off('response', surReponse);
+  }
+}
+
 async function seConnecter(
   page: import('@playwright/test').Page,
   email: string,
@@ -77,7 +111,7 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
-      await page.goto('/ges/init', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/init');
       await capture(page, 'uf-ges-01-ecran');
       await expect(page.getByRole('heading', { level: 1 })).toContainText(
         'Initialiser un nouveau semestre',
@@ -100,7 +134,7 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'rdep@takt.internal', 'rdep', '**/rdep/allocation');
-      await page.goto('/rdep/allocation', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/rdep/allocation', { exigerContexte: true });
       await capture(page, 'uf-rdep-01-arrivee');
       // Sans version ni département seedés, l'écran affiche son état vide
       // explicite (« Contexte manquant »), sans h1 ni data-testid : c'est l'un
@@ -111,7 +145,10 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
           .or(page.getByText(/affectation|contexte de répartition/i))
           .first(),
       ).toBeVisible();
-      const btnAjouter = page.getByRole('button', { name: /ajouter/i });
+      const btnAjouter = page
+        .getByTestId('ec-rdep-01')
+        .getByRole('button', { name: /ajouter/i })
+        .first();
       if ((await btnAjouter.count()) > 0) {
         await btnAjouter.click();
         await capture(page, 'uf-rdep-01-edition-ouverte');
@@ -132,10 +169,10 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
-      await page.goto('/ges/plans', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/plans');
       await capture(page, 'uf-ges-02-plans');
       await expect(page.locator('h1').first()).toBeVisible();
-      await page.goto('/ges/constraints', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/constraints');
       await capture(page, 'uf-ges-02-contraintes');
       await expect(page.locator('h1').first()).toBeVisible();
     });
@@ -149,7 +186,7 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
-      await page.goto('/ges/generate', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/generate');
       await capture(page, 'uf-ges-03-generation');
       await expect(page.locator('h1').first()).toBeVisible();
       test.info().annotations.push({
@@ -168,7 +205,7 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
-      await page.goto('/ges/scenarios', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/scenarios');
       await capture(page, 'uf-ges-04-scenarios');
       await expect(page.locator('h1').first()).toBeVisible();
     });
@@ -180,10 +217,10 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
   test.describe('UF-GES-05 — Édition EDT et gestion des verrous', () => {
     test('gest accède à la grille EDT et aux verrous', async ({ page }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
-      await page.goto('/ges/edt', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/edt');
       await capture(page, 'uf-ges-05-edt');
       await expect(page.locator('h1').first()).toBeVisible();
-      await page.goto('/ges/locks', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/locks', { titre: /verrous|bail/i });
       await capture(page, 'uf-ges-05-verrous');
       await expect(page.locator('h1').first()).toBeVisible();
     });
@@ -197,7 +234,7 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
-      await page.goto('/ges/submit', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/submit');
       await capture(page, 'uf-ges-06-soumission');
       await expect(page.getByRole('heading', { level: 1 })).toContainText(
         'Soumettre pour validation',
@@ -219,7 +256,7 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'rdep@takt.internal', 'rdep', '**/rdep/allocation');
-      await page.goto('/rdep/validate', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/rdep/validate', { exigerContexte: true });
       await capture(page, 'uf-rdep-02-validation');
       // Sans contexte de répartition sélectionné, l'écran affiche une alerte
       // explicite « Contexte manquant » (état prévu UI_FRONTEND_SPECS §2).
@@ -239,10 +276,10 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'dir@takt.internal', 'dir', '**/dir/scenario');
-      await page.goto('/dir/scenario', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/dir/scenario');
       await capture(page, 'uf-dir-01-scenarios');
       await expect(page.locator('h1').first()).toBeVisible();
-      await page.goto('/dir/decision', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/dir/decision');
       await capture(page, 'uf-dir-01-decision');
       await expect(page.locator('h1').first()).toBeVisible();
     });
@@ -256,10 +293,10 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
-      await page.goto('/ges/publish', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/publish');
       await capture(page, 'uf-ges-07-publication');
       await expect(page.locator('h1').first()).toBeVisible();
-      await page.goto('/ges/exports', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/exports');
       await capture(page, 'uf-ges-07-exports');
       await expect(page.locator('h1').first()).toBeVisible();
     });
@@ -273,10 +310,10 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       page,
     }) => {
       await seConnecter(page, 'admin@takt.internal', 'admin', '**/admin/users');
-      await page.goto('/admin/audit', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/admin/audit');
       await capture(page, 'uf-adm-01-audit');
       await expect(page.locator('h1').first()).toBeVisible();
-      await page.goto('/admin/users', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/admin/users');
       await capture(page, 'uf-adm-01-utilisateurs');
       await expect(page.locator('h1').first()).toBeVisible();
     });
@@ -288,7 +325,7 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
   test.describe('UF-GES-08 — Version depuis une archive (EC-GES-10)', () => {
     test('gest accède à l écran archive/import', async ({ page }) => {
       await seConnecter(page, 'gest@takt.internal', 'gest', '**/ges/init');
-      await page.goto('/ges/archive', { waitUntil: 'networkidle' });
+      await allerEtatFinal(page, '/ges/archive');
       await capture(page, 'uf-ges-08-archive');
       await expect(page.locator('h1').first()).toBeVisible();
     });

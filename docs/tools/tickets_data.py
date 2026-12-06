@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
 Source de vérité unique du backlog TAKT.
-Contient la liste complète des 121 tickets avec leurs métadonnées (L00-L11: 92, L12: 12, L13: 3, L14: 14).
+Contient la liste complète des 122 tickets avec leurs métadonnées (L00-L11: 92, L12: 12, L13: 3, L14: 17).
 Ne pas éditer les fichiers générés dans dist/ – modifier uniquement ce fichier.
 """
 from dataclasses import dataclass, asdict
@@ -1128,6 +1128,26 @@ TICKETS: List[Ticket] = [
         status="Terminé",
         deps=['TAKT-L14-15'],
         exigences=['scripts/security-audit.sh', 'scripts/test-security-audit.sh', 'scripts/smoke-dev.sh', 'scripts/decrypt-secrets.sh', '.github/workflows/ci.yml', '.github/workflows/deploy-recette.yml', 'GG-14'],
+    ),
+    Ticket(
+        id="TAKT-L14-17",
+        lot="L14",
+        titre="Corriger les anomalies de recette des 29 écrans : session, contrats API, référentiels, profil, audit, seed et contexte RDEP",
+        sp=13,
+        status="Terminé",
+        deps=['TAKT-L14-12', 'TAKT-L14-16'],
+        exigences=[
+            'GG-03', 'GG-04', 'GG-05', 'GG-06', 'GG-07', 'GG-13', 'GG-17',
+            'ST_TAKT §3.2', 'ST_TAKT §3.3', 'ST_TAKT §3.4', 'ST_TAKT §5.2', 'ST_TAKT §5.3',
+            'TE-API-01', 'TE-API-02', 'TE-API-05', 'TE-API-06', 'TE-TEST-05',
+            'EC-COM-02', 'EC-COM-03', 'EC-ADM-02', 'EC-ADM-04',
+            'EC-GES-01', 'EC-GES-04', 'EC-GES-05', 'EC-GES-08', 'EC-GES-09', 'EC-GES-11', 'EC-GES-12',
+            'EC-RDEP-01', 'EC-RDEP-02', 'EC-RDEP-03', 'EC-RDEP-04', 'EC-RDEP-05',
+            'apps/frontend/src/lib/amorcage.ts', 'apps/frontend/src/lib/listes-paginees.ts',
+            'apps/frontend/src/hooks/useContexteRepartition.ts',
+            'apps/backend/src/modules/common/rbac/filtre-departement.util.ts',
+            'packages/db/prisma/seed.ts', 'apps/frontend/e2e/recette-metier.spec.ts',
+        ],
     ),
 ]
 

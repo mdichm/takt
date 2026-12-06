@@ -99,7 +99,7 @@ export class DepartementService {
       where = { ...where, etablissementId: query.etablissementId };
     }
 
-    where = appliquerFiltreDepartement(where, departementIds);
+    where = appliquerFiltreDepartement(where, departementIds, 'id');
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.departement.findMany({

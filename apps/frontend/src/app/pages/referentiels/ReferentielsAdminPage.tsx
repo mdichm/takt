@@ -108,7 +108,7 @@ function configTypeEnseignement(): ConfigurationReferentiel<TypeEnseignement> {
   return {
     cle: 'referentiel-type-enseignement',
     libelle: 'Types d’enseignement',
-    endpoint: '/referentiels/types-enseignement',
+    endpoint: '/referentiels/type-enseignements',
     cleId: 'id',
     colonnes: [
       { cle: 'code', libelle: 'Code', triable: true },

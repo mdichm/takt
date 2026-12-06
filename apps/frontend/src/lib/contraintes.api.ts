@@ -1,9 +1,8 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { type ZodTypeAny } from 'zod';
-import { api, type ReponseApi } from './api';
-import { validerReponseApi } from './validation';
+import { api } from './api';
+import { normaliserListe, type ListePaginee } from './listes-paginees';
 import {
   zContrainte,
   type Contrainte,
@@ -13,44 +12,7 @@ import {
   zConflitContrainte,
   type ConflitContrainte,
   zEnvelope,
-  type MetaApi,
 } from '@takt/contracts';
-
-interface ListeNormalisee<T> {
-  items: T[];
-  meta: MetaApi;
-}
-
-function normaliserListe<T>(
-  reponse: ReponseApi<unknown>,
-  itemSchema: ZodTypeAny,
-): ListeNormalisee<T> {
-  const donneesBrutes = reponse.data;
-
-  let items: unknown[];
-  let meta: MetaApi;
-
-  if (Array.isArray(donneesBrutes)) {
-    items = donneesBrutes;
-    meta = reponse.meta;
-  } else if (
-    donneesBrutes !== null &&
-    typeof donneesBrutes === 'object' &&
-    Array.isArray((donneesBrutes as { items?: unknown }).items)
-  ) {
-    const enveloppe = donneesBrutes as { items: unknown[]; meta?: MetaApi };
-    items = enveloppe.items;
-    meta = enveloppe.meta ?? reponse.meta;
-  } else {
-    throw new Error(
-      'Format de liste non reconnu : attendu un tableau d’items ou { items, meta }.',
-    );
-  }
-
-  const itemsValides = items.map((item) => validerReponseApi(itemSchema, item));
-
-  return { items: itemsValides as T[], meta };
-}
 
 const zEnveloppeContraintes = zEnvelope(zContrainte);
 const zEnveloppeConflits = zEnvelope(zConflitContrainte);
@@ -70,7 +32,7 @@ export const contraintesApi = {
       page?: number;
       pageSize?: number;
     },
-  ): Promise<ListeNormalisee<Contrainte>> {
+  ): Promise<ListePaginee<Contrainte>> {
     const params = new URLSearchParams();
     if (filtres.versionId) params.set('versionId', filtres.versionId);
     if (filtres.type) params.set('type', filtres.type);

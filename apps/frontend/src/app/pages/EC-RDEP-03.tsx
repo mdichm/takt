@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { versionStore } from '@/stores/versionStore';
+import { useContexteRepartition } from '@/hooks/useContexteRepartition';
 import { repartitionApi } from '@/lib/repartition.api';
 import { versionsApi } from '@/lib/versions.api';
 import { Bouton } from '@/components/atoms/Bouton';
@@ -20,6 +21,7 @@ interface DonneesPage {
 function EC_RDEP_03(): JSX.Element {
   const dictBouton = traduction('bouton') as (typeof DICTIONNAIRE_FR)['bouton'];
   const dictRdep = traduction('rdep') as (typeof DICTIONNAIRE_FR)['rdep'];
+  useContexteRepartition();
   const { contexteRepartition } = versionStore((state) => ({
     contexteRepartition: state.contexteRepartition,
   }));

@@ -1,9 +1,8 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { type ZodTypeAny } from 'zod';
-import { api, type ReponseApi } from './api';
-import { validerReponseApi } from './validation';
+import { api } from './api';
+import { normaliserListe, type ListePaginee as ListeNormalisee } from './listes-paginees';
 import {
   zAffectationPedagogique,
   type AffectationPedagogique,
@@ -38,8 +37,8 @@ import {
   zDepartement,
   type Departement,
   zEnvelope,
-  type MetaApi,
 } from '@takt/contracts';
+import { zReponseListe } from './validation';
 
 /*──────────────────────────────────────────────────────────────────────────────
   Normalisation des enveloppes de liste hétérogènes (C8)
@@ -50,60 +49,24 @@ import {
   plans d'études). Ce normalisateur accepte les deux formats.
 ──────────────────────────────────────────────────────────────────────────────*/
 
-interface ListeNormalisee<T> {
-  items: T[];
-  meta: MetaApi;
-}
-
-function normaliserListe<T>(
-  reponse: ReponseApi<unknown>,
-  itemSchema: ZodTypeAny,
-): ListeNormalisee<T> {
-  const donneesBrutes = reponse.data;
-
-  let items: unknown[];
-  let meta: MetaApi;
-
-  if (Array.isArray(donneesBrutes)) {
-    items = donneesBrutes;
-    meta = reponse.meta;
-  } else if (
-    donneesBrutes !== null &&
-    typeof donneesBrutes === 'object' &&
-    Array.isArray((donneesBrutes as { items?: unknown }).items)
-  ) {
-    const enveloppe = donneesBrutes as { items: unknown[]; meta?: MetaApi };
-    items = enveloppe.items;
-    meta = enveloppe.meta ?? reponse.meta;
-  } else {
-    throw new Error(
-      'Format de liste non reconnu : attendu un tableau d’items ou { items, meta }.',
-    );
-  }
-
-  const itemsValides = items.map((item) => validerReponseApi(itemSchema, item));
-
-  return { items: itemsValides as T[], meta };
-}
-
 /*──────────────────────────────────────────────────────────────────────────────
   Schémas de réponse d'enveloppe (pour validation via api.get/post)
 ──────────────────────────────────────────────────────────────────────────────*/
 
-const zEnveloppeAffectations = zEnvelope(zAffectationPedagogique);
-const zEnveloppePlanEtudesMatieres = zEnvelope(zPlanEtudesMatiere);
+const zEnveloppeAffectations = zReponseListe(zAffectationPedagogique);
+const zEnveloppePlanEtudesMatieres = zReponseListe(zPlanEtudesMatiere);
 const zEnveloppeValider = zEnvelope(zRepartitionValider);
 const zEnveloppeAnnuler = zEnvelope(zRepartitionAnnuler);
-const zEnveloppeStatutValidation = zEnvelope(zStatutValidationRepartition);
+const zEnveloppeStatutValidation = zReponseListe(zStatutValidationRepartition);
 const zEnveloppeRevalidationDetecter = zEnvelope(zRevalidationDetecterReponse);
 const zEnveloppeRevalidationValider = zEnvelope(zRevalidationValiderReponse);
-const zEnveloppeDepartements = zEnvelope(zDepartement);
-const zEnveloppePlanEtudes = zEnvelope(zPlanEtudes);
-const zEnveloppeEnseignants = zEnvelope(zEnseignant);
-const zEnveloppeSalles = zEnvelope(zSalle);
-const zEnveloppeGroupes = zEnvelope(zGroupe);
-const zEnveloppeTypesEnseignement = zEnvelope(zTypeEnseignement);
-const zEnveloppeMatieres = zEnvelope(zMatiere);
+const zEnveloppeDepartements = zReponseListe(zDepartement);
+const zEnveloppePlanEtudes = zReponseListe(zPlanEtudes);
+const zEnveloppeEnseignants = zReponseListe(zEnseignant);
+const zEnveloppeSalles = zReponseListe(zSalle);
+const zEnveloppeGroupes = zReponseListe(zGroupe);
+const zEnveloppeTypesEnseignement = zReponseListe(zTypeEnseignement);
+const zEnveloppeMatieres = zReponseListe(zMatiere);
 
 /*──────────────────────────────────────────────────────────────────────────────
   Client API typé — Répartition (TAKT-L05-06)
@@ -170,10 +133,7 @@ export const repartitionApi = {
 
   /*───── Plan d'études — matières ─────*/
   /** Liste les matières d'un plan d'études (GET /plans-etudes/:id/matieres). */
-  async listerMatieresPlanEtudes(planEtudesId: string): Promise<{
-    items: PlanEtudesMatiere[];
-    meta: MetaApi;
-  }> {
+  async listerMatieresPlanEtudes(planEtudesId: string): Promise<ListeNormalisee<PlanEtudesMatiere>> {
     const reponse = await api.get<unknown>(
       `/plans-etudes/${planEtudesId}/matieres`,
       { schema: zEnveloppePlanEtudesMatieres },

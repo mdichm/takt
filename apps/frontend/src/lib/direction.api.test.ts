@@ -181,6 +181,16 @@ describe('directionApi.listerVersions (enveloppe unique — TAKT-L14-12)', () =>
     expect(resultat.meta).toEqual({ page: 1, pageSize: 20, total: 1 });
   });
 
+  it('accepte également un tableau simple dans data', async () => {
+    const version = versionItemValide({ etat: 'valide' });
+    fabriqueReponse = () => reponseJson(200, enveloppe([version], null));
+
+    const resultat = await directionApi.listerVersions();
+
+    expect(resultat.items).toEqual([version]);
+    expect(resultat.meta).toEqual({ page: 1, pageSize: 20, total: 0 });
+  });
+
   it('retourne une liste vide quand la réponse ne contient aucune version', async () => {
     fabriqueReponse = () =>
       reponseJson(

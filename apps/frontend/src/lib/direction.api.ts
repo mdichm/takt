@@ -2,58 +2,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { z } from 'zod';
-import { api, type ReponseApi, versPagination } from './api';
+import { api } from './api';
+import { normaliserListe, zReponseListeFlexible, type ListePaginee } from './listes-paginees';
 import { validerReponseApi } from './validation';
 import {
   zEnvelope,
   zVersionItem,
-  zVersionListe,
   zExportItem,
-  zExportListe,
   zStatutValidationRepartition,
   type ActionTransition,
   type EtatVersion,
   type ExportInput,
   type ExportItem,
-  type ExportListe,
   type StatutValidationRepartition,
   type VersionItem,
-  type VersionListe,
 } from '@takt/contracts';
 
 const zEnveloppeTransition = zEnvelope(zVersionItem);
 const zEnveloppeStatutsValidation = zEnvelope(z.array(zStatutValidationRepartition));
-
-interface ListePaginee<T> {
-  items: T[];
-  meta: { page: number; pageSize: number; total: number };
-}
-
-/**
- * Normalise la liste des versions à partir du contenu `data` de l'enveloppe.
- *
- * La validation de l'enveloppe est déjà réalisée par `api.get` (schéma
- * `zEnvelope`) : il ne faut pas revalider l'enveloppe réduite, dont le champ
- * `error` a été retiré (TAKT-L14-12).
- */
-function normaliserVersionListe(
-  reponse: ReponseApi<VersionListe>,
-): ListePaginee<VersionItem> {
-  const liste = reponse.data;
-  const items = (liste?.items ?? []).map((item: unknown) =>
-    validerReponseApi(zVersionItem, item),
-  );
-  return {
-    items,
-    meta: versPagination({
-      requestId: reponse.meta.requestId,
-      timestamp: reponse.meta.timestamp,
-      page: liste?.meta.page,
-      pageSize: liste?.meta.pageSize,
-      total: liste?.meta.total,
-    }),
-  };
-}
 
 export const directionApi = {
   /*───── Versions ─────*/
@@ -77,10 +43,10 @@ export const directionApi = {
     if (filtres?.sortBy) params.set('sortBy', filtres.sortBy);
     if (filtres?.sortDirection) params.set('sortDirection', filtres.sortDirection);
 
-    const reponse = await api.get<VersionListe>(`/versions?${params.toString()}`, {
-      schema: zEnvelope(zVersionListe),
+    const reponse = await api.get<unknown>(`/versions?${params.toString()}`, {
+      schema: zReponseListeFlexible(zVersionItem),
     });
-    return normaliserVersionListe(reponse);
+    return normaliserListe<VersionItem>(reponse, zVersionItem);
   },
 
   /** Détail d'une version (GET /api/v1/versions/:id). */
@@ -205,22 +171,12 @@ export const directionApi = {
     if (filtres?.pageSize) params.set('pageSize', String(filtres.pageSize));
     if (filtres?.format) params.set('format', filtres.format);
 
-    const reponse = await api.get<ExportListe>(`/exports?${params.toString()}`, {
-      schema: zEnvelope(zExportListe),
+    const reponse = await api.get<unknown>(`/exports?${params.toString()}`, {
+      schema: zReponseListeFlexible(zExportItem),
     });
-    const liste = reponse.data;
-    const items = (liste?.items ?? []).map((item: unknown) =>
-      validerReponseApi(zExportItem, item),
-    );
-    const meta = versPagination({
-      requestId: reponse.meta.requestId,
-      timestamp: reponse.meta.timestamp,
-      page: liste?.meta.page,
-      pageSize: liste?.meta.pageSize,
-      total: liste?.meta.total,
-    });
+    const liste = normaliserListe<ExportItem>(reponse, zExportItem);
     return {
-      items: items.map((i) => ({
+      items: liste.items.map((i) => ({
         id: i.id,
         versionId: i.versionId,
         format: i.format,
@@ -230,7 +186,7 @@ export const directionApi = {
         tailleOctets: i.tailleOctets ?? undefined,
         statut: i.statut ?? undefined,
       })),
-      meta,
+      meta: liste.meta,
     };
   },
 };

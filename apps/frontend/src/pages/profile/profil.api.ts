@@ -15,7 +15,7 @@ import {
 export const profilApi = {
   /** Récupère le profil de l'utilisateur connecté (GET /users/me). */
   async getProfil(): Promise<ReponseApi<ProfilUtilisateur>> {
-    const reponse = await api.get('users/me', {
+    const reponse = await api.get('/users/me', {
       schema: zEnvelope(zProfilUtilisateur),
     });
     return {
@@ -28,7 +28,7 @@ export const profilApi = {
   async updateProfil(
     donnees: Record<string, unknown>,
   ): Promise<ReponseApi<ProfilUtilisateur>> {
-    const reponse = await api.patch('users/me', donnees, {
+    const reponse = await api.patch('/users/me', donnees, {
       schema: zEnvelope(zProfilUtilisateur),
     });
     return {
@@ -41,7 +41,7 @@ export const profilApi = {
   async changeMotDePasse(
     donnees: { motDePasseActuel: string; nouveauMotDePasse: string },
   ): Promise<ReponseApi<{ id: string; email: string }>> {
-    const reponse = await api.post('users/me/mot-de-passe', donnees, {
+    const reponse = await api.post('/users/me/mot-de-passe', donnees, {
       schema: zEnvelope(
         z.object({ id: zUuid, email: zEmail }),
       ),

@@ -127,6 +127,26 @@ async function main(): Promise<void> {
     });
   }
 
+  const semestreInitial = await getPrisma().semestre.findUniqueOrThrow({
+    where: { anneeUniversitaireId_numero: { anneeUniversitaireId: annee.id, numero: 1 } },
+  });
+
+  // Version initiale de démonstration : UUID stable pour garantir l'idempotence.
+  const versionDemonstration = await getPrisma().version.upsert({
+    where: { id: '00000000-0000-4000-8000-000000000901' },
+    update: {
+      anneeId: annee.id,
+      semestreId: semestreInitial.id,
+      etat: 'initial',
+    },
+    create: {
+      id: '00000000-0000-4000-8000-000000000901',
+      anneeId: annee.id,
+      semestreId: semestreInitial.id,
+      etat: 'initial',
+    },
+  });
+
   const roleByCode = new Map(roles.map((r) => [r.code, r]));
   const deptByCode = new Map(departements.map((d) => [d.code, d]));
 
@@ -236,7 +256,7 @@ async function main(): Promise<void> {
   ]);
 
   // Groupes de référence
-  await Promise.all([
+  const groupes = await Promise.all([
     getPrisma().groupe.upsert({
       where: { code: 'TD1-A' },
       update: { libelle: 'TD Groupe A L1' },
@@ -253,7 +273,155 @@ async function main(): Promise<void> {
       create: { code: 'TP1-A', libelle: 'TP Groupe A L1', niveauId: niveaux[0].id },
     }),
   ]);
-  // Types d’enseignement de référence\n  const types = await Promise.all([\n    getPrisma().typeEnseignement.upsert({\n      where: { code: 'CM' },\n      update: { libelle: 'Cours magistral', couleur: '#3B82F6' },\n      create: { code: 'CM', libelle: 'Cours magistral', couleur: '#3B82F6' },\n    }),\n    getPrisma().typeEnseignement.upsert({\n      where: { code: 'TD' },\n      update: { libelle: 'Travaux dirigés', couleur: '#10B981' },\n      create: { code: 'TD', libelle: 'Travaux dirigés', couleur: '#10B981' },\n    }),\n    getPrisma().typeEnseignement.upsert({\n      where: { code: 'TP' },\n      update: { libelle: 'Travaux pratiques', couleur: '#F59E0B' },\n      create: { code: 'TP', libelle: 'Travaux pratiques', couleur: '#F59E0B' },\n    }),\n    getPrisma().typeEnseignement.upsert({\n      where: { code: 'PROJET' },\n      update: { libelle: 'Projet tutoré', couleur: '#8B5CF6' },\n      create: { code: 'PROJET', libelle: 'Projet tutoré', couleur: '#8B5CF6' },\n    }),\n  ]);\n\n  // Grades de référence\n  const grades = await Promise.all([\n    getPrisma().grade.upsert({\n      where: { code: 'L1' },\n      update: { libelle: 'Licence 1ère année' },\n      create: { code: 'L1', libelle: 'Licence 1ère année' },\n    }),\n    getPrisma().grade.upsert({\n      where: { code: 'L2' },\n      update: { libelle: 'Licence 2ème année' },\n      create: { code: 'L2', libelle: 'Licence 2ème année' },\n    }),\n    getPrisma().grade.upsert({\n      where: { code: 'L3' },\n      update: { libelle: 'Licence 3ème année' },\n      create: { code: 'L3', libelle: 'Licence 3ème année' },\n    }),\n    getPrisma().grade.upsert({\n      where: { code: 'M1' },\n      update: { libelle: 'Master 1ère année' },\n      create: { code: 'M1', libelle: 'Master 1ère année' },\n    }),\n    getPrisma().grade.upsert({\n      where: { code: 'M2' },\n      update: { libelle: 'Master 2ème année' },\n      create: { code: 'M2', libelle: 'Master 2ème année' },\n    }),\n  ]);\n\n  // Matrice Grade × Type (4 types × 5 grades = 20 couples)\n  for (const grade of grades) {\n    for (const type of types) {\n      await getPrisma().gradeTypeEnseignement.upsert({\n        where: {\n          gradeId_typeEnseignementId: {\n            gradeId: grade.id,\n            typeEnseignementId: type.id,\n          },\n        },\n        update: {},\n        create: {\n          gradeId: grade.id,\n          typeEnseignementId: type.id,\n        },\n      });\n    }\n  }\n\n
+  // Types d’enseignement de référence
+  const typesEnseignement = await Promise.all(
+    [
+      ['CM', 'Cours magistral', '#3B82F6'],
+      ['TD', 'Travaux dirigés', '#10B981'],
+      ['TP', 'Travaux pratiques', '#F59E0B'],
+      ['PROJET', 'Projet tutoré', '#8B5CF6'],
+    ].map(([code, libelle, couleur]) =>
+      getPrisma().typeEnseignement.upsert({
+        where: { code },
+        update: { libelle, couleur },
+        create: { code, libelle, couleur },
+      }),
+    ),
+  );
+
+  // Grades de référence
+  const grades = await Promise.all(
+    [
+      ['L1', 'Licence 1ère année'],
+      ['L2', 'Licence 2ème année'],
+      ['L3', 'Licence 3ème année'],
+      ['M1', 'Master 1ère année'],
+      ['M2', 'Master 2ème année'],
+    ].map(([code, libelle]) =>
+      getPrisma().grade.upsert({
+        where: { code },
+        update: { libelle },
+        create: { code, libelle },
+      }),
+    ),
+  );
+
+  // Données pédagogiques de démonstration pour le département INFO. Sans cette
+  // affectation initiale, la portée RDEP exclut la version `initial` et aucun
+  // contexte de répartition ne peut être construit (TAKT-L14-17).
+  const departementInfo = deptByCode.get('INFO')!;
+  const typeCm = typesEnseignement.find((type) => type.code === 'CM')!;
+  const gradeL1 = grades.find((grade) => grade.code === 'L1')!;
+  const moduleInfo = await getPrisma().module.upsert({
+    where: { code: 'INFO-MOD-001' },
+    update: { libelle: 'Algorithmique 1', typeEnseignementId: typeCm.id, gradeId: gradeL1.id },
+    create: {
+      id: '00000000-0000-4000-8000-000000000931',
+      code: 'INFO-MOD-001',
+      libelle: 'Algorithmique 1',
+      typeEnseignementId: typeCm.id,
+      gradeId: gradeL1.id,
+    },
+  });
+  const matiereInfo = await getPrisma().matiere.upsert({
+    where: { code: 'INFO-MAT-001' },
+    update: { libelle: 'Algorithmique 1', moduleId: moduleInfo.id },
+    create: {
+      id: '00000000-0000-4000-8000-000000000932',
+      code: 'INFO-MAT-001',
+      libelle: 'Algorithmique 1',
+      moduleId: moduleInfo.id,
+    },
+  });
+  const enseignantInfo = await getPrisma().enseignant.upsert({
+    where: { matricule: 'ENS-INFO-001' },
+    update: { nom: 'Demo', prenom: 'Enseignant', email: 'enseignant.info@takt.internal' },
+    create: {
+      id: '00000000-0000-4000-8000-000000000933',
+      matricule: 'ENS-INFO-001',
+      nom: 'Demo',
+      prenom: 'Enseignant',
+      email: 'enseignant.info@takt.internal',
+      gradeId: gradeL1.id,
+    },
+  });
+  await getPrisma().enseignantDepartement.upsert({
+    where: {
+      enseignantId_departementId: {
+        enseignantId: enseignantInfo.id,
+        departementId: departementInfo.id,
+      },
+    },
+    update: {},
+    create: { enseignantId: enseignantInfo.id, departementId: departementInfo.id },
+  });
+  const planEtudesInfo = await getPrisma().planEtudes.upsert({
+    where: { id: '00000000-0000-4000-8000-000000000934' },
+    update: {
+      parcoursId: parcours[0].id,
+      niveauId: niveaux[0].id,
+      anneeUniversitaireId: annee.id,
+      semestreId: semestreInitial.id,
+      departementId: departementInfo.id,
+    },
+    create: {
+      id: '00000000-0000-4000-8000-000000000934',
+      parcoursId: parcours[0].id,
+      niveauId: niveaux[0].id,
+      anneeUniversitaireId: annee.id,
+      semestreId: semestreInitial.id,
+      departementId: departementInfo.id,
+    },
+  });
+  await getPrisma().planEtudesMatiere.upsert({
+    where: { id: '00000000-0000-4000-8000-000000000935' },
+    update: {
+      planEtudesId: planEtudesInfo.id,
+      matiereId: matiereInfo.id,
+      typeEnseignementId: typeCm.id,
+      volumeHoraire: 4,
+      dureeCreneaux: 90,
+      coefficient: 1,
+    },
+    create: {
+      id: '00000000-0000-4000-8000-000000000935',
+      planEtudesId: planEtudesInfo.id,
+      matiereId: matiereInfo.id,
+      typeEnseignementId: typeCm.id,
+      volumeHoraire: 4,
+      dureeCreneaux: 90,
+      coefficient: 1,
+    },
+  });
+  await getPrisma().affectationPedagogique.upsert({
+    where: {
+      versionId_enseignantId_matiereId_groupeId: {
+        versionId: versionDemonstration.id,
+        enseignantId: enseignantInfo.id,
+        matiereId: matiereInfo.id,
+        groupeId: groupes[0].id,
+      },
+    },
+    update: {
+      semestreId: semestreInitial.id,
+      departementId: departementInfo.id,
+      typeEnseignementId: typeCm.id,
+      volumeHebdo: 4,
+      dureeCreneaux: 90,
+    },
+    create: {
+      id: '00000000-0000-4000-8000-000000000936',
+      versionId: versionDemonstration.id,
+      semestreId: semestreInitial.id,
+      departementId: departementInfo.id,
+      enseignantId: enseignantInfo.id,
+      matiereId: matiereInfo.id,
+      groupeId: groupes[0].id,
+      typeEnseignementId: typeCm.id,
+      volumeHebdo: 4,
+      dureeCreneaux: 90,
+    },
+  });
 
   // ============================================================================
   // Référentiel salles (TAKT-L04-04) — Sites, Types de salle, Équipements, Salles
