@@ -112,7 +112,6 @@ export function ScenarioComparisonPage(): JSX.Element {
     queryKey: ['generations', versionId],
     queryFn: () => generationApi.lister(versionId ?? ''),
     enabled: !!versionId,
-    retry: 2,
   });
 
   const generations = (generationsData?.items ?? []) as GenerationItem[];
@@ -137,7 +136,6 @@ export function ScenarioComparisonPage(): JSX.Element {
       return resultats;
     },
     enabled: generationIds.length > 0,
-    retry: 2,
   });
 
   // Platrière : tous les scénarios avec métadonnées

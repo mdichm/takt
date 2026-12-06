@@ -4,7 +4,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { z } from 'zod';
-import { api, versPagination } from '@/lib/api';
+import { api } from '@/lib/api';
+import { normaliserListe } from '@/lib/listes-paginees';
 import { zReponseListe } from '@/lib/validation';
 import { ErreurHttp } from '@/lib/errors';
 import { EtatDonnees } from '../../types';
@@ -76,13 +77,10 @@ export function ReferentielManager<T>({ configuration }: ReferentielManagerProps
         params.set(configuration.paramDirection ?? 'sortDirection', tri.direction);
       }
       const chemin = `${configuration.endpoint}?${params.toString()}`;
-      const reponse = await api.get<T[]>(chemin, {
+      const reponse = await api.get<unknown>(chemin, {
         schema: zReponseListe(configuration.schemaItem),
       });
-      return {
-        items: reponse.data ?? [],
-        meta: versPagination(reponse.meta),
-      };
+      return normaliserListe<T>(reponse, configuration.schemaItem);
     },
   });
 

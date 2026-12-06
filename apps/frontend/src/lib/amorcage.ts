@@ -1,22 +1,44 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { configurerApi, type ConfigurationApi } from './api';
+import { configurerApi, rafraichirJeton, type ConfigurationApi } from './api';
 import { userStore } from '../stores/userStore';
 
 /**
- * Initialise le client API et le store utilisateur au démarrage de l'application.
+ * Initialise le client API et restaure la session au démarrage de l'application.
  *
- * Le jeton d'accès est obtenu depuis `obtenirJeton` (mémoire, fourni par le
- * fournisseur d'authentification). Il n'est jamais stocké dans localStorage
- * (GG-17).
+ * Le refresh token reste dans le cookie HttpOnly. Le nouvel access token est
+ * conservé uniquement en mémoire (GG-17). Tant que cette initialisation n'est
+ * pas terminée, aucun écran protégé ne rend ses requêtes métier.
  */
-export function amorcerApi(config: Partial<ConfigurationApi>): void {
+export async function amorcerApi(config: Partial<ConfigurationApi>): Promise<void> {
   configurerApi(config);
 
-  // Le store est informé pour pouvoir purger le cache de requêtes à la
-  // déconnexion (surSessionExpirée est déjà géré par le client API).
   if (config.obtenirJeton) {
     userStore.setState({ obtenirJeton: config.obtenirJeton });
   }
+
+  userStore.setState({ etatSession: 'initialisation' });
+
+  const sessionPersistee = userStore.getState().session;
+  let accessToken: string | null = null;
+  try {
+    accessToken = await rafraichirJeton();
+  } catch {
+    // Un refresh impossible (réseau hors service, réponse invalide) doit mener
+    // à l'écran de connexion, sans bloquer le démarrage de l'application.
+    accessToken = null;
+  }
+
+  if (!accessToken || !sessionPersistee) {
+    userStore.getState().deconnecter();
+    return;
+  }
+
+  userStore.setState({
+    session: sessionPersistee,
+    jetonAcces: accessToken,
+    estAuthentifie: true,
+    etatSession: 'authentifie',
+  });
 }

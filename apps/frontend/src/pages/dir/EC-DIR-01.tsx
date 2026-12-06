@@ -71,7 +71,6 @@ function EC_DIR_01(): JSX.Element {
     queryKey: ['dir', 'generations', versionId],
     queryFn: () => generationApi.lister(versionId ?? ''),
     enabled: !!versionId,
-    retry: 2,
   });
 
   const generations = (generationsData?.items ?? []) as GenerationItem[];
@@ -94,7 +93,6 @@ function EC_DIR_01(): JSX.Element {
       return resultats;
     },
     enabled: generationIds.length > 0,
-    retry: 2,
   });
 
   const toutesLesGenerations = useMemo<GenerationAvecScenarios[]>(() => {

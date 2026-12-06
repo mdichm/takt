@@ -51,6 +51,7 @@ function restaurerEnv(keys: string[]) {
 beforeAll(async () => {
   delete process.env.NODE_ENV;
   delete process.env.SEED_DEMO_PASSWORD;
+  process.env.DATABASE_URL = DATABASE_URL;
 });
 
 afterAll(async () => {
@@ -93,6 +94,9 @@ describe('Seed de développement (TAKT-L03-07)', () => {
     const countDeptA = await prisma.departement.count();
     const countAnneeA = await prisma.anneeUniversitaire.count();
     const countSemestreA = await prisma.semestre.count();
+    const countVersionA = await prisma.version.count({
+      where: { id: '00000000-0000-4000-8000-000000000901' },
+    });
 
     await main();
 
@@ -103,17 +107,35 @@ describe('Seed de développement (TAKT-L03-07)', () => {
     const countDeptB = await prisma.departement.count();
     const countAnneeB = await prisma.anneeUniversitaire.count();
     const countSemestreB = await prisma.semestre.count();
+    const countVersionB = await prisma.version.count({
+      where: { id: '00000000-0000-4000-8000-000000000901' },
+    });
 
     expect(countB).toBe(countA);
     expect(countRoleB).toBe(countRoleA);
     expect(countDeptB).toBe(countDeptA);
     expect(countAnneeB).toBe(countAnneeA);
     expect(countSemestreB).toBe(countSemestreA);
+    expect(countVersionB).toBe(countVersionA);
+    expect(countVersionB).toBe(1);
     expect(countA).toBe(4);
     expect(countRoleA).toBe(4);
     expect(countDeptA).toBe(3);
     expect(countAnneeA).toBe(1);
     expect(countSemestreA).toBe(2);
+  });
+
+  it('crée une version initiale rattachée à une année et un semestre cohérents', async () => {
+    await main();
+
+    const version = await prisma.version.findUniqueOrThrow({
+      where: { id: '00000000-0000-4000-8000-000000000901' },
+      include: { annee: true, semestre: true },
+    });
+
+    expect(version.etat).toBe('initial');
+    expect(version.semestre.anneeUniversitaireId).toBe(version.anneeId);
+    expect(version.semestre.numero).toBe(1);
   });
 
   it("refuse de s'exécuter si NODE_ENV=production", async () => {

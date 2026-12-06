@@ -9,6 +9,16 @@ import { versionStore } from '@/stores/versionStore';
 import { repartitionApi } from '@/lib/repartition.api';
 import { contraintesApi } from '@/lib/contraintes.api';
 import { api } from '@/lib/api';
+import { userStore } from '@/stores/userStore';
+
+vi.mock('@/hooks/useContexteRepartition', () => ({
+  useContexteRepartition: vi.fn(() => ({
+    contexte: null,
+    estChargement: false,
+    erreur: null,
+    recharger: vi.fn(),
+  })),
+}));
 
 vi.mock('@/lib/repartition.api', () => ({
   repartitionApi: {
@@ -361,7 +371,39 @@ describe('page EC-COM-02 (réelle, lot L09-02)', () => {
  * Ce test vérifie qu'elle se charge dans un router et rend le titre du profil.
  */
 describe('page EC-COM-03 (réelle, lot L09-03)', () => {
+  beforeEach(() => {
+    userStore.setState({
+      etatSession: 'authentifie',
+      estAuthentifie: true,
+      session: {
+        id: '11111111-1111-4111-8111-111111111111',
+        email: 'admin@takt.test',
+        nom: 'Admin',
+        prenom: 'Système',
+        role: 'admin',
+        departementIds: [],
+      },
+    });
+    vi.mocked(api.get).mockResolvedValue({
+      data: {
+        id: '11111111-1111-4111-8111-111111111111',
+        email: 'admin@takt.test',
+        nom: 'Admin',
+        prenom: 'Système',
+        role: 'admin',
+        departementId: null,
+        departementCode: null,
+        notificationsEmail: true,
+        notificationsInApp: true,
+        createdAt: '2026-12-06T00:00:00.000Z',
+        updatedAt: '2026-12-06T00:00:00.000Z',
+      },
+      meta: { requestId: 'test', timestamp: new Date().toISOString() },
+    });
+  });
+
   afterEach(() => {
+    userStore.setState({ etatSession: 'anonyme', estAuthentifie: false, session: null });
     cleanup();
     vi.clearAllMocks();
   });

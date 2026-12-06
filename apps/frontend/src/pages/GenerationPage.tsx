@@ -40,7 +40,6 @@ export function GenerationPage(): JSX.Element {
       queryKey: ['generation-preconditions', versionId],
       queryFn: () => generationApi.verifierPreconditions(versionId ?? ''),
       enabled: !!versionId && estEnLigne,
-      retry: 2,
     });
 
   const { mutate: lancer, isPending: lancementEnCours } = useMutation({

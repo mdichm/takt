@@ -9,11 +9,15 @@ import type { SessionUtilisateur } from './types';
 /** Fonction fournie par le fournisseur d'authentification (mémoire uniquement). */
 type ObtenirJeton = () => string | null;
 
+/** Cycle de vie de la session au démarrage de l'application. */
+export type EtatSession = 'initialisation' | 'authentifie' | 'anonyme';
+
 interface UtilisateurStoreState {
   session: SessionUtilisateur | null;
   jetonAcces: string | null; // Mémoire seule, jamais persisté (GG-17)
   obtenirJeton: ObtenirJeton | null;
   estAuthentifie: boolean;
+  etatSession: EtatSession;
   definirSession: (utilisateur: SessionUtilisateur, jeton: string | null) => void;
   setJeton: (jeton: string | null) => void;
   configurerQueryClient: (client: typeof queryClient) => void;
@@ -25,12 +29,14 @@ const createUtilisateurStore = (): UtilisateurStoreState => ({
   jetonAcces: null,
   obtenirJeton: null,
   estAuthentifie: false,
+  etatSession: 'initialisation',
 
   definirSession: (utilisateur, jeton) => {
     userStore.setState({
       session: utilisateur,
       jetonAcces: jeton ?? null,
       estAuthentifie: true,
+      etatSession: 'authentifie',
     });
   },
 
@@ -50,6 +56,7 @@ const createUtilisateurStore = (): UtilisateurStoreState => ({
       session: null,
       jetonAcces: null,
       estAuthentifie: false,
+      etatSession: 'anonyme',
     });
     // Purge le cache de requêtes TanStack Query (GG-17 : pas de jeton résiduel).
     queryClient.clear();
@@ -63,7 +70,6 @@ export const userStore = create<UtilisateurStoreState>()(
     // Le jeton d'accès n'est JAMAIS persistant (GG-17).
     partialize: (etat) => ({
       session: etat.session,
-      estAuthentifie: etat.estAuthentifie,
     }),
   }),
 );
