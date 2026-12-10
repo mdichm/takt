@@ -609,7 +609,7 @@ describe('page EC-GES-04 (réelle, lot L10-01)', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
-    expect(screen.getAllByText(/Generation de scenarios/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Génération de scénarios/i).length).toBeGreaterThan(0);
     cleanup();
   });
 });

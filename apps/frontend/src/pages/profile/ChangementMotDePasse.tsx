@@ -9,12 +9,12 @@ import { Bouton } from '@/components/atoms/Bouton';
 import { Alerte } from '@/components/atoms/Alerte';
 import { zMotDePasseChange } from '@takt/contracts';
 import { profilApi } from './profil.api';
-import { traduction } from '@/i18n/fr';
+import { traduction, resoudre } from '@/i18n/fr';
 
-const DICT = (traduction('profil') as unknown) as Record<string, string>;
+const DICT = traduction('profil');
 
 function t(cle: string): string {
-  return DICT[cle] ?? cle;
+  return resoudre(DICT, cle);
 }
 
 interface DonneesForm {

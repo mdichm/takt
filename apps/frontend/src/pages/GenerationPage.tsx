@@ -14,7 +14,14 @@ import { DataTable } from '../components/molecules/DataTable/DataTable';
 import { useCanalEvenements } from '../app/useCanalEvenements';
 import { useEtatReseau } from '../app/useEtatReseau';
 import { generationApi } from '../lib/generation.api';
+import { DICTIONNAIRE_FR, resoudre } from '@/i18n/fr';
 import { zGenerationStatut } from '@takt/contracts';
+
+const DICO = DICTIONNAIRE_FR.generation;
+
+function t(cle: string): string {
+  return resoudre(DICO, cle);
+}
 
 const FormSchema = z.object({
   versionId: z.string().uuid(),
@@ -50,7 +57,7 @@ export function GenerationPage(): JSX.Element {
     },
     onError: (err: unknown) => {
       setLancementErreur(
-        err instanceof Error ? err.message : 'Echec du lancement de la generation.',
+        err instanceof Error ? err.message : t('echecLancement'),
       );
     },
   });
@@ -113,11 +120,11 @@ export function GenerationPage(): JSX.Element {
   const peutLancer = preconditionsSatisfaites && !lancementEnCours;
 
   const colonnes = [
-    { cle: 'id', libelle: 'ID generation' },
-    { cle: 'statut', libelle: 'Statut' },
-    { cle: 'nombreScenarios', libelle: 'Scenarios' },
-    { cle: 'dureeMs', libelle: 'Duree (ms)' },
-    { cle: 'createdAt', libelle: 'Cree le' },
+    { cle: 'id', libelle: t('colonneId') },
+    { cle: 'statut', libelle: t('colonneStatut') },
+    { cle: 'nombreScenarios', libelle: t('colonneScenarios') },
+    { cle: 'dureeMs', libelle: t('colonneDuree') },
+    { cle: 'createdAt', libelle: t('colonneCreeLe') },
   ];
 
   const lignes = (liste?.items ?? []).map((g) => ({
@@ -129,18 +136,15 @@ export function GenerationPage(): JSX.Element {
   }));
   return (
     <div style={{ padding: 'var(--space-l)' }}>
-      <h1>Generation de scenarios</h1>
-      <p>
-        Creez des scenarios de planning pour la version selectionnee. Le suivi de progression se
-        fait en temps reel via le canal d'evenements.
-      </p>
+      <h1>{t('titre')}</h1>
+      <p>{t('sousTitre')}</p>
 
-      {verifChargement && <EtatChargement libelle="Verification des preconditions…" />}
+      {verifChargement && <EtatChargement libelle={t('verificationPreconditions')} />}
 
       {!verifChargement && (
         <>
           <section style={{ marginBottom: 'var(--space-l)' }}>
-            <h2>Preconditions</h2>
+            <h2>{t('preconditions')}</h2>
             <ul>
               {violations.map((v, i) => (
                 <li key={i} style={{ color: 'var(--color-error)' }}>
@@ -153,13 +157,13 @@ export function GenerationPage(): JSX.Element {
                 </li>
               ))}
               {!violations.length && !avertissements.length && (
-                <li>Toutes les preconditions sont satisfaites.</li>
+                <li>{t('preconditionsSatisfaites')}</li>
               )}
             </ul>
           </section>
 
           <section style={{ marginBottom: 'var(--space-l)' }}>
-            <h2>Lancement</h2>
+            <h2>{t('lancement')}</h2>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -176,7 +180,7 @@ export function GenerationPage(): JSX.Element {
                   }}
                   disabled={!peutLancer || !estEnLigne}
                 >
-                  {lancementEnCours ? 'Lancement en cours…' : 'Lancer la generation'}
+                  {lancementEnCours ? t('lancementEnCours') : t('lancerGeneration')}
                 </button>
               )}
               {lancementEnCours && (
@@ -185,7 +189,7 @@ export function GenerationPage(): JSX.Element {
                   onClick={() => void annuler(versionId ?? '')}
                   disabled={!estEnLigne}
                 >
-                  Annuler
+                  {t('annulerGeneration')}
                 </button>
               )}
               {lancementErreur && (
@@ -199,25 +203,25 @@ export function GenerationPage(): JSX.Element {
           </section>
 
           <section style={{ marginBottom: 'var(--space-l)' }}>
-            <h2>Suivi de progression</h2>
+            <h2>{t('suiviProgression')}</h2>
             {dernierEvenement ? (
               <>
                 <BarreProgression
                   valeur={progression}
-                  libelle="Generation en cours"
+                  libelle={t('generationEnCours')}
                   message={messageProgression}
                 />
                 <p>
-                  Dernier evenement : {dernierEvenement.type} — {dernierEvenement.message ?? ''}
+                  {t('dernierEvenement')} : {dernierEvenement.type} — {dernierEvenement.message ?? ''}
                 </p>
               </>
             ) : (
-              <p>Aucune generation en cours.</p>
+              <p>{t('aucuneGenerationEnCours')}</p>
             )}
           </section>
 
           <section>
-            <h2>Generations</h2>
+            <h2>{t('generations')}</h2>
             <DataTable
               colonnes={colonnes as readonly { readonly cle: string; readonly libelle: string }[]}
               donnees={lignes}
@@ -233,7 +237,7 @@ export function GenerationPage(): JSX.Element {
         </>
       )}
 
-      {listeChargement && <EtatChargement libelle="Chargement des generations…" />}
+      {listeChargement && <EtatChargement libelle={t('chargementGenerations')} />}
       {lancementErreur && (
         <EtatErreur message={lancementErreur} onReessayer={verifier} />
       )}

@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { zEnvelope, zVersionItem, type VersionItem } from '@takt/contracts';
+import { zEnvelope, zVersionItem, zVersionListeItem, type VersionItem, type VersionListeItem } from '@takt/contracts';
 import { api } from '@/lib/api';
 import { normaliserListe, zReponseListeFlexible } from '@/lib/listes-paginees';
 import { validerReponseApi } from '@/lib/validation';
@@ -40,9 +40,9 @@ export function useContexteRepartition(): {
     queryKey: cleVersionsRdep,
     queryFn: async () => {
       const reponse = await api.get<unknown>('/versions?page=1&pageSize=50', {
-        schema: zReponseListeFlexible(zVersionItem),
+        schema: zReponseListeFlexible(zVersionListeItem),
       });
-      return normaliserListe<VersionItem>(reponse, zVersionItem);
+      return normaliserListe<VersionListeItem>(reponse, zVersionListeItem);
     },
     enabled: estAutorise,
     staleTime: 60 * 1000,

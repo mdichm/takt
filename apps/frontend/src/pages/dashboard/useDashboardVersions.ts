@@ -3,7 +3,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { zVersionItem, type VersionItem } from '@takt/contracts';
+import { zVersionListeItem, type VersionListeItem } from '@takt/contracts';
 import {
   normaliserListe,
   zReponseListeFlexible,
@@ -24,7 +24,7 @@ export const cleVersionsDashboard = (filtres: FiltresVersions) =>
  * 5 min) via l’option `delaiRafraichissementSecondes`.
  */
 export function useDashboardVersions(filtres: FiltresVersions, delaiRafraichissementSecondes = 30) {
-  const { data, isLoading, error, refetch } = useQuery<ListePaginee<VersionItem>, Error>({
+  const { data, isLoading, error, refetch } = useQuery<ListePaginee<VersionListeItem>, Error>({
     queryKey: cleVersionsDashboard(filtres),
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -38,9 +38,9 @@ export function useDashboardVersions(filtres: FiltresVersions, delaiRafraichisse
       }
       const reponse = await api.get<unknown>(
         `/versions?${params.toString()}`,
-        { schema: zReponseListeFlexible(zVersionItem) },
+        { schema: zReponseListeFlexible(zVersionListeItem) },
       );
-      return normaliserListe<VersionItem>(reponse, zVersionItem);
+      return normaliserListe<VersionListeItem>(reponse, zVersionListeItem);
     },
     enabled: true,
     staleTime: 0,

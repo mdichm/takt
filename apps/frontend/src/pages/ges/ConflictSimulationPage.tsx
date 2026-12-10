@@ -11,7 +11,7 @@ import { Input } from '@/components/atoms/Input';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { EtatVide } from '@/components/molecules/EtatVide';
 import { SelecteurVersion } from '@/pages/SelecteurVersion';
-import { DICTIONNAIRE_FR } from '@/i18n/fr';
+import { DICTIONNAIRE_FR, resoudre } from '@/i18n/fr';
 import {
   planningApi,
   type Seance,
@@ -22,10 +22,10 @@ import {
   type SimulationReponse,
 } from '@takt/contracts';
 
-const DICO = DICTIONNAIRE_FR.ges.conflits as unknown as Record<string, string>;
+const DICO = DICTIONNAIRE_FR.ges.conflits;
 
 function t(cle: string): string {
-  return typeof DICO[cle] === 'string' ? DICO[cle] : cle;
+  return resoudre(DICO, cle);
 }
 
 interface ConflictSimulationPageProps {

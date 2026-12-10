@@ -53,14 +53,21 @@ function EC_RDEP_02(): JSX.Element {
   } = useQuery<DonneesPage, Error>({
     queryKey: ['rdep', 'charges', versionId, departementId],
     queryFn: async () => {
-      const [affectations, matieresPlan, statuts] = await Promise.all([
+      const [affectations, plans, statuts] = await Promise.all([
         repartitionApi.listerAffectations(versionId, departementId),
-        repartitionApi.listerMatieresPlanEtudes(''),
+        repartitionApi.listerPlansEtudes({ departementId, semestreId }),
         repartitionApi.listerStatutsValidation(versionId),
       ]);
+      // Le plan d'études est résolu depuis le département et le semestre de la
+      // version : sans cela, l'endpoint `/plans-etudes//matieres` était appelé
+      // et renvoyait une erreur 404 (ANO-02).
+      const planEtudes = plans.items[0] ?? null;
+      const matieresPlan = planEtudes
+        ? (await repartitionApi.listerMatieresPlanEtudes(planEtudes.id)).items
+        : [];
       return {
         affectations: affectations.items,
-        matieresPlan: matieresPlan.items,
+        matieresPlan,
         statuts,
       } as DonneesPage;
     },

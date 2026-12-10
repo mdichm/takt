@@ -127,8 +127,10 @@ def main() -> int:
         lot_re = re.compile(
             r"### Lot\s+(L\d+)\s*—.*?\((\d+)\s*tickets\s*·\s*(\d+)\s*SP\)"
         )
+        lots_documentes = set()
         for m in lot_re.finditer(contenu):
             lot = m.group(1)
+            lots_documentes.add(lot)
             doc_count = int(m.group(2))
             doc_sp = int(m.group(3))
             real_count = by_lot_count.get(lot, 0)
@@ -142,6 +144,16 @@ def main() -> int:
                 errors.append(
                     f"Lot {lot} : {real_sp} SP dans tickets_data.py, "
                     f"{doc_sp} annoncés dans BACKLOG_TAKT.md"
+                )
+
+        # Un lot présent dans tickets_data.py mais absent de BACKLOG_TAKT.md
+        # n'était pas contrôlé du tout (false-green) : il est désormais signalé.
+        for lot in sorted(by_lot_count):
+            if lot not in lots_documentes:
+                errors.append(
+                    f"Lot {lot} : présent dans tickets_data.py "
+                    f"({by_lot_count[lot]} tickets, {by_lot_sp[lot]} SP) "
+                    "mais absent de BACKLOG_TAKT.md"
                 )
 
     # 5. Couverture exigences

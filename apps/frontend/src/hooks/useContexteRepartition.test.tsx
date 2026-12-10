@@ -33,6 +33,7 @@ const version = {
   publiePar: null,
   createdAt: '2026-12-06T00:00:00.000Z',
   updatedAt: '2026-12-06T00:00:00.000Z',
+  libelle: '2026-2027 · S1',
 };
 
 function wrapper({ children }: { children: ReactNode }) {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { type VersionItem } from '@takt/contracts';
+import { type VersionItem, type VersionListeItem } from '@takt/contracts';
 import { directionApi } from './direction.api';
 import { configurerApi } from './api';
 
@@ -40,6 +40,17 @@ function versionItemValide(overrides: Partial<VersionItem> = {}): VersionItem {
     publiePar: null,
     createdAt: ISO,
     updatedAt: ISO,
+    ...overrides,
+  };
+}
+
+/** Item de liste valide : `zVersionItem` + le libellé calculé par le backend. */
+function versionListeItemValide(
+  overrides: Partial<VersionListeItem> = {},
+): VersionListeItem {
+  return {
+    ...versionItemValide(),
+    libelle: '2026-2027 · S1',
     ...overrides,
   };
 }
@@ -161,7 +172,7 @@ describe('directionApi.transitionnerVersion (TAKT-L06-11)', () => {
  */
 describe('directionApi.listerVersions (enveloppe unique — TAKT-L14-12)', () => {
   it('retourne les items et la pagination depuis une enveloppe unique', async () => {
-    const version = versionItemValide({ etat: 'publie' });
+    const version = versionListeItemValide({ etat: 'publie' });
     fabriqueReponse = () =>
       reponseJson(
         200,
@@ -178,11 +189,12 @@ describe('directionApi.listerVersions (enveloppe unique — TAKT-L14-12)', () =>
 
     expect(resultat.items).toHaveLength(1);
     expect(resultat.items[0]?.id).toBe(UUID_VERSION);
+    expect(resultat.items[0]?.libelle).toBe('2026-2027 · S1');
     expect(resultat.meta).toEqual({ page: 1, pageSize: 20, total: 1 });
   });
 
   it('accepte également un tableau simple dans data', async () => {
-    const version = versionItemValide({ etat: 'valide' });
+    const version = versionListeItemValide({ etat: 'valide' });
     fabriqueReponse = () => reponseJson(200, enveloppe([version], null));
 
     const resultat = await directionApi.listerVersions();
