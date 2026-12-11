@@ -107,7 +107,8 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 | **L12** | Sécurité, solveur CP-SAT et industrialisation       | 12      | 50      | P5    | J70     | L11           |
 | **L13** | Écrans gest manquants et cohérence documentaire     | 3       | 12      | P5    | J70     | L11           |
 | **L14** | Recette des 29 écrans et corrections d'anomalies     | 19      | 60      | P5    | J70     | L12, L13      |
-|         | **TOTAL**                                           | **126** | **658** |       |         |               |
+| **L15** | Assainissement de l'audit et remédiation solveur     | 2       | 16      | P5    | J70     | L14           |
+|         | **TOTAL**                                           | **128** | **674** |       |         |               |
 
 ### 2.1 Répartition de la charge
 
@@ -1440,6 +1441,22 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Tests exigés** : `python3 -m unittest -v docs/tools/test_verifier_coherence.py` et `python3 docs/tools/verifier_coherence.py`.
 - **SP** : 3 · **Dépend de** : `TAKT-L14-18` · **Statut** : Terminé.
 
+### Lot L15 — Assainissement de l'audit et remédiation solveur (2 tickets · 16 SP)
+
+> Les preuves de clôture sont contrôlées depuis `docs/ticket_evidence.json` et le registre canonique des décisions est vérifié par `docs/tools/verifier_coherence.py`.
+
+#### TAKT-L15-01 — Assainir le registre de décisions, les preuves de clôture et la traçabilité de la recette
+
+- **Objectif** : Rendre les décisions, les preuves de clôture et le PV de recette auditables et reproductibles.
+- **Exigences** : `GG-03`, `GG-13`, `GG-15`, `TAKT-L00-05`, `TAKT-L11-05`.
+- **SP** : 8 · **Dépend de** : `TAKT-L14-19` · **Statut** : En cours.
+
+#### TAKT-L15-02 — Remédier au verdict REJETÉ du solveur et produire de nouvelles preuves de performance
+
+- **Objectif** : Traiter séparément le verdict `REJETÉ` du solveur et produire de nouvelles mesures de performance.
+- **Exigences** : `EX-PRI-01`, `SPK-01`, `TE-ARCH-01`.
+- **SP** : 8 · **Dépend de** : `TAKT-L07-05`, `TAKT-L12-07` · **Statut** : À faire.
+
 ---
 
 ## §5. Registre des risques projet et plan de mitigation
@@ -1472,4 +1489,4 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 ---
 
-_Fin du BACKLOG_TAKT.md — 126 tickets, 658 SP, prêt pour exécution en flux continu._
+_Fin du BACKLOG_TAKT.md — 128 tickets, 674 SP, prêt pour exécution en flux continu._

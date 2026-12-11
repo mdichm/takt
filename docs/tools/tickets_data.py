@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
 Source de vérité unique du backlog TAKT.
-Contient la liste complète des 126 tickets avec leurs métadonnées (L00: 6, L01: 7, L02: 6, L03: 7, L04: 8, L05: 6, L06: 11, L07: 7, L08: 7, L09: 13, L10: 7, L11: 7, L12: 12, L13: 3, L14: 19).
+Contient la liste complète des 128 tickets avec leurs métadonnées (L00: 6, L01: 7, L02: 6, L03: 7, L04: 8, L05: 6, L06: 11, L07: 7, L08: 7, L09: 13, L10: 7, L11: 7, L12: 12, L13: 3, L14: 19, L15: 2).
 Ne pas éditer les fichiers générés dans dist/ – modifier uniquement ce fichier.
 """
 from dataclasses import dataclass, asdict
@@ -62,7 +62,7 @@ TICKETS: List[Ticket] = [
         lot="L00",
         titre="Constituer le registre de décision unifié",
         sp=2,
-        status="Terminé",
+        status="En cours",
         deps=['TAKT-L00-01', 'TAKT-L00-02', 'TAKT-L00-03', 'TAKT-L00-04'],
         exigences=['DL-01 à DL-08', 'DL-TE-01 à DL-TE-08', 'DL-UI-01 à DL-UI-04', 'DL-FS-*'],
     ),
@@ -827,7 +827,7 @@ TICKETS: List[Ticket] = [
         lot="L11",
         titre="Exécuter la recette métier complète et signer le PV",
         sp=8,
-        status="Terminé",
+        status="En cours",
         deps=['TAKT-L11-04'],
         exigences=['PLAN_MACRO E5.5', 'E5.6', 'TESTS.md §7', 'UF-* (12 parcours)'],
     ),
@@ -1190,6 +1190,33 @@ TICKETS: List[Ticket] = [
             'EC-DIR-01', 'EC-DIR-02', 'EC-DIR-03', 'EC-DIR-04', 'EC-DIR-05',
             'docs/UI_ARBORESCENCE.md', 'docs/UI_WIREFRAMES.md',
             'docs/UI_FRONTEND_SPECS.md', 'docs/tools/verifier_coherence.py',
+        ],
+    ),
+    # === Lot L15 — Assainissement de l'audit et remédiation solveur ===
+    Ticket(
+        id="TAKT-L15-01",
+        lot="L15",
+        titre="Assainir le registre de décisions, les preuves de clôture et la traçabilité de la recette",
+        sp=8,
+        status="En cours",
+        deps=['TAKT-L14-19'],
+        exigences=[
+            'GG-03', 'GG-13', 'GG-15',
+            'TAKT-L00-05', 'TAKT-L11-05',
+            'docs/DECISIONS.md', 'docs/ticket_evidence.json',
+            'docs/tools/verifier_coherence.py', 'docs/PV_RECETTE.md',
+        ],
+    ),
+    Ticket(
+        id="TAKT-L15-02",
+        lot="L15",
+        titre="Remédier au verdict REJETÉ du solveur et produire de nouvelles preuves de performance",
+        sp=8,
+        status="À faire",
+        deps=['TAKT-L07-05', 'TAKT-L12-07'],
+        exigences=[
+            'EX-PRI-01', 'SPK-01', 'TE-ARCH-01',
+            'docs/RAPPORT_PERFORMANCE_SOLVER.md', 'solver/benchmarks/run.py',
         ],
     ),
 ]

@@ -201,6 +201,10 @@ Simple référence vers les livrables UI séparés (E0.3a à E0.3e).
 
 ## §16. Decision Log
 
+> **Index des Decision Logs sources.** Les décisions de cette section sont
+> consolidées dans le registre canonique [`docs/DECISIONS.md`](DECISIONS.md), qui
+> reste la source de vérité pour la consultation transverse.
+
 | #     | Décision                     | Conséquence                                                                                                             |
 | ----- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | DL-01 | Solver CP-SAT (pas FET)      | Le solver reçoit des fichiers dérivés, pas d'accès direct à la base métier                                              |

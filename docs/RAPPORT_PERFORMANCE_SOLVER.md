@@ -1,7 +1,7 @@
 # Rapport de performance du solveur CP-SAT (spike SPK-01)
 
-**Ticket :** TAKT-L07-05 — Valider la performance du solveur (spike SPK-01)
-**Lot :** L07 — Solveur CP-SAT
+**Tickets de référence :** TAKT-L07-05 — Valider la performance du solveur (spike SPK-01) ; TAKT-L12-07 — Conserver le rapport de performance du solveur
+**Lot :** L07 — Solveur CP-SAT ; clôture documentaire reprise en L12
 **Date :** 2026-11-20
 **Statut :** Rapport final
 
@@ -202,5 +202,5 @@ Jeux de données versionnés : `solver/benchmarks/instances/manifest.json` +
 
 ---
 
-*Rapport généré dans le cadre du ticket TAKT-L07-05 (spike SPK-01).*
+*Rapport généré dans le cadre du ticket TAKT-L07-05 (spike SPK-01) et conservé comme preuve de clôture documentaire par TAKT-L12-07. Le verdict normatif reste **REJETÉ** ; la remédiation est suivie séparément par TAKT-L15-02.*
 
