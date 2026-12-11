@@ -1205,6 +1205,7 @@ TICKETS: List[Ticket] = [
             'TAKT-L00-05', 'TAKT-L11-05',
             'docs/DECISIONS.md', 'docs/ticket_evidence.json',
             'docs/tools/verifier_coherence.py', 'docs/PV_RECETTE.md',
+            'docs/GUIDE_RECETTE_MANUELLE.md',
         ],
     ),
     Ticket(

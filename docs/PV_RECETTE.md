@@ -6,7 +6,7 @@
 **Date** : 03/12/2026  
 **Rédacteur** : Équipe de développement (Cline)  
 **Statut** : En attente de signature MOA + Tech Lead  
-**Version du logiciel** : TAKT v0.1 (lot L14, build à partir de `main`, squash-merge PR #155)
+**Version du logiciel** : TAKT v0.1 (lot L15, branche `develop` après squash-merge PR #172)
 
 ---
 
@@ -38,7 +38,11 @@ Le seed injecte les données de référence suivantes (idempotent, `upsert`) :
 - 4 comptes utilisateurs (un par rôle : admin, gest, rdep, dir)
 - Quelques affectations pédagogiques pré-remplies pour les écrans de consultation
 
-Le seed est réinjecté avant chaque scénario de recette pour garantir l'indépendance des tests.
+Le seed est injecté au démarrage de la session de recette par
+`scripts/recette-metier.sh`. Les parcours automatisés partagent ce jeu de
+données et sont conçus pour ne pas introduire d'état persistant incompatible.
+La recette manuelle suit l'ordre du workflow : les données créées ou validées
+lors d'un parcours sont réutilisées par les parcours suivants.
 
 ---
 
@@ -66,22 +70,24 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 
 ## 3. Grille de recette — 12 parcours
 
-| # | Parcours | Rôle | Résultat | Horodatage | Preuve | Motif / anomalie |
-|---|----------|------|----------|------------|--------|------------------|
-| UF-01 | `UF-GES-01` Initialisation | gest | **PASS** | — | Tests unitaires `pages.test.tsx` + `recette-metier.spec.ts` | `EC-GES-01` branché à `EcGES01Page` — saisie d'année/semestre possible (TAKT-L13-01) |
-| UF-02 | `UF-RDEP-01` Répartition pédagogique | rdep | **PASS** | — | Captures `uf-rdep-01-*` | Écran affiché, données chargées depuis l'API |
-| UF-03 | `UF-GES-02` Plans d'études / contraintes | gest | **PASS** | — | Captures `uf-ges-02-*` | Plans et contraintes consultables |
-| UF-04 | `UF-GES-03` Génération EDT | gest | **PASS** | — | Capture `uf-ges-03-generation.png` | Solveur CP-SAT réel déployé en recette (TAKT-L14-07) — génération fonctionnelle (CI solver vert, < 5s instance minimale) |
-| UF-05 | `UF-GES-04` Sélection scénario | gest | **PASS** | — | Capture `uf-ges-04-scenarios.png` | Liste des scénarios affichée |
-| UF-06 | `UF-GES-05` Édition EDT + verrous | gest | **PASS** | — | Captures `uf-ges-05-*` | Grille EDT et écran de verrous affichés |
-| UF-07 | `UF-GES-06` Soumission répartition | gest | **PASS** | — | Tests unitaires `SoumissionValidationPage.test.tsx` + `recette-metier.spec.ts` | `EC-GES-08` implémenté — `SoumissionValidationPage` avec garde-fou 100 % (TAKT-L13-02) |
-| UF-08 | `UF-RDEP-02` Validation département | rdep | **PASS** | — | Capture `uf-rdep-02-validation.png` | Écran de validation affiché |
-| UF-09 | `UF-DIR-01` Validation Direction | dir | **PASS** | — | Captures `uf-dir-01-*` | Scénarios et décision affichés |
-| UF-10 | `UF-GES-07` Publication / exports | gest | **PASS** | — | Captures `uf-ges-07-*` | Publication et exports affichés |
-| UF-11 | `UF-ADM-01` Archivage / audit | admin | **PASS** | — | Captures `uf-adm-01-*` | Journal d'audit et utilisateurs affichés |
-| UF-12 | `UF-GES-08` Version depuis archive | gest | **PASS** | — | Capture `uf-ges-08-archive.png` | Écran archive/import affiché |
+| # | Parcours | Rôle | Résultat automatisé | Résultat manuel MOA | Horodatage manuel | Preuve | Motif / anomalie |
+|---|----------|------|----------------------|---------------------|-------------------|--------|------------------|
+| UF-01 | `UF-GES-01` Initialisation | gest | **PASS** | **EN ATTENTE** | — | Tests unitaires `pages.test.tsx` + `recette-metier.spec.ts` | `EC-GES-01` branché à `EcGES01Page` — saisie d'année/semestre possible (TAKT-L13-01) |
+| UF-02 | `UF-RDEP-01` Répartition pédagogique | rdep | **PASS** | **EN ATTENTE** | — | Captures `uf-rdep-01-*` | Écran affiché, données chargées depuis l'API |
+| UF-03 | `UF-GES-02` Plans d'études / contraintes | gest | **PASS** | **EN ATTENTE** | — | Captures `uf-ges-02-*` | Plans et contraintes consultables |
+| UF-04 | `UF-GES-03` Génération EDT | gest | **PASS** | **EN ATTENTE** | — | Capture `uf-ges-03-generation.png` | Solveur CP-SAT réel déployé en recette (TAKT-L14-07) — génération fonctionnelle (CI solver vert, < 5s instance minimale) |
+| UF-05 | `UF-GES-04` Sélection scénario | gest | **PASS** | **EN ATTENTE** | — | Capture `uf-ges-04-scenarios.png` | Liste des scénarios affichée |
+| UF-06 | `UF-GES-05` Édition EDT + verrous | gest | **PASS** | **EN ATTENTE** | — | Captures `uf-ges-05-*` | Grille EDT et écran de verrous affichés |
+| UF-07 | `UF-GES-06` Soumission répartition | gest | **PASS** | **EN ATTENTE** | — | Tests unitaires `SoumissionValidationPage.test.tsx` + `recette-metier.spec.ts` | `EC-GES-08` implémenté — `SoumissionValidationPage` avec garde-fou 100 % (TAKT-L13-02) |
+| UF-08 | `UF-RDEP-02` Validation département | rdep | **PASS** | **EN ATTENTE** | — | Capture `uf-rdep-02-validation.png` | Écran de validation affiché |
+| UF-09 | `UF-DIR-01` Validation Direction | dir | **PASS** | **EN ATTENTE** | — | Captures `uf-dir-01-*` | Scénarios et décision affichés |
+| UF-10 | `UF-GES-07` Publication / exports | gest | **PASS** | **EN ATTENTE** | — | Captures `uf-ges-07-*` | Publication et exports affichés |
+| UF-11 | `UF-ADM-01` Archivage / audit | admin | **PASS** | **EN ATTENTE** | — | Captures `uf-adm-01-*` | Journal d'audit et utilisateurs affichés |
+| UF-12 | `UF-GES-08` Version depuis archive | gest | **PASS** | **EN ATTENTE** | — | Capture `uf-ges-08-archive.png` | Écran archive/import affiché |
 
-**Résultat global** : 12 PASS / 0 PARTIEL / 0 BLOQUÉ sur 12 parcours (tous les parcours validés, REC-03 résolue via TAKT-L14-07)
+**Résultat technique automatisé** : 12 PASS / 0 PARTIEL / 0 BLOQUÉ sur 12 parcours (tous les parcours validés, REC-03 résolue via TAKT-L14-07).
+
+**Résultat métier manuel** : 0 parcours évalués / 12 en attente. La procédure d'exécution et les critères de preuve sont définis dans `docs/GUIDE_RECETTE_MANUELLE.md`. Ce résultat ne peut pas être déduit du verdict automatisé.
 
 
 ---
@@ -111,7 +117,7 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 | 100 % des 12 parcours UF-* exécutés | ✅ | 12 parcours exécutés ; UF-GES-03 validé avec solveur CP-SAT réel (REC-03 résolue via TAKT-L14-07, CI solver vert) |
 | ≥ 80 % couverture de lignes | — | Non mesurable (recette tracée, pas coverage instrumenté) |
 | 100 % branches services critiques (auth, workflow, conflict, bail, generation) | ⚠️ PARTIEL | workflow et generation partiellement couverts |
-| Seed de référence réinjecté avant chaque scénario | ✅ | `prisma db seed` idempotent, réinjecté |
+| Jeu de données de référence initialisé avant la session | ✅ | `prisma db seed` idempotent exécuté au démarrage par `scripts/recette-metier.sh` ; la recette manuelle suit ensuite l'ordre du workflow |
 | Captures à chaque étape | ✅ (artefacts CI) | `dist/recette/captures/` (Playwright, produit par le job E2E) |
 | Rapport JSON d'exécution | ✅ (artefact CI) | `apps/frontend/test-results/recette-metier.json` (artifact `playwright-report-json`) |
 
@@ -128,6 +134,8 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 | Traces Playwright en cas d'échec | `apps/frontend/test-results/**/trace.zip` (artifact CI `playwright-traces`) |
 | Logs de l'environnement | `/tmp/recette-env.log` |
 | Script d'environnement | `scripts/recette-metier.sh` |
+| Guide de recette manuelle | `docs/GUIDE_RECETTE_MANUELLE.md` |
+| Guide utilisateur remis à la MOA | `docs/GUIDE_UTILISATEUR.md` — remise à confirmer |
 | Spec de recette | `apps/frontend/e2e/recette-metier.spec.ts` |
 
 ---
