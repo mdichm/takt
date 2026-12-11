@@ -10,9 +10,20 @@ const VERSION_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const DEPARTEMENT_ID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 const UTILISATEUR_ID = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 const SEMESTRE_ID = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+const ANNEE_ID = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
 
-const VERSION_REP_PEDAG = { id: VERSION_ID, etat: 'rep_pedag', semestreId: SEMESTRE_ID };
-const VERSION_BROUILLON = { id: VERSION_ID, etat: 'brouillon', semestreId: SEMESTRE_ID };
+const VERSION_REP_PEDAG = {
+  id: VERSION_ID,
+  etat: 'rep_pedag',
+  semestreId: SEMESTRE_ID,
+  anneeId: ANNEE_ID,
+};
+const VERSION_BROUILLON = {
+  id: VERSION_ID,
+  etat: 'brouillon',
+  semestreId: SEMESTRE_ID,
+  anneeId: ANNEE_ID,
+};
 
 const AFFECTATIONS = [
   {
@@ -34,6 +45,7 @@ const AFFECTATIONS = [
 const PLAN_ETUDES = {
   id: 'plan-1',
   semestreId: SEMESTRE_ID,
+  anneeUniversitaireId: ANNEE_ID,
   departementId: DEPARTEMENT_ID,
   planEtudesMatieres: [{ matiereId: 'mat-1' }],
 };
@@ -47,7 +59,7 @@ function creerPrismaMock(overrides: Record<string, unknown> = {}) {
       count: vi.fn<any>(), // eslint-disable-line @typescript-eslint/no-explicit-any
     },
     affectationPedagogique: { findMany: vi.fn<any>() }, // eslint-disable-line @typescript-eslint/no-explicit-any
-    planEtudes: { findFirst: vi.fn<any>() }, // eslint-disable-line @typescript-eslint/no-explicit-any
+    planEtudes: { findMany: vi.fn<any>() }, // eslint-disable-line @typescript-eslint/no-explicit-any
     chargeRuleSet: { findFirst: vi.fn<any>() }, // eslint-disable-line @typescript-eslint/no-explicit-any
     validationRepartition: { create: vi.fn<any>() }, // eslint-disable-line @typescript-eslint/no-explicit-any
     ...overrides,
@@ -110,7 +122,7 @@ describe('RepartitionService.validerRepartition (TAKT-L05-04)', () => {
       version: { findUnique: vi.fn().mockResolvedValue(VERSION_REP_PEDAG) },
       snapshot: { findFirst: vi.fn().mockResolvedValue(null) },
       affectationPedagogique: { findMany: vi.fn().mockResolvedValue(AFFECTATIONS) },
-      planEtudes: { findFirst: vi.fn().mockResolvedValue(null) },
+      planEtudes: { findMany: vi.fn().mockResolvedValue([]) },
     });
     const service = creerService(prisma);
 
@@ -127,10 +139,12 @@ describe('RepartitionService.validerRepartition (TAKT-L05-04)', () => {
       snapshot: { findFirst: vi.fn().mockResolvedValue(null) },
       affectationPedagogique: { findMany: vi.fn().mockResolvedValue(AFFECTATIONS) },
       planEtudes: {
-        findFirst: vi.fn().mockResolvedValue({
-          ...PLAN_ETUDES,
-          planEtudesMatieres: [{ matiereId: 'mat-1' }, { matiereId: 'mat-2' }],
-        }),
+        findMany: vi.fn().mockResolvedValue([
+          {
+            ...PLAN_ETUDES,
+            planEtudesMatieres: [{ matiereId: 'mat-1' }, { matiereId: 'mat-2' }],
+          },
+        ]),
       },
     });
     const service = creerService(prisma);
@@ -152,7 +166,7 @@ describe('RepartitionService.validerRepartition (TAKT-L05-04)', () => {
         count: vi.fn().mockResolvedValue(0),
       },
       affectationPedagogique: { findMany: vi.fn().mockResolvedValue(AFFECTATIONS) },
-      planEtudes: { findFirst: vi.fn().mockResolvedValue(PLAN_ETUDES) },
+      planEtudes: { findMany: vi.fn().mockResolvedValue([PLAN_ETUDES]) },
       chargeRuleSet: { findFirst: vi.fn().mockResolvedValue(null) },
     });
     const auditService = { record: vi.fn().mockResolvedValue({}) };
@@ -194,12 +208,67 @@ describe('RepartitionService.validerRepartition (TAKT-L05-04)', () => {
         count: vi.fn().mockResolvedValue(0),
       },
       affectationPedagogique: { findMany: vi.fn().mockResolvedValue(AFFECTATIONS) },
-      planEtudes: { findFirst: vi.fn().mockResolvedValue(PLAN_ETUDES) },
+      planEtudes: { findMany: vi.fn().mockResolvedValue([PLAN_ETUDES]) },
       chargeRuleSet: { findFirst: vi.fn().mockResolvedValue(null) },
     });
     const service = creerService(prisma);
 
     const resultat = await service.validerRepartition(VERSION_ID, DEPARTEMENT_ID, UTILISATEUR_ID);
     expect(resultat.reglesChargeSource).toBe('DEFAUT');
+  });
+
+  it("résout le plan d'études par département, année universitaire et semestre (ANO-02)", async () => {
+    const prisma = creerPrismaMock({
+      version: { findUnique: vi.fn().mockResolvedValue(VERSION_REP_PEDAG) },
+      affectationPedagogique: { findMany: vi.fn().mockResolvedValue(AFFECTATIONS) },
+      planEtudes: { findMany: vi.fn().mockResolvedValue([PLAN_ETUDES]) },
+      chargeRuleSet: { findFirst: vi.fn().mockResolvedValue(null) },
+      snapshot: {
+        findFirst: vi.fn().mockResolvedValue(null),
+        create: vi.fn().mockResolvedValue({ id: 'snap-1' }),
+        count: vi.fn().mockResolvedValue(0),
+      },
+    });
+    const service = creerService(prisma);
+
+    await service.validerRepartition(VERSION_ID, DEPARTEMENT_ID, UTILISATEUR_ID);
+
+    expect(prisma.planEtudes.findMany).toHaveBeenCalledWith({
+      where: {
+        departementId: DEPARTEMENT_ID,
+        anneeUniversitaireId: ANNEE_ID,
+        semestreId: SEMESTRE_ID,
+      },
+      include: { planEtudesMatieres: { select: { matiereId: true } } },
+    });
+  });
+
+  it('fusionne les matières de tous les plans du département', async () => {
+    const prisma = creerPrismaMock({
+      version: { findUnique: vi.fn().mockResolvedValue(VERSION_REP_PEDAG) },
+      affectationPedagogique: {
+        findMany: vi.fn().mockResolvedValue([
+          ...AFFECTATIONS,
+          { ...AFFECTATIONS[0], id: 'aff-2', matiereId: 'mat-2' },
+        ]),
+      },
+      planEtudes: {
+        findMany: vi.fn().mockResolvedValue([
+          { ...PLAN_ETUDES, id: 'plan-l1', planEtudesMatieres: [{ matiereId: 'mat-1' }] },
+          { ...PLAN_ETUDES, id: 'plan-l2', planEtudesMatieres: [{ matiereId: 'mat-2' }] },
+        ]),
+      },
+      chargeRuleSet: { findFirst: vi.fn().mockResolvedValue(null) },
+      snapshot: {
+        findFirst: vi.fn().mockResolvedValue(null),
+        create: vi.fn().mockResolvedValue({ id: 'snap-2' }),
+        count: vi.fn().mockResolvedValue(0),
+      },
+    });
+    const service = creerService(prisma);
+
+    const resultat = await service.validerRepartition(VERSION_ID, DEPARTEMENT_ID, UTILISATEUR_ID);
+
+    expect(resultat.snapshotId).toBe('snap-2');
   });
 });

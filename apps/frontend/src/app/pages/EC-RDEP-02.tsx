@@ -7,6 +7,7 @@ import { versionStore } from '@/stores/versionStore';
 import { useContexteRepartition } from '@/hooks/useContexteRepartition';
 import { repartitionApi } from '@/lib/repartition.api';
 import { calculerCharge, construireAffectationsCharge, calculerTauxCouverture, CHARGE_RULE_SET_DEFAUT } from '@/lib/calculsCharge';
+import { filtrerPlansParResolution, fusionnerMatieresPlan } from '@/lib/planEtudes';
 import type { ChargeEnseignant, AlerteCharge } from '@takt/charge-engine';
 import { Bouton } from '@/components/atoms/Bouton';
 import { Badge } from '@/components/atoms/Badge';
@@ -40,6 +41,7 @@ function EC_RDEP_02(): JSX.Element {
   const {
     versionId = '',
     semestreId = '',
+    anneeId = '',
     departementId = '',
     etatVersion = '',
   } = contexteRepartition ?? {};
@@ -53,14 +55,29 @@ function EC_RDEP_02(): JSX.Element {
   } = useQuery<DonneesPage, Error>({
     queryKey: ['rdep', 'charges', versionId, departementId],
     queryFn: async () => {
-      const [affectations, matieresPlan, statuts] = await Promise.all([
+      const [affectations, plans, statuts] = await Promise.all([
         repartitionApi.listerAffectations(versionId, departementId),
-        repartitionApi.listerMatieresPlanEtudes(''),
+        repartitionApi.resoudrePlansEtudes({ departementId, anneeId, semestreId }),
         repartitionApi.listerStatutsValidation(versionId),
       ]);
+      // Résolution non ambiguë du plan d'études : département + année
+      // universitaire + semestre (ANO-02). Tous les plans du département sont
+      // résolus et leurs matières fusionnées.
+      const plansResolus = filtrerPlansParResolution(plans.items, {
+        departementId,
+        anneeId,
+        semestreId,
+      });
+      const matieresPlan = fusionnerMatieresPlan(
+        await Promise.all(
+          plansResolus.map(async (plan) =>
+            (await repartitionApi.listerMatieresPlanEtudes(plan.id)).items,
+          ),
+        ),
+      );
       return {
         affectations: affectations.items,
-        matieresPlan: matieresPlan.items,
+        matieresPlan,
         statuts,
       } as DonneesPage;
     },

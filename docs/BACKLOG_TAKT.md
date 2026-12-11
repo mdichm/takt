@@ -104,7 +104,10 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 | **L09** | Frontend métier : 26 écrans `EC-*`                  | 12      | 88      | P3/P4 | J42/J56 | L04→L07, L08  |
 | **L10** | Publication, exports, notifications                 | 7       | 44      | P4    | J56     | L06, L07, L09 |
 | **L11** | Qualité, exploitation, déploiement, recette         | 7       | 49      | P5    | J70     | L09, L10      |
-|         | **TOTAL**                                           | **89**  | **504** |       |         |               |
+| **L12** | Sécurité, solveur CP-SAT et industrialisation       | 12      | 50      | P5    | J70     | L11           |
+| **L13** | Écrans gest manquants et cohérence documentaire     | 3       | 12      | P5    | J70     | L11           |
+| **L14** | Recette des 29 écrans et corrections d'anomalies     | 18      | 57      | P5    | J70     | L12, L13      |
+|         | **TOTAL**                                           | **125** | **655** |       |         |               |
 
 ### 2.1 Répartition de la charge
 
@@ -1209,6 +1212,222 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **DoD** : 4 documents à jour, versionnés, lisibles, cohérents avec le code.
 - **Tests exigés** : relecture croisée (architecte + DevOps) ; validation liens internes.
 - **SP** : 5 · **Dépend de** : `TAKT-L00-05`, `TAKT-L11-04` · **Bloque** : —
+
+---
+
+### Lot L12 — Sécurité, solveur CP-SAT et industrialisation (12 tickets · 50 SP)
+
+#### TAKT-L12-01 — Fiabiliser les contrôles d'audit de sécurité (TE-SEC-01 à 06)
+
+- **Objectif** : Rendre les contrôles d'audit de sécurité fiables et vérifiables.
+- **Exigences** : `TE-SEC-01`…`TE-SEC-06`, `GG-11`.
+- **Livrables** : Contrôles TE-SEC-01 à TE-SEC-06 opérationnels ; script d'audit de sécurité exécutable en local.
+- **SP** : 5 · **Dépend de** : `TAKT-L11-06` · **Statut** : Terminé.
+
+#### TAKT-L12-02 — Tests d'audit : preuve par l'échec (TE-SEC-01 à 06)
+
+- **Objectif** : Prouver par l'échec que les contrôles d'audit rejettent bien les écarts.
+- **Exigences** : `TE-SEC-01`…`TE-SEC-06`, `TE-TEST-05`.
+- **Livrables** : Script `scripts/test-security-audit.sh` exécutant un cas en échec attendu.
+- **SP** : 3 · **Dépend de** : `TAKT-L12-01` · **Statut** : Terminé.
+
+#### TAKT-L12-03 — Département-scopé : exemptions TE-SEC-04 (contrôleurs globaux)
+
+- **Objectif** : Exempter les contrôleurs globaux du contrôle de portée départementale.
+- **Exigences** : `TE-SEC-04`, `ST_TAKT §5.2`.
+- **SP** : 3 · **Dépend de** : `TAKT-L12-01` · **Statut** : Terminé.
+
+#### TAKT-L12-04 — TE-SEC-05 : accepter purge de rétention, exclure tests d'intégration
+
+- **Objectif** : Aligner TE-SEC-05 sur le comportement réel (purge de rétention acceptée).
+- **Exigences** : `TE-SEC-05`.
+- **SP** : 2 · **Dépend de** : `TAKT-L12-01` · **Statut** : Terminé.
+
+#### TAKT-L12-05 — TE-SEC-01 : isolement solver-worker (pas de DATABASE_URL)
+
+- **Objectif** : Garantir que le conteneur solver-worker ne reçoit jamais `DATABASE_URL`.
+- **Exigences** : `TE-SEC-01`, `GG-10`, `GG-16`.
+- **Livrables** : Image `takt/solver-worker` sans accès base de données.
+- **SP** : 3 · **Dépend de** : `TAKT-L12-01` · **Statut** : Terminé.
+
+#### TAKT-L12-06 — Branchement solveur CP-SAT via SolverClient (remplace SolveurDouble)
+
+- **Objectif** : Brancher le module generation sur le vrai solveur CP-SAT.
+- **Exigences** : `SPEC_SOLVER_CPSAT §5-§6`, `TE-ARCH-01`.
+- **SP** : 8 · **Dépend de** : `TAKT-L07-02`, `TAKT-L07-03`, `TAKT-L12-05` · **Statut** : Terminé.
+
+#### TAKT-L12-07 — Rapport de performance solveur CP-SAT (spike SPK-01)
+
+- **Objectif** : Mesurer les performances du solveur sur instance représentative.
+- **Exigences** : `SPEC_SOLVER_CPSAT §5-§6`.
+- **Livrables** : `docs/RAPPORT_PERFORMANCE_SOLVER.md` et benchmark reproductible.
+- **SP** : 5 · **Dépend de** : `TAKT-L07-05` · **Statut** : Terminé.
+
+#### TAKT-L12-08 — Documentation technique et opérationnelle finale (L11-07)
+
+- **Objectif** : Finaliser la documentation technique et opérationnelle.
+- **Exigences** : `PLAN_MACRO E6.1`.
+- **SP** : 5 · **Dépend de** : `TAKT-L11-07` · **Statut** : Terminé.
+
+#### TAKT-L12-09 — Conformité AGPL et en-têtes de licence sur les fichiers source
+
+- **Objectif** : Garantir la conformité AGPL v3 de tous les fichiers source.
+- **Exigences** : `GG-01`, `LICENCE_AGPL.md`.
+- **SP** : 3 · **Dépend de** : `TAKT-L11-06` · **Statut** : Terminé.
+
+#### TAKT-L12-10 — CI : protections de branche develop et main, job CI gate
+
+- **Objectif** : Protéger `develop` et `main` par le job `CI gate`.
+- **Exigences** : `PLAN_MACRO E4.4`, `GG-12`.
+- **SP** : 5 · **Dépend de** : `TAKT-L11-04` · **Statut** : Terminé.
+
+#### TAKT-L12-11 — Backlog final et promotion develop → main (lot L12 terminé)
+
+- **Objectif** : Clore le lot L12 et promouvoir `develop` vers `main`.
+- **Exigences** : `PLAN_MACRO E4.5`, `GG-12`.
+- **SP** : 5 · **Dépend de** : `TAKT-L12-01`…`TAKT-L12-10` · **Statut** : Terminé.
+
+#### TAKT-L12-12 — Corriger le déploiement de la recette éphémère (docker-compose.recette.yml désynchronisé avec le workflow)
+
+- **Objectif** : Aligner la stack de recette éphémère sur le workflow CI.
+- **Exigences** : `PLAN_MACRO E4.4`.
+- **SP** : 3 · **Dépend de** : `TAKT-L12-10` · **Statut** : Terminé.
+
+---
+
+### Lot L13 — Écrans gest manquants et cohérence documentaire (3 tickets · 12 SP)
+
+#### TAKT-L13-01 — Brancher l'écran EC-GES-01 (initialisation année/semestre) — page réelle déjà existante
+
+- **Objectif** : Rendre l'écran d'initialisation accessible depuis le routage réel.
+- **Exigences** : `EC-GES-01`, `UI_ARBORESCENCE §3`.
+- **SP** : 2 · **Dépend de** : — · **Statut** : Terminé.
+
+#### TAKT-L13-02 — Implémenter l'écran EC-GES-08 (soumission validation département)
+
+- **Objectif** : Implémenter l'écran de soumission pour validation département.
+- **Exigences** : `EC-GES-08`, `EX-WKF-04`.
+- **SP** : 8 · **Dépend de** : `TAKT-L13-01` · **Statut** : Terminé.
+
+#### TAKT-L13-03 — Cohérence documentaire recette L13 (PV, déploiement, secrets JWT)
+
+- **Objectif** : Aligner PV de recette, déploiement et secrets JWT.
+- **Exigences** : `PLAN_MACRO E5.6`, `GG-11`.
+- **SP** : 2 · **Dépend de** : `TAKT-L13-01`, `TAKT-L13-02` · **Statut** : Terminé.
+
+---
+
+### Lot L14 — Recette des 29 écrans et corrections d'anomalies (18 tickets · 57 SP)
+
+> Les fiches détaillées de ce lot sont générées depuis `docs/tools/tickets_data.py` (source de vérité unique) ; le détail des périmètre figure dans le rapport d'anomalies `dist/rapport-anomalies/RAPPORT-ANOMALIES.md`.
+
+#### TAKT-L14-01 — Préparer la campagne de recette des 29 écrans
+
+- **Objectif** : Préparer la campagne de recette instrumentée sur les 29 écrans.
+- **Exigences** : `PLAN_MACRO E5.4`, `EC-COM-01`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-02 — Script de campagne de recette reproductible
+
+- **Objectif** : Rendre la campagne de recette reproductible en local et en CI.
+- **Exigences** : `PLAN_MACRO E5.4`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-03 — Rapport d'anomalies de recette et priorisation
+
+- **Objectif** : Consigner les anomalies observées et leur priorisation.
+- **Exigences** : `PLAN_MACRO E5.4`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-04 — Recette des écrans transversaux et admin
+
+- **Objectif** : Recetter les écrans transversaux et administration.
+- **Exigences** : `EC-COM-01`, `EC-ADM-01`…`EC-ADM-04`.
+- **SP** : 3 · **Statut** : Terminé.
+
+#### TAKT-L14-05 — Recette des écrans gest
+
+- **Objectif** : Recetter les écrans du périmètre gestionnaire.
+- **Exigences** : `EC-GES-01`…`EC-GES-12`.
+- **SP** : 3 · **Statut** : Terminé.
+
+#### TAKT-L14-06 — Recette des écrans rdep et dir
+
+- **Objectif** : Recetter les écrans des périmètres RDEP et Direction.
+- **Exigences** : `EC-RDEP-01`…`EC-RDEP-05`, `EC-DIR-01`…`EC-DIR-05`.
+- **SP** : 3 · **Statut** : Terminé.
+
+#### TAKT-L14-07 — Initialiser la session avant les requêtes métier
+
+- **Objectif** : Initialiser la session avant toute requête métier.
+- **Exigences** : `TE-API-01`, `GG-17`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-08 — Normaliser les réponses de listes paginées
+
+- **Objectif** : Normaliser les listes paginées à la frontière frontend.
+- **Exigences** : `TE-API-02`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-09 — Corriger le filtre RBAC des référentiels
+
+- **Objectif** : Corriger le filtre RBAC des référentiels (département).
+- **Exigences** : `ST_TAKT §5.2`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-10 — Finaliser le profil et le journal d'audit
+
+- **Objectif** : Corriger le profil utilisateur et le journal d'audit.
+- **Exigences** : `EC-COM-03`, `EC-ADM-04`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-11 — Corriger le seed de recette idempotent
+
+- **Objectif** : Rendre le seed de recette idempotent et exploitable.
+- **Exigences** : `PLAN_MACRO E5.4`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-12 — Initialiser le contexte de répartition RDEP
+
+- **Objectif** : Initialiser de façon centralisée le contexte RDEP.
+- **Exigences** : `EC-RDEP-01`…`EC-RDEP-05`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-13 — Déployer la recette éphémère
+
+- **Objectif** : Déployer la stack de recette éphémère depuis la CI.
+- **Exigences** : `PLAN_MACRO E4.4`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-14 — Renforcer les assertions E2E de recette
+
+- **Objectif** : Renforcer les assertions E2E (état final, absence de 401 initial).
+- **Exigences** : `TE-TEST-05`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-15 — Consigner le PV de recette et signer
+
+- **Objectif** : Consigner et signer le PV de recette.
+- **Exigences** : `PLAN_MACRO E5.6`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-16 — Éliminer les tubes à risque SIGPIPE (faux négatifs de sécurité)
+
+- **Objectif** : Éliminer les tubes à risque SIGPIPE dans les scripts d'audit.
+- **Exigences** : `TE-SEC-01`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-17 — Corriger les anomalies de recette des 29 écrans
+
+- **Objectif** : Corriger les anomalies de recette (session, contrats API, référentiels, profil, audit, seed, contexte RDEP).
+- **Exigences** : `PLAN_MACRO E5.4`, `TE-API-02`.
+- **SP** : 13 · **Statut** : Terminé.
+
+#### TAKT-L14-18 — Corriger les anomalies P0 de la recette sur les 29 écrans
+
+- **Objectif** : Corriger les anomalies P0 (sélecteur de version, plan d'études, exports, notifications, i18n).
+- **Exigences** : `TE-API-02`, `EC-GES-02`, `EC-GES-12`, `EC-RDEP-02`, `EC-COM-02`.
+- **SP** : 13 · **Dépend de** : `TAKT-L14-17` · **Statut** : En cours.
 
 ---
 

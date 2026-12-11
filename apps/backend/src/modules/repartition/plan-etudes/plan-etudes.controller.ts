@@ -12,10 +12,11 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   zPlanEtudesCreate,
   zPlanEtudesList,
@@ -24,6 +25,7 @@ import {
   zPlanEtudesMatiereParams,
   zPlanEtudesMatiereUpdate,
   zPlanEtudesParams,
+  zPlanEtudesResolution,
   zPlanEtudesUpdate,
   type PlanEtudesCreate,
   type PlanEtudesListFilters,
@@ -32,9 +34,11 @@ import {
   type PlanEtudesMatiereParams,
   type PlanEtudesMatiereUpdate,
   type PlanEtudesParams,
+  type PlanEtudesResolution,
   type PlanEtudesUpdate,
 } from '@takt/contracts';
 import { ZodValidation } from '../../common/pipes/zod-validation.decorator';
+import { ZodQueryPipe } from '../../common/pipes/zod-validation.pipe';
 import { PlanEtudesService } from './plan-etudes.service';
 import { JwtAuthGuard, UtilisateurConnecte } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -72,6 +76,49 @@ export class PlanEtudesController {
   async list(@Req() req: RequeteAvecUtilisateur): Promise<unknown> {
     const query = (req.query ?? {}) as unknown as PlanEtudesListFilters;
     return this.service.list(query, req.departementIds ?? []);
+  }
+
+  /**
+   * Résolution non ambiguë du plan d'études (GET /api/v1/plans-etudes/resolution).
+   *
+   * La clé de résolution est `(departementId, anneeId, semestreId)` : elle
+   * neutralise l'ambiguïté liée aux années universitaires successives et aux
+   * plusieurs niveaux d'un même département (ANO-02).
+   */
+  @Get('resolution')
+  @UseGuards(JwtAuthGuard, RolesGuard, DepartmentScopeGuard)
+  @Roles(...ROLES_LECTURE)
+  @DepartmentScope()
+  @HttpCode(HttpStatus.OK)
+  @ZodValidation({ query: zPlanEtudesResolution })
+  @ApiOperation({ summary: 'Résout les plans d’études d’un département' })
+  @ApiQuery({
+    name: 'departementId',
+    required: true,
+    type: String,
+    description: 'Département propriétaire des plans d’études',
+  })
+  @ApiQuery({
+    name: 'anneeId',
+    required: true,
+    type: String,
+    description: 'Année universitaire (identique à Version.anneeId)',
+  })
+  @ApiQuery({
+    name: 'semestreId',
+    required: true,
+    type: String,
+    description: 'Semestre de la version de planning',
+  })
+  @ApiResponse({ status: 200, description: 'Plans d’études résolus' })
+  @ApiResponse({ status: 400, description: 'Requête invalide' })
+  @ApiResponse({ status: 401, description: 'Non authentifié' })
+  @ApiResponse({ status: 403, description: 'Interdit ou hors périmètre' })
+  async resoudre(
+    @Query(new ZodQueryPipe(zPlanEtudesResolution)) query: PlanEtudesResolution,
+    @Req() req: RequeteAvecUtilisateur,
+  ): Promise<unknown> {
+    return this.service.resoudre(query, req.departementIds ?? []);
   }
 
   /** Détail d’un plan d'études (GET /api/v1/plans-etudes/:id). */

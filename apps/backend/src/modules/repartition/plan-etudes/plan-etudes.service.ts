@@ -13,6 +13,7 @@ import type {
   PlanEtudesMatiereCreate,
   PlanEtudesMatiereUpdate,
   PlanEtudesMatiereListFilters,
+  PlanEtudesResolution,
 } from '@takt/contracts';
 
 /**
@@ -173,6 +174,55 @@ export class PlanEtudesService {
     };
   }
 
+  /**
+   * Résolution non ambiguë d'un plan d'études pour une version de planning.
+   *
+   * Un plan est unique par `(niveauId, anneeUniversitaireId, semestreId)` et
+   * rattaché à un département ; un département pouvant couvrir plusieurs
+   * niveaux, la résolution d'un département pour une année et un semestre
+   * peut légitimement renvoyer plusieurs plans. La clé de résolution est
+   * donc `(departementId, anneeId, semestreId)` (cf. `zPlanEtudesResolution`).
+   *
+   * @param resolution clé de résolution validée par le schéma Zod partagé
+   * @param departementIds périmètre RBAC ; un département hors périmètre
+   *   est refusé (403)
+   */
+  async resoudre(resolution: PlanEtudesResolution, departementIds: string[] = []) {
+    if (departementIds.length > 0 && !departementIds.includes(resolution.departementId)) {
+      throw new ApiError(CODES_ERREUR_API.FORBIDDEN, 403, 'Departement hors perimetre', {
+        champ: 'departementId',
+      });
+    }
+
+    const plans = await this.prisma.planEtudes.findMany({
+      where: {
+        departementId: resolution.departementId,
+        anneeUniversitaireId: resolution.anneeId,
+        semestreId: resolution.semestreId,
+      },
+      include: {
+        niveau: { select: { code: true, libelle: true } },
+        parcours: { select: { code: true, libelle: true } },
+        _count: { select: { planEtudesMatieres: true } },
+      },
+      orderBy: [{ niveau: { code: 'asc' } }],
+    });
+
+    return plans.map((p) => ({
+      id: p.id,
+      parcoursId: p.parcoursId,
+      niveauId: p.niveauId,
+      anneeUniversitaireId: p.anneeUniversitaireId,
+      semestreId: p.semestreId,
+      departementId: p.departementId,
+      libelleParcours: p.parcours.libelle,
+      libelleNiveau: p.niveau.libelle,
+      nombreMatieres: p._count.planEtudesMatieres,
+      createdAt: p.createdAt,
+      updatedAt: p.updatedAt,
+    }));
+  }
+
   /** Liste paginée des plans d'études, filtrée par département si portée rdep. */
   async list(query: PlanEtudesListFilters, departementIds: string[] = []) {
     const page = query.page ?? 1;
@@ -196,7 +246,12 @@ export class PlanEtudesService {
     }
     if (query.semestreId) where = { ...where, semestreId: query.semestreId };
     if (departementIds.length > 0) {
-      where = { ...where, departementId: { in: departementIds } };
+      // Intersection du département demandé avec le périmètre RBAC : un
+      // département hors périmètre ne doit jamais renvoyer de plans (ANO-02).
+      const departementsAutorises = query.departementId
+        ? departementIds.filter((id) => id === query.departementId)
+        : departementIds;
+      where = { ...where, departementId: { in: departementsAutorises } };
     } else if (query.departementId) {
       where = { ...where, departementId: query.departementId };
     }

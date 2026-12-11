@@ -10,16 +10,20 @@ import { Select } from '@/components/atoms/Select';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { api } from '@/lib/api';
 import { versMessageActionnable, type ErreurApi } from '@/lib/errors';
-import { DICTIONNAIRE_FR } from '@/i18n/fr';
+import { DICTIONNAIRE_FR, resoudre } from '@/i18n/fr';
 import ImportAssistant from '@/components/organisms/ImportAssistant/ImportAssistant';
 import { zInitialisationInput, type CodeErreurApi } from '@takt/contracts';
 import type { InitialisationInput } from '@takt/contracts';
 
-const DICO = DICTIONNAIRE_FR.ges.initialisation as Record<string, string | Record<string, string>>;
+const DICO = DICTIONNAIRE_FR.ges.initialisation;
+const DICO_ALERTE = DICTIONNAIRE_FR.alerte;
 
 function t(cle: string): string {
-  const valeur = DICO[cle];
-  return typeof valeur === 'string' ? valeur : cle;
+  return resoudre(DICO, cle);
+}
+
+function tAlerte(cle: string): string {
+  return resoudre(DICO_ALERTE, cle);
 }
 
 export default function ECGes01Page(): JSX.Element {
@@ -144,11 +148,11 @@ export default function ECGes01Page(): JSX.Element {
       </header>
 
       {succes && (
-        <Alerte variante="succès" titre={t('alerte.succès')} message={succes} fermable onFermer={() => setSucces(null)} />
+        <Alerte variante="succès" titre={tAlerte('succès')} message={succes} fermable onFermer={() => setSucces(null)} />
       )}
 
       {erreurApi && (
-        <Alerte variante="erreur" titre={t('alerte.erreur')} message={erreurApi} fermable onFermer={() => setErreurApi(null)} />
+        <Alerte variante="erreur" titre={tAlerte('erreur')} message={erreurApi} fermable onFermer={() => setErreurApi(null)} />
       )}
 
       <section

@@ -264,11 +264,22 @@ describe('contrats des versions — liste et filtres département', () => {
   it('zVersionListe accepte une réponse paginée', () => {
     const liste = {
       items: [
-        { id: UUID, semestreId: UUID, anneeId: UUID, etat: 'brouillon', createdAt: '2026-01-10T08:00:00.000Z', updatedAt: '2026-01-10T08:00:00.000Z' },
+        { id: UUID, semestreId: UUID, anneeId: UUID, etat: 'brouillon', createdAt: '2026-01-10T08:00:00.000Z', updatedAt: '2026-01-10T08:00:00.000Z', libelle: '2026-2027 · S1' },
       ],
       meta: { page: 1, pageSize: 20, total: 1 },
     };
     expect(zVersionListe.parse(liste)).toEqual(liste);
+  });
+
+  it('zVersionListe refuse un item sans libellé', () => {
+    expect(
+      zVersionListe.safeParse({
+        items: [
+          { id: UUID, semestreId: UUID, anneeId: UUID, etat: 'brouillon', createdAt: '2026-01-10T08:00:00.000Z', updatedAt: '2026-01-10T08:00:00.000Z' },
+        ],
+        meta: { page: 1, pageSize: 20, total: 1 },
+      }).success,
+    ).toBe(false);
   });
 
   it('zVersionListe refuse une méta invalide', () => {

@@ -65,24 +65,25 @@ describe('ExportsPublicationService (TAKT-L10-01)', () => {
     });
   });
 
-  it('enfile 3 jobs pg-boss (xlsx, pdf, ics)', async () => {
+  it('enfile 3 jobs pg-boss (xlsx, pdf, ics) avec le versionId réel', async () => {
     const { jobIds } = await service.enfilerJobsExport(
       ['exp-xlsx', 'exp-pdf', 'exp-ics'],
       FORMATS_EXPORT,
+      VERSION_ID,
     );
 
     expect(jobIds).toEqual(['job-123', 'job-123', 'job-123']);
     expect(pgBossService.envoyer).toHaveBeenCalledWith(
       QUEUE_EXPORT_XLSX,
-      expect.objectContaining({ format: 'xlsx' }),
+      expect.objectContaining({ format: 'xlsx', versionId: VERSION_ID }),
     );
     expect(pgBossService.envoyer).toHaveBeenCalledWith(
       QUEUE_EXPORT_PDF,
-      expect.objectContaining({ format: 'pdf' }),
+      expect.objectContaining({ format: 'pdf', versionId: VERSION_ID }),
     );
     expect(pgBossService.envoyer).toHaveBeenCalledWith(
       QUEUE_EXPORT_ICS,
-      expect.objectContaining({ format: 'ics' }),
+      expect.objectContaining({ format: 'ics', versionId: VERSION_ID }),
     );
   });
 

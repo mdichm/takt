@@ -19,35 +19,34 @@ function creerExportIcsServiceMock(): any {
   };
 }
 
-function creerBossMock(): any {
-  const work = vi.fn();
+function creerPgBossMock(): any {
+  const enregistrerWorker = vi.fn().mockResolvedValue(undefined);
   return {
-    work,
-    send: vi.fn().mockResolvedValue('job-123'),
-    createQueue: vi.fn().mockResolvedValue(undefined),
-    start: vi.fn().mockResolvedValue(undefined),
-    stop: vi.fn().mockResolvedValue(undefined),
-    __work: work,
+    enregistrerWorker,
+    envoyer: vi.fn().mockResolvedValue('job-123'),
+    creerFile: vi.fn().mockResolvedValue(undefined),
+    estPret: true,
+    __enregistrerWorker: enregistrerWorker,
   };
 }
 
 describe('ExportIcsWorker (pg-boss v12)', () => {
   // any-justify: mock pg-boss dans les tests unitaires
-  let boss: any;
+  let pgBoss: any;
   // any-justify: mock service dans les tests unitaires
   let exportIcsService: any;
   let worker: ExportIcsWorker;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    boss = creerBossMock();
+    pgBoss = creerPgBossMock();
     exportIcsService = creerExportIcsServiceMock();
     worker = new ExportIcsWorker(
       // any-justify: mock Prisma dans les tests unitaires
       {} as any, // prisma
       // any-justify: mock stockage dans les tests unitaires
       {} as any, // stockage
-      boss,
+      pgBoss,
       exportIcsService,
     );
   });
@@ -55,13 +54,16 @@ describe('ExportIcsWorker (pg-boss v12)', () => {
   it('demarre le worker et enregistre un gestionnaire sur export.ics', async () => {
     await worker.onModuleInit();
 
-    expect(boss.work).toHaveBeenCalledWith('export.ics', expect.any(Function));
+    expect(pgBoss.enregistrerWorker).toHaveBeenCalledWith(
+      'export.ics',
+      expect.any(Function),
+    );
   });
 
   it('traite un job export.ics et appelle generer', async () => {
     await worker.onModuleInit();
 
-    const gestionnaire = boss.__work.mock.calls[0][1];
+    const gestionnaire = pgBoss.__enregistrerWorker.mock.calls[0][1];
     const job = {
       id: 'job-1',
       data: { exportId: EXPORT_ID, versionId: VERSION_ID, utilisateurId: 'user-1' },
@@ -75,7 +77,7 @@ describe('ExportIcsWorker (pg-boss v12)', () => {
   it('traite plusieurs jobs dans un seul appel (pg-boss v12 tableau)', async () => {
     await worker.onModuleInit();
 
-    const gestionnaire = boss.__work.mock.calls[0][1];
+    const gestionnaire = pgBoss.__enregistrerWorker.mock.calls[0][1];
     const jobs = [
       { id: 'job-1', data: { exportId: EXPORT_ID, versionId: VERSION_ID } },
       { id: 'job-2', data: { exportId: 'exp-2', versionId: VERSION_ID } },
@@ -94,7 +96,7 @@ describe('ExportIcsWorker (pg-boss v12)', () => {
       {} as any,
       // any-justify: mock stockage dans les tests unitaires
       {} as any,
-      null,
+      { enregistrerWorker: vi.fn().mockResolvedValue(undefined) } as any,
       exportIcsService,
     );
     await expect(workerSansBoss.onModuleInit()).resolves.toBeUndefined();
@@ -103,7 +105,7 @@ describe('ExportIcsWorker (pg-boss v12)', () => {
   it('gere les erreurs de job sans lever', async () => {
     await worker.onModuleInit();
 
-    const gestionnaire = boss.__work.mock.calls[0][1];
+    const gestionnaire = pgBoss.__enregistrerWorker.mock.calls[0][1];
     exportIcsService.generer.mockRejectedValueOnce(new Error('boom'));
 
     const job = {

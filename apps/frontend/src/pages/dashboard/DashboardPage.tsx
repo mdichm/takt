@@ -199,7 +199,7 @@ export default function DashboardPage(): JSX.Element {
                   background: 'var(--color-surface)',
                 }}
               >
-                <span style={{ fontSize: 'var(--font-size-body)' }}>{version.id}</span>
+                <span style={{ fontSize: 'var(--font-size-body)' }}>{version.libelle}</span>
                 <Badge
                   variante={version.etat === 'publie' || version.etat === 'valide' ? 'succès' : 'info'}
                   libelle={version.etat}

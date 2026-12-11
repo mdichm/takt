@@ -3,10 +3,10 @@
 
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { zEnvelope, zVersionItem, type VersionItem } from '@takt/contracts';
+import { zVersionListeItem, type VersionItem, type VersionListeItem } from '@takt/contracts';
 import { api } from '@/lib/api';
 import { normaliserListe, zReponseListeFlexible } from '@/lib/listes-paginees';
-import { validerReponseApi } from '@/lib/validation';
+import { versionsApi } from '@/lib/versions.api';
 import { userStore } from '@/stores/userStore';
 import { versionStore } from '@/stores/versionStore';
 
@@ -40,9 +40,9 @@ export function useContexteRepartition(): {
     queryKey: cleVersionsRdep,
     queryFn: async () => {
       const reponse = await api.get<unknown>('/versions?page=1&pageSize=50', {
-        schema: zReponseListeFlexible(zVersionItem),
+        schema: zReponseListeFlexible(zVersionListeItem),
       });
-      return normaliserListe<VersionItem>(reponse, zVersionItem);
+      return normaliserListe<VersionListeItem>(reponse, zVersionListeItem);
     },
     enabled: estAutorise,
     staleTime: 60 * 1000,
@@ -56,17 +56,16 @@ export function useContexteRepartition(): {
   const versionQuery = useQuery({
     queryKey: ['versions', 'rdep', 'detail', versionSelectionnee?.id],
     queryFn: async () => {
-      const reponse = await api.get<unknown>(`/versions/${versionSelectionnee!.id}`, {
-        schema: zEnvelope(zVersionItem),
-      });
-      return validerReponseApi(zVersionItem, reponse.data);
+      // `versionsApi.obtenirVersion` expose `anneeId`, qui complète la clé de
+      // résolution du plan d'études (département + année + semestre).
+      return versionsApi.obtenirVersion(versionSelectionnee!.id);
     },
     enabled: estAutorise && !!versionSelectionnee,
   });
 
   const version = versionQuery.data ?? null;
   const contexte = useMemo<ContexteRdep | null>(() => {
-    if (!version || !departementId || !version.semestreId || !version.etat) {
+    if (!version || !departementId || !version.semestreId || !version.anneeId || !version.etat) {
       return null;
     }
     return { version, departementId };
@@ -83,6 +82,7 @@ export function useContexteRepartition(): {
     versionStore.getState().definirContexteRepartition({
       versionId: contexte.version.id,
       semestreId: contexte.version.semestreId,
+      anneeId: contexte.version.anneeId,
       departementId: contexte.departementId,
       etatVersion: contexte.version.etat,
     });

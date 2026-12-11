@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { type EtatVersion } from '@takt/contracts';
-import { type VersionItem } from '@takt/contracts';
+import { type VersionListeItem } from '@takt/contracts';
 
 /** Déclinaison de l’indicateur de statut d’une version (pour le widget). */
 export interface IndicateurVersion {
@@ -20,7 +20,7 @@ export interface FiltresVersions {
 
 /** Résultat de la requête liste des versions (contrat partagé zVersionListe). */
 export interface ResultatVersions {
-  readonly items: VersionItem[];
+  readonly items: VersionListeItem[];
   readonly meta: { page: number; pageSize: number; total: number };
 }
 

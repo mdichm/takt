@@ -641,6 +641,31 @@ jobs:
         run: ./scripts/check-deploy-recette.sh
 
   # ------------------------------------------------------------
+  # COHÉRENCE BACKLOG (doc-check)
+  # ------------------------------------------------------------
+  doc-check:
+    name: Doc Check (backlog)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Générer les artefacts de backlog
+        run: python3 docs/tools/build_backlog.py
+
+      - name: Calculer la vélocité
+        run: python3 docs/tools/velocity_tracker.py
+
+      - name: Vérifier la cohérence du backlog
+        run: python3 docs/tools/verifier_coherence.py
+
+  # ------------------------------------------------------------
   # CHECK REQUIS POUR LA PROTECTION DE develop
   # ------------------------------------------------------------
   ci-gate:
@@ -661,6 +686,7 @@ jobs:
         license-check,
         security-audit,
         deploy-contract,
+        doc-check,
       ]
     if: always()
     steps:
@@ -678,7 +704,8 @@ jobs:
              [[ "${{ needs.secrets.result }}" != "success" ]] || \
              [[ "${{ needs.license-check.result }}" != "success" ]] || \
              [[ "${{ needs.security-audit.result }}" != "success" ]] || \
-             [[ "${{ needs.deploy-contract.result }}" != "success" ]]; then
+             [[ "${{ needs.deploy-contract.result }}" != "success" ]] || \
+             [[ "${{ needs.doc-check.result }}" != "success" ]]; then
             echo "La CI comporte au moins un job en echec."
             exit 1
           fi

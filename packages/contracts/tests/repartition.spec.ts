@@ -13,6 +13,7 @@ import {
   zPlanEtudesParams,
   zPlanEtudesUpdate,
   zPlanEtudesGroupeHérité,
+  zPlanEtudesResolution,
   zPlanEtudesVolumeTotal,
 } from '../src/repartition';
 
@@ -37,11 +38,36 @@ describe("contrats des plans d'études", () => {
       anneeUniversitaireId: UUID_ANNEE,
       semestreId: UUID_SEMESTRE,
       departementId: UUID_DEPARTEMENT,
+      libelleParcours: 'Licence Informatique',
+      libelleNiveau: 'Licence 1ère année',
+      nombreMatieres: 1,
       createdAt: MAINTENANT,
       updatedAt: MAINTENANT,
     });
     expect(resultat.id).toBe(UUID_PLAN);
     expect(resultat.departementId).toBe(UUID_DEPARTEMENT);
+  });
+
+  it("accepte une résolution de plan d'études (département, année, semestre)", () => {
+    const resultat = zPlanEtudesResolution.parse({
+      departementId: UUID_DEPARTEMENT,
+      anneeId: UUID_ANNEE,
+      semestreId: UUID_SEMESTRE,
+    });
+    expect(resultat).toEqual({
+      departementId: UUID_DEPARTEMENT,
+      anneeId: UUID_ANNEE,
+      semestreId: UUID_SEMESTRE,
+    });
+  });
+
+  it("refuse une résolution de plan d'études incomplète", () => {
+    expect(
+      zPlanEtudesResolution.safeParse({
+        departementId: UUID_DEPARTEMENT,
+        anneeId: UUID_ANNEE,
+      }).success,
+    ).toBe(false);
   });
 
   it("accepte une création de plan d'études valide", () => {
@@ -124,6 +150,8 @@ describe("contrats des plans d'études", () => {
       planEtudesId: UUID_PLAN,
       matiereId: UUID_MATIERE,
       typeEnseignementId: UUID_TYPE,
+      matiereLibelle: 'Algorithmique 1',
+      typeEnseignementLibelle: 'Cours magistral',
       volumeHoraire: 30,
       dureeCreneaux: 60,
       coefficient: 2,

@@ -7,7 +7,7 @@ import { userStore } from '@/stores/userStore';
 import { Bouton } from '@/components/atoms/Bouton';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { EtatErreur } from '@/components/molecules/EtatErreur';
-import { DICTIONNAIRE_FR } from '@/i18n/fr';
+import { DICTIONNAIRE_FR, resoudre } from '@/i18n/fr';
 import { useProfil } from './useProfil';
 import { ThemeSelector } from './ThemeSelector';
 import { PreferencesNotifications } from './PreferencesNotifications';
@@ -15,10 +15,10 @@ import { ChangementMotDePasse } from './ChangementMotDePasse';
 import { ProfilFormulaire } from './ProfilFormulaire';
 import type { OptionDepartement } from './profil.types';
 
-const DICT = (DICTIONNAIRE_FR.profil as unknown) as Record<string, string>;
+const DICT = DICTIONNAIRE_FR.profil;
 
 function t(cle: string): string {
-  return DICT[cle] ?? cle;
+  return resoudre(DICT, cle);
 }
 
 const DEPARTEMENTS_DEMO: readonly OptionDepartement[] = [

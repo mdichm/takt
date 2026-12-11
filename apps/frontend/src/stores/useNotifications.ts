@@ -35,7 +35,7 @@ export function useNotifications(
     queryKey: ['notifications', params.page, params.pageSize],
     queryFn: async () => {
       const reponse = await api.get(
-        `notifications?page=${params.page}&pageSize=${params.pageSize}`,
+        `/notifications?page=${params.page}&pageSize=${params.pageSize}`,
         { schema: zNotificationListe },
       );
       return reponse.data as { data: unknown[]; meta: { page: number; pageSize: number; total: number } } | null;
@@ -48,7 +48,7 @@ export function useNotifications(
 
   const marquerLue = useMutation({
     mutationFn: async ({ id, lue }: { id: string; lue: boolean }) => {
-      await api.patch(`notifications/${id}/lue`, { lue }, {
+      await api.patch(`/notifications/${id}/lue`, { lue }, {
         schema: zNotificationLue,
       });
     },
@@ -72,7 +72,7 @@ export function useNotifications(
 
   const marquerToutesLues = useMutation({
     mutationFn: async () => {
-      await api.patch('notifications/lu-tout', { lue: true }, {
+      await api.patch('/notifications/lu-tout', { lue: true }, {
         schema: zNotificationLue,
       });
     },

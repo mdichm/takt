@@ -7,6 +7,7 @@ import { validerReponseApi } from './validation';
 import {
   zEnvelope,
   zVersionItem,
+  zVersionListeItem,
   zApercuDuplication,
   zExportItem,
   type ActionTransition,
@@ -16,6 +17,7 @@ import {
   type ExportInput,
   type ExportItem,
   type VersionItem,
+  type VersionListeItem,
 } from '@takt/contracts';
 
 /**
@@ -48,7 +50,7 @@ export const publicationApi = {
       sortBy?: 'etat' | 'createdAt' | 'updatedAt';
       sortDirection?: 'asc' | 'desc';
     },
-  ): Promise<ListePaginee<VersionItem>> {
+  ): Promise<ListePaginee<VersionListeItem>> {
     const params = new URLSearchParams();
     if (filtres?.page) params.set('page', String(filtres.page));
     if (filtres?.pageSize) params.set('pageSize', String(filtres.pageSize));
@@ -58,9 +60,9 @@ export const publicationApi = {
     if (filtres?.sortDirection) params.set('sortDirection', filtres.sortDirection);
 
     const reponse = await api.get<unknown>(`/versions?${params.toString()}`, {
-      schema: zReponseListeFlexible(zVersionItem),
+      schema: zReponseListeFlexible(zVersionListeItem),
     });
-    return normaliserListe<VersionItem>(reponse, zVersionItem);
+    return normaliserListe<VersionListeItem>(reponse, zVersionListeItem);
   },
 
   /** Détail d'une version (GET /api/v1/versions/:id). */
