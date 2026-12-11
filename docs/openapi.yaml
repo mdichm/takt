@@ -1617,6 +1617,61 @@ paths:
       summary: Leve un verrou de seance
       tags:
         - Verrous
+  /api/v1/notifications:
+    get:
+      operationId: NotificationsController_lister
+      parameters: []
+      responses:
+        '200':
+          description: Page de notifications
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+      security:
+        - bearerAuth: []
+      summary: Liste paginée des notifications de l’utilisateur
+      tags:
+        - Notifications
+  /api/v1/notifications/lu-tout:
+    patch:
+      operationId: NotificationsController_marquerToutesLues
+      parameters: []
+      responses:
+        '200':
+          description: Nombre de notifications marquées
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+      security:
+        - bearerAuth: []
+      summary: Marque toutes les notifications comme lues
+      tags:
+        - Notifications
+  /api/v1/notifications/{id}/lue:
+    patch:
+      operationId: NotificationsController_marquerLue
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notification mise à jour
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+        '404':
+          description: Notification introuvable
+      security:
+        - bearerAuth: []
+      summary: Marque une notification lue / non lue
+      tags:
+        - Notifications
   /api/v1/plans-etudes:
     get:
       operationId: PlanEtudesController_list
