@@ -28,6 +28,7 @@ vi.mock('@/lib/repartition.api', () => ({
     validerRepartition: vi.fn().mockResolvedValue({}),
     annulerRepartition: vi.fn().mockResolvedValue({}),
     listerPlansEtudes: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
+    resoudrePlansEtudes: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
     listerEnseignants: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
     listerGroupes: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
     listerTypesEnseignement: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
@@ -55,6 +56,7 @@ vi.mock('@/lib/api', () => ({
 vi.mock('@/lib/versions.api', () => ({
   versionsApi: {
     transitionner: vi.fn().mockResolvedValue({}),
+    obtenirVersion: vi.fn().mockResolvedValue({}),
   },
 }));
 
@@ -145,6 +147,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'rep_pedag',
       },
@@ -178,6 +181,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'rep_pedag',
       },
@@ -199,6 +203,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'rep_pedag',
       },
@@ -220,6 +225,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'rep_pedag',
       },
@@ -257,6 +263,7 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'valid_pedag',
       },

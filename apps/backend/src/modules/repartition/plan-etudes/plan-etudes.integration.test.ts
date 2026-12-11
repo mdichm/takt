@@ -153,6 +153,31 @@ describe("Plans d'études (TAKT-L05-01)", () => {
     expect(reponse.body.data.meta.total).toBeGreaterThanOrEqual(1);
   });
 
+  it('GET /api/v1/plans-etudes/resolution : résout par département, année et semestre (200)', async () => {
+    const reponse = await ctx.agent
+      .get('/api/v1/plans-etudes/resolution')
+      .query({
+        departementId: DEPARTEMENT_ID,
+        anneeId: ANNEE_ID,
+        semestreId: SEMESTRE_ID,
+      })
+      .set('Authorization', `Bearer ${ctx.tokenAdmin}`)
+      .expect(200);
+    expect(Array.isArray(reponse.body.data)).toBe(true);
+    expect(reponse.body.data.length).toBeGreaterThanOrEqual(1);
+    expect(reponse.body.data[0].departementId).toBe(DEPARTEMENT_ID);
+    expect(reponse.body.data[0].anneeUniversitaireId).toBe(ANNEE_ID);
+    expect(reponse.body.data[0].semestreId).toBe(SEMESTRE_ID);
+  });
+
+  it('GET /api/v1/plans-etudes/resolution : requête incomplète (400)', async () => {
+    await ctx.agent
+      .get('/api/v1/plans-etudes/resolution')
+      .query({ departementId: DEPARTEMENT_ID })
+      .set('Authorization', `Bearer ${ctx.tokenAdmin}`)
+      .expect(400);
+  });
+
   it('GET /api/v1/plans-etudes/:id : détail (200)', async () => {
     const reponse = await ctx.agent
       .get(`/api/v1/plans-etudes/${planId}`)

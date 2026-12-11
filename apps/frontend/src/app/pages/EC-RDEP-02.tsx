@@ -7,6 +7,7 @@ import { versionStore } from '@/stores/versionStore';
 import { useContexteRepartition } from '@/hooks/useContexteRepartition';
 import { repartitionApi } from '@/lib/repartition.api';
 import { calculerCharge, construireAffectationsCharge, calculerTauxCouverture, CHARGE_RULE_SET_DEFAUT } from '@/lib/calculsCharge';
+import { filtrerPlansParResolution, fusionnerMatieresPlan } from '@/lib/planEtudes';
 import type { ChargeEnseignant, AlerteCharge } from '@takt/charge-engine';
 import { Bouton } from '@/components/atoms/Bouton';
 import { Badge } from '@/components/atoms/Badge';
@@ -40,6 +41,7 @@ function EC_RDEP_02(): JSX.Element {
   const {
     versionId = '',
     semestreId = '',
+    anneeId = '',
     departementId = '',
     etatVersion = '',
   } = contexteRepartition ?? {};
@@ -55,16 +57,24 @@ function EC_RDEP_02(): JSX.Element {
     queryFn: async () => {
       const [affectations, plans, statuts] = await Promise.all([
         repartitionApi.listerAffectations(versionId, departementId),
-        repartitionApi.listerPlansEtudes({ departementId, semestreId }),
+        repartitionApi.resoudrePlansEtudes({ departementId, anneeId, semestreId }),
         repartitionApi.listerStatutsValidation(versionId),
       ]);
-      // Le plan d'études est résolu depuis le département et le semestre de la
-      // version : sans cela, l'endpoint `/plans-etudes//matieres` était appelé
-      // et renvoyait une erreur 404 (ANO-02).
-      const planEtudes = plans.items[0] ?? null;
-      const matieresPlan = planEtudes
-        ? (await repartitionApi.listerMatieresPlanEtudes(planEtudes.id)).items
-        : [];
+      // Résolution non ambiguë du plan d'études : département + année
+      // universitaire + semestre (ANO-02). Tous les plans du département sont
+      // résolus et leurs matières fusionnées.
+      const plansResolus = filtrerPlansParResolution(plans.items, {
+        departementId,
+        anneeId,
+        semestreId,
+      });
+      const matieresPlan = fusionnerMatieresPlan(
+        await Promise.all(
+          plansResolus.map(async (plan) =>
+            (await repartitionApi.listerMatieresPlanEtudes(plan.id)).items,
+          ),
+        ),
+      );
       return {
         affectations: affectations.items,
         matieresPlan,

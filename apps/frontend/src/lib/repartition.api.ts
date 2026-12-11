@@ -18,6 +18,7 @@ import {
   type Matiere,
   zPlanEtudes,
   type PlanEtudes,
+  type PlanEtudesResolution,
   zPlanEtudesMatiere,
   type PlanEtudesMatiere,
   zRepartitionValider,
@@ -78,16 +79,20 @@ export const repartitionApi = {
   /** Liste paginée des affectations d'une version/semestre/département. */
   async listerAffectations(
     versionId: string,
-    departementId: string,
+    departementId?: string,
     page = 1,
     pageSize = 50,
   ): Promise<ListeNormalisee<AffectationPedagogique>> {
     const params = new URLSearchParams({
       versionId,
-      departementId,
       page: String(page),
       pageSize: String(pageSize),
     });
+    // Un `departementId` vide est rejeté par `zUuid.optional()` côté backend
+    // (une chaîne vide n'est pas un UUID absent) : on omet le paramètre.
+    if (departementId) {
+      params.set('departementId', departementId);
+    }
     const reponse = await api.get<unknown>(
       `/affectations?${params.toString()}`,
       { schema: zEnveloppeAffectations },
@@ -142,18 +147,57 @@ export const repartitionApi = {
   },
 
   /*───── Plans d'études ─────*/
-  /** Liste les plans d'études d'un département/semestre (GET /plans-etudes). */
-  async listerPlansEtudes(
-    filtres: { departementId: string; semestreId: string },
-  ): Promise<ListeNormalisee<PlanEtudes>> {
+  /**
+   * Liste les plans d'études d'un département/semestre (GET /plans-etudes).
+   *
+   * Les filtres correspondent à la clé de résolution d'un plan : un plan est
+   * identifié par `(niveauId, anneeUniversitaireId, semestreId)` et rattaché à
+   * un département. Un même semestre pouvant porter plusieurs niveaux, le
+   * filtre `anneeUniversitaireId` permet de restreindre à l'année de la
+   * version sélectionnée.
+   */
+  async listerPlansEtudes(filtres: {
+    departementId?: string;
+    semestreId: string;
+    anneeUniversitaireId?: string;
+  }): Promise<ListeNormalisee<PlanEtudes>> {
     const params = new URLSearchParams({
-      departementId: filtres.departementId,
       semestreId: filtres.semestreId,
       page: '1',
       pageSize: '50',
     });
+    // Un `departementId` vide est rejeté par `zUuid.optional()` côté backend
+    // (une chaîne vide n'est pas un UUID absent) : on omet le paramètre.
+    if (filtres.departementId) {
+      params.set('departementId', filtres.departementId);
+    }
+    if (filtres.anneeUniversitaireId) {
+      params.set('anneeUniversitaireId', filtres.anneeUniversitaireId);
+    }
     const reponse = await api.get<unknown>(
       `/plans-etudes?${params.toString()}`,
+      { schema: zEnveloppePlanEtudes },
+    );
+    return normaliserListe(reponse, zPlanEtudes);
+  },
+
+  /**
+   * Résout les plans d'études d'un département (GET /plans-etudes/resolution).
+   *
+   * La clé de résolution est `(departementId, anneeId, semestreId)` : elle
+   * neutralise l'ambiguïté liée aux années universitaires successives et aux
+   * plusieurs niveaux d'un même département (ANO-02).
+   */
+  async resoudrePlansEtudes(
+    resolution: PlanEtudesResolution,
+  ): Promise<ListeNormalisee<PlanEtudes>> {
+    const params = new URLSearchParams({
+      departementId: resolution.departementId,
+      anneeId: resolution.anneeId,
+      semestreId: resolution.semestreId,
+    });
+    const reponse = await api.get<unknown>(
+      `/plans-etudes/resolution?${params.toString()}`,
       { schema: zEnveloppePlanEtudes },
     );
     return normaliserListe(reponse, zPlanEtudes);

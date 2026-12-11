@@ -12,6 +12,13 @@ export interface ContexteRepartition {
   versionId: string;
   /** Identifiant du semestre de la version. */
   semestreId: string;
+  /**
+   * Identifiant de l'année universitaire de la version.
+   *
+   * Combine avec `departementId` et `semestreId`, il forme la clé de
+   * résolution non ambiguë du plan d'études (ANO-02).
+   */
+  anneeId: string;
   /** Identifiant du département en cours de saisie (périmètre rdep). */
   departementId: string;
   /** État de workflow de la version (initial, rep_pedag, brouillon, …). */

@@ -18,6 +18,23 @@ const zEnveloppeTransition = zEnvelope(zVersionItem);
  */
 export const versionsApi = {
   /**
+   * Lit le détail d'une version (GET /api/v1/versions/:id).
+   *
+   * Le détail expose `semestreId` et `anneeId`, qui forment la clé de
+   * résolution du plan d'études associé à la version.
+   */
+  async obtenirVersion(id: string): Promise<VersionItem> {
+    const reponse = await api.get<unknown>(
+      `/versions/${encodeURIComponent(id)}`,
+      { schema: zEnvelope(zVersionItem) },
+    );
+    if (!reponse.data) {
+      throw new Error('Version introuvable.');
+    }
+    return validerReponseApi(zVersionItem, reponse.data);
+  },
+
+  /**
    * Déclenche une transition d'état de version.
    * Retourne un VersionItem complet (9 champs du contrat zVersionItem).
    * Ex. : `transmettreDirection`, `rejeterPedagogique`, …

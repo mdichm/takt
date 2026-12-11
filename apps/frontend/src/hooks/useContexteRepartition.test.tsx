@@ -80,6 +80,7 @@ describe('useContexteRepartition', () => {
     expect(versionStore.getState().contexteRepartition).toEqual({
       versionId: version.id,
       semestreId: version.semestreId,
+      anneeId: version.anneeId,
       departementId: sessionRdep.departementIds[0],
       etatVersion: 'initial',
     });

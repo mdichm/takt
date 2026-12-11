@@ -590,6 +590,104 @@ describe('PlanEtudesService', () => {
     expect(resultat.volumeHoraire).toBe(45);
   });
 
+  it('résout les plans par département, année universitaire et semestre (ANO-02)', async () => {
+    const prisma = creerPrismaMock({
+      planEtudes: {
+        findUnique: vi.fn(),
+        findFirst: vi.fn(),
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: UUID_PLAN,
+            parcoursId: UUID_PARCOURS,
+            niveauId: UUID_NIVEAU,
+            anneeUniversitaireId: UUID_ANNEE,
+            semestreId: UUID_SEMESTRE,
+            departementId: UUID_DEPARTEMENT,
+            niveau: { code: 'L1', libelle: 'Licence 1' },
+            parcours: { code: 'INFO', libelle: 'Informatique' },
+            _count: { planEtudesMatieres: 3 },
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        ]),
+        count: vi.fn().mockResolvedValue(0),
+        create: vi.fn(),
+        update: vi.fn(),
+        delete: vi.fn(),
+      },
+    });
+    const service = await creerService(prisma);
+
+    const resultat = await service.resoudre(
+      {
+        departementId: UUID_DEPARTEMENT,
+        anneeId: UUID_ANNEE,
+        semestreId: UUID_SEMESTRE,
+      },
+      [UUID_DEPARTEMENT],
+    );
+
+    expect(prisma.planEtudes.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          departementId: UUID_DEPARTEMENT,
+          anneeUniversitaireId: UUID_ANNEE,
+          semestreId: UUID_SEMESTRE,
+        },
+      }),
+    );
+    expect(resultat).toHaveLength(1);
+    expect(resultat[0]?.nombreMatieres).toBe(3);
+  });
+
+  it('refuse de résoudre un plan hors périmètre RBAC (403)', async () => {
+    const prisma = creerPrismaMock();
+    const service = await creerService(prisma);
+
+    await expect(
+      service.resoudre(
+        {
+          departementId: UUID_DEPARTEMENT,
+          anneeId: UUID_ANNEE,
+          semestreId: UUID_SEMESTRE,
+        },
+        ['autre-departement'],
+      ),
+    ).rejects.toMatchObject({ code: CODES_ERREUR_API.FORBIDDEN });
+    expect(prisma.planEtudes.findMany).not.toHaveBeenCalled();
+  });
+
+  it('intersecte le département demandé avec le périmètre RBAC dans list()', async () => {
+    const prisma = creerPrismaMock({
+      planEtudes: {
+        findUnique: vi.fn(),
+        findFirst: vi.fn(),
+        findMany: vi.fn().mockResolvedValue([]),
+        count: vi.fn().mockResolvedValue(0),
+        create: vi.fn(),
+        update: vi.fn(),
+        delete: vi.fn(),
+      },
+    });
+    const service = await creerService(prisma);
+
+    await service.list(
+      {
+        page: 1,
+        pageSize: 20,
+        departementId: UUID_DEPARTEMENT,
+        anneeUniversitaireId: UUID_ANNEE,
+        semestreId: UUID_SEMESTRE,
+      },
+      ['autre-departement'],
+    );
+
+    const where = prisma.planEtudes.findMany.mock.calls[0]![0].where;
+    expect(where.departementId).toEqual({ in: [] });
+    expect(where.anneeUniversitaireId).toBe(UUID_ANNEE);
+    expect(where.semestreId).toBe(UUID_SEMESTRE);
+  });
+
   it("supprime une matière d'un plan d'études", async () => {
     const existant = { id: UUID_LIGNE, planEtudesId: UUID_PLAN, matiereId: UUID_MATIERE };
     const prisma = creerPrismaMock({

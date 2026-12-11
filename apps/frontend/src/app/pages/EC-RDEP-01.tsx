@@ -14,6 +14,7 @@ import {
   type TypeEnseignement,
 } from '@/lib/repartition.api';
 import { calculerCharge, detecterMatieresManquantes, construireAffectationsCharge, CHARGE_RULE_SET_DEFAUT } from '@/lib/calculsCharge';
+import { filtrerPlansParResolution, fusionnerMatieresPlan } from '@/lib/planEtudes';
 import type { ChargeEnseignant, AlerteCharge } from '@takt/charge-engine';
 import { AffectationEditor } from '@/components/organisms/AffectationEditor/AffectationEditor';
 import { Bouton } from '@/components/atoms/Bouton';
@@ -31,7 +32,8 @@ import type {
 interface DonneesPage {
   affectations: AffectationPedagogique[];
   matieresPlan: PlanEtudesMatiere[];
-  planEtudes: PlanEtudes | null;
+  /** Plans d'études résolus (département + année + semestre). */
+  plans: PlanEtudes[];
   enseignants: Enseignant[];
   matieres: Matiere[];
   groupes: Groupe[];
@@ -57,6 +59,7 @@ function EC_RDEP_01(): JSX.Element {
   const {
     versionId = '',
     semestreId = '',
+    anneeId = '',
     departementId = '',
     etatVersion = '',
   } = contexteRepartition ?? {};
@@ -71,14 +74,24 @@ function EC_RDEP_01(): JSX.Element {
     queryKey: ['rdep', 'allocation', versionId, departementId],
     queryFn: async () => {
       const [plans, affectations, statuts] = await Promise.all([
-        repartitionApi.listerPlansEtudes({ departementId, semestreId }),
+        repartitionApi.resoudrePlansEtudes({ departementId, anneeId, semestreId }),
         repartitionApi.listerAffectations(versionId, departementId),
         repartitionApi.listerStatutsValidation(versionId),
       ]);
-      const planEtudes = plans.items.length > 0 ? plans.items[0] : null;
-      const matieresPlan = planEtudes
-        ? (await repartitionApi.listerMatieresPlanEtudes(planEtudes.id)).items
-        : [];
+      // Filtre de sécurité côté client : seul un plan du département, de
+      // l'année et du semestre demandés est retenu (ANO-02).
+      const plansResolus = filtrerPlansParResolution(plans.items, {
+        departementId,
+        anneeId,
+        semestreId,
+      });
+      const matieresPlan = fusionnerMatieresPlan(
+        await Promise.all(
+          plansResolus.map(async (plan) =>
+            (await repartitionApi.listerMatieresPlanEtudes(plan.id)).items,
+          ),
+        ),
+      );
       const [enseignants, groupes, typesEnseignement, matieresRef] =
         await Promise.all([
           repartitionApi.listerEnseignants(),
@@ -89,7 +102,7 @@ function EC_RDEP_01(): JSX.Element {
       return {
         affectations: affectations.items,
         matieresPlan,
-        planEtudes,
+        plans: plansResolus,
         enseignants: enseignants.items,
         matieres: matieresRef.items,
         groupes: groupes.items,
