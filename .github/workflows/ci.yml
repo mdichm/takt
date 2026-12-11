@@ -332,15 +332,43 @@ jobs:
           API_URL: http://localhost:3000/api/v1
           SEED_DEMO_PASSWORD: ${{ env.SEED_DEMO_PASSWORD }}
 
-      - name: Upload E2E Report
+      - name: Upload rapport HTML Playwright
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-html
+          path: apps/frontend/playwright-report/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload résultats JSON Playwright
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-json
+          path: apps/frontend/test-results/recette-metier.json
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload captures d'écran de recette
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recette-screenshots
           path: |
-            apps/frontend/playwright-report/
-            apps/frontend/test-results/
-          retention-days: 7
+            apps/frontend/dist/recette/captures/
+            apps/frontend/test-results/**/test-failed-*.png
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload traces Playwright
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-traces
+          path: apps/frontend/test-results/**/trace.zip
+          retention-days: 30
+          if-no-files-found: warn
 
       - name: Cleanup
         if: always()
@@ -650,6 +678,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # L'historique complet est nécessaire au manifeste de preuves.
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -658,6 +689,12 @@ jobs:
 
       - name: Générer les artefacts de backlog
         run: python3 docs/tools/build_backlog.py
+
+      - name: Vérifier la reproductibilité des artefacts canoniques
+        run: |
+          python3 docs/tools/build_decisions.py
+          python3 docs/tools/build_ticket_evidence.py
+          git diff --exit-code -- docs/DECISIONS.md docs/ticket_evidence.json docs/closures
 
       - name: Calculer la vélocité
         run: python3 docs/tools/velocity_tracker.py

@@ -11,11 +11,14 @@ Vérifie la cohérence du backlog :
 Écrit dist/TRACABILITE_TAKT.md (matrice exigence ↔ ticket).
 Utilisé en CI (job doc-check).
 """
-import re, sys
+import json
+import re
+import sys
 from pathlib import Path
 from tickets_data import TICKETS
 
-DIST = Path("dist")
+RACINE = Path(__file__).resolve().parents[2]
+DIST = RACINE / "dist"
 DIST.mkdir(exist_ok=True)
 TRACE_PATH = DIST / "TRACABILITE_TAKT.md"
 
@@ -33,10 +36,10 @@ CATEGORIES_SCREENS = {
 TOTAL_ECRANS = sum(CATEGORIES_SCREENS.values())
 
 FICHiers_INVENTAIRE_ECRANS = {
-    "arborescence": Path("docs/UI_ARBORESCENCE.md"),
-    "wireframes": Path("docs/UI_WIREFRAMES.md"),
-    "specs": Path("docs/UI_FRONTEND_SPECS.md"),
-    "routes": Path("apps/frontend/src/app/routes.ts"),
+    "arborescence": RACINE / "docs/UI_ARBORESCENCE.md",
+    "wireframes": RACINE / "docs/UI_WIREFRAMES.md",
+    "specs": RACINE / "docs/UI_FRONTEND_SPECS.md",
+    "routes": RACINE / "apps/frontend/src/app/routes.ts",
 }
 
 # Fichiers documentaires à auditer pour le décompte des transitions
@@ -66,7 +69,7 @@ def verifier_transitions_documentaires() -> tuple[list[str], list[str]]:
     """Vérifie que le documentaire annonce 18 transitions et aucune 19ᵉ."""
     errors: list[str] = []
     warnings: list[str] = []
-    base = Path("docs")
+    base = RACINE / "docs"
     for nom in DOCS_TRANSITIONS:
         chemin = base / nom
         if not chemin.exists():
@@ -256,6 +259,155 @@ def verifier_resume_backlog(contenu: str) -> list[str]:
     return erreurs
 
 
+DECISION_ROW_PATTERN = re.compile(
+    r"^\|\s*(DL-[A-Z0-9*-]+)\s*\|(.+)$",
+    re.MULTILINE,
+)
+
+def _colonnes_decision(ligne: str) -> list[str]:
+    """Découpe une ligne de décision sans stripping agressif des cellules vides."""
+    return [cell.strip() for cell in ligne.strip().strip("|").split("|")]
+
+def verifier_decisions(
+    chemin_registre: Path,
+    chemins_logs_sources: list[Path],
+    minimum_decisions: int = 25,
+) -> tuple[list[str], list[str]]:
+    """Vérifie le registre canonique et la couverture des Decision Logs sources."""
+    erreurs: list[str] = []
+    avertissements: list[str] = []
+
+    if not chemin_registre.exists():
+        return [f"Registre de décisions absent : {chemin_registre}"], avertissements
+
+    contenu = chemin_registre.read_text(encoding="utf-8")
+    lignes = contenu.splitlines()
+    entetes: list[int] = []
+    for index, ligne in enumerate(lignes):
+        colonnes = _colonnes_decision(ligne)
+        if len(colonnes) >= 7 and colonnes[0] == "ID" and "Décision" in colonnes:
+            entetes.append(index)
+    if not entetes:
+        return [
+            "Registre de décisions : en-tête canonique "
+            "ID | Date | Statut | Décision | Conséquence technique | "
+            "Documents impactés | Ticket backlog introuvable"
+        ], avertissements
+
+    index_table = entetes[0]
+    identifiants: list[str] = []
+    for ligne in lignes[index_table + 2 :]:
+        colonnes = _colonnes_decision(ligne)
+        if len(colonnes) < 7 or not colonnes[0].startswith("DL-"):
+            if ligne.strip() and not ligne.lstrip().startswith("|"):
+                break
+            continue
+        identifiant = colonnes[0]
+        if identifiant in identifiants:
+            erreurs.append(f"Registre de décisions : identifiant dupliqué '{identifiant}'")
+        identifiants.append(identifiant)
+        if not all(colonnes[:7]):
+            erreurs.append(f"Registre de décisions : ligne '{identifiant}' incomplète")
+
+    if len(identifiants) < minimum_decisions:
+        erreurs.append(
+            f"Registre de décisions : {len(identifiants)} décisions, "
+            f"{minimum_decisions} décisions attendues"
+        )
+
+    for chemin_source in chemins_logs_sources:
+        if not chemin_source.exists():
+            erreurs.append(f"Decision Log source absent : {chemin_source}")
+            continue
+        source = chemin_source.read_text(encoding="utf-8")
+        ids_source = {
+            match.group(1)
+            for match in DECISION_ROW_PATTERN.finditer(source)
+            if match.group(1) != "DL-TE"
+        }
+        manquants = sorted(ids_source - set(identifiants))
+        if manquants:
+            erreurs.append(
+                f"Registre de décisions : {chemin_source.name} contient "
+                f"des décisions absentes du registre canonique : {', '.join(manquants)}"
+            )
+
+    return erreurs, avertissements
+
+def verifier_preuves_tickets(
+    chemin_manifeste: Path,
+    racine: Path,
+    tickets_attendus: dict[str, object] | None = None,
+) -> tuple[list[str], list[str]]:
+    """Vérifie la couverture et la cohérence du manifeste de preuves."""
+    erreurs: list[str] = []
+    avertissements: list[str] = []
+
+    if not chemin_manifeste.exists():
+        return [f"Manifeste de preuves absent : {chemin_manifeste}"], avertissements
+
+    try:
+        donnees = json.loads(chemin_manifeste.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as erreur:
+        return [f"Manifeste de preuves illisible : {erreur}"], avertissements
+
+    entrees = donnees.get("tickets")
+    if not isinstance(entrees, list):
+        return ["Manifeste de preuves : champ 'tickets' attendu sous forme de liste"], avertissements
+
+    if tickets_attendus is None:
+        tickets_attendus = {ticket.id: ticket for ticket in TICKETS}
+    ids_vus: set[str] = set()
+    for entree in entrees:
+        if not isinstance(entree, dict):
+            erreurs.append("Manifeste de preuves : chaque entrée doit être un objet")
+            continue
+        identifiant = entree.get("id")
+        if not isinstance(identifiant, str) or identifiant not in tickets_attendus:
+            erreurs.append(f"Manifeste de preuves : ticket inconnu '{identifiant}'")
+            continue
+        if identifiant in ids_vus:
+            erreurs.append(f"Manifeste de preuves : ticket dupliqué '{identifiant}'")
+        ids_vus.add(identifiant)
+
+        ticket = tickets_attendus[identifiant]
+        statut = entree.get("status")
+        if statut != ticket.status:
+            erreurs.append(
+                f"Manifeste de preuves : {identifiant} statut '{statut}' "
+                f"divergent de tickets_data.py '{ticket.status}'"
+            )
+
+        commits = entree.get("commits")
+        rapport = entree.get("closure_report")
+        if ticket.status == "Terminé":
+            if not isinstance(commits, list) or not commits:
+                erreurs.append(
+                    f"Manifeste de preuves : {identifiant} terminé sans commit de preuve"
+                )
+            if not isinstance(rapport, str) or not rapport:
+                erreurs.append(
+                    f"Manifeste de preuves : {identifiant} terminé sans rapport de clôture"
+                )
+            elif not (racine / rapport).is_file():
+                erreurs.append(
+                    f"Manifeste de preuves : {identifiant} rapport de clôture absent : {rapport}"
+                )
+        elif rapport is not None:
+            erreurs.append(
+                f"Manifeste de preuves : {identifiant} non terminé avec rapport de clôture"
+            )
+
+    manquants = sorted(set(tickets_attendus) - ids_vus)
+    if manquants:
+        erreurs.append(
+            f"Manifeste de preuves : {len(manquants)} tickets sans entrée : "
+            f"{', '.join(manquants)}"
+        )
+
+    return erreurs, avertissements
+
+
 def main() -> int:
     errors = []
     warnings = []
@@ -304,7 +456,7 @@ def main() -> int:
         by_lot_count[t.lot] = by_lot_count.get(t.lot, 0) + 1
         by_lot_sp[t.lot] = by_lot_sp.get(t.lot, 0) + t.sp
 
-    backlog_path = Path("docs/BACKLOG_TAKT.md")
+    backlog_path = RACINE / "docs/BACKLOG_TAKT.md"
     if backlog_path.exists():
         contenu = backlog_path.read_text(encoding="utf-8")
         lot_re = re.compile(
@@ -366,7 +518,33 @@ def main() -> int:
     errors.extend(decompte_errors)
     warnings.extend(decompte_warnings)
 
-    # 6. Générer matrice traçabilité
+    # 6. Registre canonique et Decision Logs sources
+    decision_errors, decision_warnings = verifier_decisions(
+        RACINE / "docs/DECISIONS.md",
+        [
+            RACINE / "docs/SF_TAKT.md",
+            RACINE / "docs/ST_TAKT.md",
+            RACINE / "docs/WORKFLOW_METIER.md",
+            RACINE / "docs/UI_DESIGN_TOKENS.md",
+            RACINE / "docs/UI_FRONTEND_SPECS.md",
+            RACINE / "docs/UI_INTERACTIONS.md",
+            RACINE / "docs/UI_USER_FLOWS.md",
+            RACINE / "docs/UI_WIREFRAMES.md",
+            RACINE / "docs/UI_ARBORESCENCE.md",
+        ],
+    )
+    errors.extend(decision_errors)
+    warnings.extend(decision_warnings)
+
+    # 7. Manifeste de preuves contrôlé pour chaque ticket
+    evidence_errors, evidence_warnings = verifier_preuves_tickets(
+        RACINE / "docs/ticket_evidence.json",
+        RACINE,
+    )
+    errors.extend(evidence_errors)
+    warnings.extend(evidence_warnings)
+
+    # 8. Générer matrice traçabilité
     trace_md = "# Matrice Traçabilité Exigence ↔ Ticket\n\n"
     trace_md += "| Exigence | Tickets couvrants |\n|----------|-------------------|\n"
     for ex in sorted(all_exigences):

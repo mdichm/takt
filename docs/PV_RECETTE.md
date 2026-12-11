@@ -113,7 +113,7 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 | 100 % branches services critiques (auth, workflow, conflict, bail, generation) | ⚠️ PARTIEL | workflow et generation partiellement couverts |
 | Seed de référence réinjecté avant chaque scénario | ✅ | `prisma db seed` idempotent, réinjecté |
 | Captures à chaque étape | ✅ (artefacts CI) | `dist/recette/captures/` (Playwright, produit par le job E2E) |
-| Rapport JSON d'exécution | ✅ (artefact CI) | `dist/recette/rapport-recette.json` (produit par le job E2E) |
+| Rapport JSON d'exécution | ✅ (artefact CI) | `apps/frontend/test-results/recette-metier.json` (artifact `playwright-report-json`) |
 
 
 ---
@@ -123,7 +123,9 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 | Élément | Chemin |
 |---------|--------|
 | Captures d'écran (12 parcours × étapes) | `dist/recette/captures/*.png` (artefacts CI du job E2E) |
-| Rapport d'exécution Playwright | `dist/recette/rapport-recette.json` (artefact CI du job E2E) |
+| Rapport d'exécution Playwright JSON | `apps/frontend/test-results/recette-metier.json` (artifact CI `playwright-report-json`) |
+| Rapport d'exécution Playwright HTML | `apps/frontend/playwright-report/` (artifact CI `playwright-report-html`) |
+| Traces Playwright en cas d'échec | `apps/frontend/test-results/**/trace.zip` (artifact CI `playwright-traces`) |
 | Logs de l'environnement | `/tmp/recette-env.log` |
 | Script d'environnement | `scripts/recette-metier.sh` |
 | Spec de recette | `apps/frontend/e2e/recette-metier.spec.ts` |
@@ -132,7 +134,9 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 
 ## 7. Verdict de recette
 
-**Verdict technique** : **RECETTE VALIDÉE** — connexion navigateur rétablie et **12/12 parcours UF-* validés** en navigateur réel (stack Docker seedée).
+**Verdict technique automatisé** : **12/12 parcours UF-* validés** en navigateur réel sur la stack Docker seedée.
+
+**Verdict de recette métier** : **EN ATTENTE** — la recette automatisée est concluante, mais la recette manuelle avec la MOA, la remise du guide utilisateur et les signatures MOA + Tech Lead ne sont pas encore réalisées. `TAKT-L11-05` reste donc `En cours` et ne vaut pas clôture du jalon de recette.
 
 Le verdict précédent (« 12/12 parcours validés, 0 bloqué ») était surestimé : les parcours `recette-metier.spec.ts` étaient **silencieusement skippés** en CI (`SEED_DEMO_PASSWORD` non transmis au job `e2e`), et la connexion depuis le navigateur était en échec (REC-08). Depuis TAKT-L14-11, les 12 parcours sont réellement exécutés contre une stack seedée. TAKT-L14-12 a supprimé la dernière anomalie bloquante (REC-09) : les 12 parcours sont désormais verts.
 
@@ -150,7 +154,7 @@ Anomalie ouverte :
 
 ### 7.1 Recommandation
 
-La promotion en production peut être engagée : REC-09 est résolue, les 12 parcours métier sont validés en navigateur réel et REC-10 est résolu. La promotion reste subordonnée à la signature du PV par la MOA et le Tech Lead.
+La promotion en production ne peut pas être déclarée acquise à ce stade. REC-09 et REC-10 sont résolues et les 12 parcours métier sont validés techniquement en navigateur réel. La clôture de `TAKT-L11-05` et la promotion restent subordonnées à la recette manuelle, à la remise du guide utilisateur et à la signature du PV par la MOA et le Tech Lead.
 
 ---
 

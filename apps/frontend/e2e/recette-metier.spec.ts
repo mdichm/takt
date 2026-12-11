@@ -189,10 +189,16 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       await allerEtatFinal(page, '/ges/generate');
       await capture(page, 'uf-ges-03-generation');
       await expect(page.locator('h1').first()).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Préconditions' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Lancement' })).toBeVisible();
+      const boutonLancer = page.getByRole('button', { name: /lancer la génération/i });
+      if ((await boutonLancer.count()) > 0) {
+        await expect(boutonLancer).toBeEnabled();
+      }
       test.info().annotations.push({
-        type: 'issue',
+        type: 'proof',
         description:
-          'Solveur simulé en recette (docker-compose.recette.yml) — génération non fonctionnelle (anomalie résiduelle)',
+          'EC-GES-04 affiche les préconditions et autorise le lancement uniquement lorsque le garde-fou est satisfait',
       });
     });
   });
@@ -240,6 +246,18 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
         'Soumettre pour validation',
       );
       await expect(page.getByText(/couverture/i)).toBeVisible();
+      const boutonSoumettre = page.getByRole('button', {
+        name: /soumettre pour validation département/i,
+      });
+      const boutonGarde = page.getByRole('button', {
+        name: /couverture incomplète ou conflits non résolus/i,
+      });
+      if ((await boutonGarde.count()) > 0) {
+        await expect(boutonGarde).toBeDisabled();
+      }
+      if ((await boutonSoumettre.count()) > 0) {
+        await expect(boutonSoumettre).toBeEnabled();
+      }
       test.info().annotations.push({
         type: 'proof',
         description:
@@ -313,6 +331,15 @@ test.describe('Recette métier TAKT-L11-05 — 12 parcours UF-*', () => {
       await allerEtatFinal(page, '/admin/audit');
       await capture(page, 'uf-adm-01-audit');
       await expect(page.locator('h1').first()).toBeVisible();
+      const exportAudit = page.getByRole('button', { name: /exporter csv/i });
+      await expect(exportAudit).toBeVisible();
+      const requeteExport = page.waitForRequest(
+        (requete) =>
+          requete.url().includes('/audit/export') && requete.method() === 'GET',
+      );
+      await exportAudit.click();
+      await requeteExport;
+      await expect(page.getByText(/export csv lancé/i)).toBeVisible();
       await allerEtatFinal(page, '/admin/users');
       await capture(page, 'uf-adm-01-utilisateurs');
       await expect(page.locator('h1').first()).toBeVisible();

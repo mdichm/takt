@@ -1,4 +1,6 @@
-# Clôture du ticket TAKT-L11-05
+# Rapport de livraison du ticket TAKT-L11-05
+
+> **Statut actuel : En cours.** Ce document conserve l’historique de la première livraison technique ; il ne constitue plus une preuve de clôture. La validation automatisée des 12 parcours est concluante, mais la recette manuelle, la remise du guide et les signatures MOA + Tech Lead restent à effectuer.
 
 **Ticket** : TAKT-L11-05 — Exécuter la recette métier complète et signer le PV  
 **SP** : 8  
@@ -6,7 +8,7 @@
 **Dépendances** : TAKT-L11-04 ✓  
 **Branche** : `feat/TAKT-L11-05-recette-metier-pv`  
 **PR** : #122 (draft → ready → merge squash develop)  
-**Date de clôture** : 01/12/2026
+**Date de première livraison technique** : 01/12/2026
 
 ---
 

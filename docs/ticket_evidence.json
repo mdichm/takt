@@ -1,0 +1,1199 @@
+{
+  "tickets": [
+    {
+      "id": "TAKT-L00-01",
+      "status": "Terminé",
+      "commits": [
+        "5e0a208affc24f210641d04eda6390d32414133c"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L00-01.md"
+    },
+    {
+      "id": "TAKT-L00-02",
+      "status": "Terminé",
+      "commits": [
+        "5e0a208affc24f210641d04eda6390d32414133c"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L00-02.md"
+    },
+    {
+      "id": "TAKT-L00-03",
+      "status": "Terminé",
+      "commits": [
+        "5e0a208affc24f210641d04eda6390d32414133c"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L00-03.md"
+    },
+    {
+      "id": "TAKT-L00-04",
+      "status": "Terminé",
+      "commits": [
+        "5e0a208affc24f210641d04eda6390d32414133c"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L00-04.md"
+    },
+    {
+      "id": "TAKT-L00-05",
+      "status": "En cours",
+      "commits": [],
+      "commit_evidence_level": "sans preuve de clôture",
+      "closure_report": null
+    },
+    {
+      "id": "TAKT-L00-06",
+      "status": "Terminé",
+      "commits": [
+        "391b059857b95f6e2da79c91927a3e8f3921b9d9"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L00-06.md"
+    },
+    {
+      "id": "TAKT-L01-01",
+      "status": "Terminé",
+      "commits": [
+        "dcffe1ac88d14b547558349de68c88b0c5287a6d",
+        "913b97d0fda8a48b2e85d867a4a459428f5ffa22"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L01-01.md"
+    },
+    {
+      "id": "TAKT-L01-02",
+      "status": "Terminé",
+      "commits": [
+        "97e45f3ca56666a1ac2654725b81f2b039e05725",
+        "bb4a05702456113427d7f1af894f969434cbd056",
+        "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L01-02.md"
+    },
+    {
+      "id": "TAKT-L01-03",
+      "status": "Terminé",
+      "commits": [
+        "97e45f3ca56666a1ac2654725b81f2b039e05725",
+        "bb4a05702456113427d7f1af894f969434cbd056",
+        "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L01-03.md"
+    },
+    {
+      "id": "TAKT-L01-04",
+      "status": "Terminé",
+      "commits": [
+        "97e45f3ca56666a1ac2654725b81f2b039e05725",
+        "bb4a05702456113427d7f1af894f969434cbd056",
+        "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L01-04.md"
+    },
+    {
+      "id": "TAKT-L01-05",
+      "status": "Terminé",
+      "commits": [
+        "97e45f3ca56666a1ac2654725b81f2b039e05725",
+        "bb4a05702456113427d7f1af894f969434cbd056",
+        "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L01-05.md"
+    },
+    {
+      "id": "TAKT-L01-06",
+      "status": "Terminé",
+      "commits": [
+        "97e45f3ca56666a1ac2654725b81f2b039e05725",
+        "bb4a05702456113427d7f1af894f969434cbd056",
+        "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L01-06.md"
+    },
+    {
+      "id": "TAKT-L01-07",
+      "status": "Terminé",
+      "commits": [
+        "97e45f3ca56666a1ac2654725b81f2b039e05725",
+        "bb4a05702456113427d7f1af894f969434cbd056",
+        "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L01-07.md"
+    },
+    {
+      "id": "TAKT-L02-01",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L02-01.md"
+    },
+    {
+      "id": "TAKT-L02-02",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L02-02.md"
+    },
+    {
+      "id": "TAKT-L02-03",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L02-03.md"
+    },
+    {
+      "id": "TAKT-L02-04",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L02-04.md"
+    },
+    {
+      "id": "TAKT-L02-05",
+      "status": "Terminé",
+      "commits": [
+        "5e0a208affc24f210641d04eda6390d32414133c"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L02-05.md"
+    },
+    {
+      "id": "TAKT-L02-06",
+      "status": "Terminé",
+      "commits": [
+        "5e0a208affc24f210641d04eda6390d32414133c"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L02-06.md"
+    },
+    {
+      "id": "TAKT-L03-01",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L03-01.md"
+    },
+    {
+      "id": "TAKT-L03-02",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L03-02.md"
+    },
+    {
+      "id": "TAKT-L03-03",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L03-03.md"
+    },
+    {
+      "id": "TAKT-L03-04",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L03-04.md"
+    },
+    {
+      "id": "TAKT-L03-05",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L03-05.md"
+    },
+    {
+      "id": "TAKT-L03-06",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L03-06.md"
+    },
+    {
+      "id": "TAKT-L03-07",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L03-07.md"
+    },
+    {
+      "id": "TAKT-L04-01",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L04-01.md"
+    },
+    {
+      "id": "TAKT-L04-02",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L04-02.md"
+    },
+    {
+      "id": "TAKT-L04-03",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L04-03.md"
+    },
+    {
+      "id": "TAKT-L04-04",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L04-04.md"
+    },
+    {
+      "id": "TAKT-L04-05",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L04-05.md"
+    },
+    {
+      "id": "TAKT-L04-06",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L04-06.md"
+    },
+    {
+      "id": "TAKT-L04-07",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L04-07.md"
+    },
+    {
+      "id": "TAKT-L04-08",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L04-08.md"
+    },
+    {
+      "id": "TAKT-L05-01",
+      "status": "Terminé",
+      "commits": [
+        "4ab73e84bf046717529a0eb41639c8e4a97d73c9",
+        "4e60492e962eaa0fcfdce0a04ff9217207b2b730"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L05-01.md"
+    },
+    {
+      "id": "TAKT-L05-02",
+      "status": "Terminé",
+      "commits": [
+        "4ab73e84bf046717529a0eb41639c8e4a97d73c9",
+        "528f379a8b5666b7be334217037797a17dbc696d"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L05-02.md"
+    },
+    {
+      "id": "TAKT-L05-03",
+      "status": "Terminé",
+      "commits": [
+        "4ab73e84bf046717529a0eb41639c8e4a97d73c9",
+        "5e13198e31eee88aa849e25790fcd87d38e5ae5c"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L05-03.md"
+    },
+    {
+      "id": "TAKT-L05-04",
+      "status": "Terminé",
+      "commits": [
+        "4ab73e84bf046717529a0eb41639c8e4a97d73c9",
+        "127311c0a266aa2216f57cf34d2d116dc12f8818",
+        "363a5b43c3b789c67d33c6274432226af706f767",
+        "a6f92e39f959b1cb4a1579ae4d848172f1f584ea",
+        "1057676779d6f88fba7d9b9aec1a47568fd4a097"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L05-04.md"
+    },
+    {
+      "id": "TAKT-L05-05",
+      "status": "Terminé",
+      "commits": [
+        "4ab73e84bf046717529a0eb41639c8e4a97d73c9",
+        "2caf6aaf72de88cb5abdf573d2c44042e5f91d00"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L05-05.md"
+    },
+    {
+      "id": "TAKT-L05-06",
+      "status": "Terminé",
+      "commits": [
+        "4ab73e84bf046717529a0eb41639c8e4a97d73c9",
+        "33d9a42be271d2e02e965c20818947373eb23d7d",
+        "267d767537946f0259294cb0f9ea3d16b296671b"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L05-06.md"
+    },
+    {
+      "id": "TAKT-L06-01",
+      "status": "Terminé",
+      "commits": [
+        "ea99a2343f6bc9343ed4b88b80f5e1211db56ca6"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-01.md"
+    },
+    {
+      "id": "TAKT-L06-02",
+      "status": "Terminé",
+      "commits": [
+        "3ad5d164135c92f38ae086b08d14303f28042fc1",
+        "e752cec0689680fc17218f6b7e4b9685df29acca",
+        "2caf6aaf72de88cb5abdf573d2c44042e5f91d00"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-02.md"
+    },
+    {
+      "id": "TAKT-L06-03",
+      "status": "Terminé",
+      "commits": [
+        "39a1626a1b4968430042dc190cbd5196c80d10c0"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-03.md"
+    },
+    {
+      "id": "TAKT-L06-04",
+      "status": "Terminé",
+      "commits": [
+        "ea389f5fd902f91759bf9a86ad9c8792f996dbf9"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-04.md"
+    },
+    {
+      "id": "TAKT-L06-05",
+      "status": "Terminé",
+      "commits": [
+        "abdb92048cc3d2b041ca4ac230a1ea0146a656c0"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-05.md"
+    },
+    {
+      "id": "TAKT-L06-06",
+      "status": "Terminé",
+      "commits": [
+        "b85fcecb1d40df88744ee3607e3860b2b6c18b7d"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-06.md"
+    },
+    {
+      "id": "TAKT-L06-07",
+      "status": "Terminé",
+      "commits": [
+        "a1b5b696a274e513d28206b92a2f4494e9140c19",
+        "31700f119ccba3a4934864d52ce3acfc54cc2edd",
+        "d1f758433b76f16198981006b3c78a608fd78dc2"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-07.md"
+    },
+    {
+      "id": "TAKT-L06-08",
+      "status": "Terminé",
+      "commits": [
+        "14d19adb410bc7deaa64202e7e425e753b3455f4"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-08.md"
+    },
+    {
+      "id": "TAKT-L06-09",
+      "status": "Terminé",
+      "commits": [
+        "b0e81fc8a6035cb9e2b7618344f04523935047a0",
+        "31b698b6c61907a6af82ba02b8201d26193a9358"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-09.md"
+    },
+    {
+      "id": "TAKT-L06-10",
+      "status": "Terminé",
+      "commits": [
+        "4ab73e84bf046717529a0eb41639c8e4a97d73c9",
+        "1f27e4c44602c01d379daf3fb8ee056db2dcd828"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-10.md"
+    },
+    {
+      "id": "TAKT-L06-11",
+      "status": "Terminé",
+      "commits": [
+        "a27604a921d3154c53b222984f38ecb608ce176f",
+        "e968fbc97ce6137b9742504dbfa91977ab83cf31",
+        "0665547014c9b5935bb6143b38a97e4736338d05"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L06-11.md"
+    },
+    {
+      "id": "TAKT-L07-01",
+      "status": "Terminé",
+      "commits": [
+        "eceb56857d98e0a027ae8d41613414c7fb7257ff"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L07-01.md"
+    },
+    {
+      "id": "TAKT-L07-02",
+      "status": "Terminé",
+      "commits": [
+        "4ee7925b0333a5dc1d31364f5df7d118d5945b45"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L07-02.md"
+    },
+    {
+      "id": "TAKT-L07-03",
+      "status": "Terminé",
+      "commits": [
+        "4c0514938b065b1b81e4f6c24b61bcb5dbe10948"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L07-03.md"
+    },
+    {
+      "id": "TAKT-L07-04",
+      "status": "Terminé",
+      "commits": [
+        "854e3b437343378e3e27ea248e711d0f5511494c",
+        "543a1df82da8bee7bb81feb9674fa7aa57ad96fb"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L07-04.md"
+    },
+    {
+      "id": "TAKT-L07-05",
+      "status": "Terminé",
+      "commits": [
+        "2ef0201bae3663687524f6e5053bd15dac204441",
+        "b94162989598def5dc6bd80d20469b4fb378081b"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L07-05.md"
+    },
+    {
+      "id": "TAKT-L07-06",
+      "status": "Terminé",
+      "commits": [
+        "e063cd2080f7efd9394683e569c3461dec9e4755"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L07-06.md"
+    },
+    {
+      "id": "TAKT-L07-07",
+      "status": "Terminé",
+      "commits": [
+        "ee61021f74b316013abfa8220ea0ba574052c5e6"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L07-07.md"
+    },
+    {
+      "id": "TAKT-L08-01",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L08-01.md"
+    },
+    {
+      "id": "TAKT-L08-02",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L08-02.md"
+    },
+    {
+      "id": "TAKT-L08-03",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L08-03.md"
+    },
+    {
+      "id": "TAKT-L08-04",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L08-04.md"
+    },
+    {
+      "id": "TAKT-L08-05",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L08-05.md"
+    },
+    {
+      "id": "TAKT-L08-06",
+      "status": "Terminé",
+      "commits": [
+        "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L08-06.md"
+    },
+    {
+      "id": "TAKT-L08-07",
+      "status": "Terminé",
+      "commits": [
+        "4ab73e84bf046717529a0eb41639c8e4a97d73c9"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L08-07.md"
+    },
+    {
+      "id": "TAKT-L09-01",
+      "status": "Terminé",
+      "commits": [
+        "03cf34464e29dccff3e3868f78cce7db2a9d40c5"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-01.md"
+    },
+    {
+      "id": "TAKT-L09-02",
+      "status": "Terminé",
+      "commits": [
+        "ed8c80a714435e2c95a85c612dc71a0be8f0ea5c"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-02.md"
+    },
+    {
+      "id": "TAKT-L09-03",
+      "status": "Terminé",
+      "commits": [
+        "47643e218f6e4b967fa6939221a2c27231e2c5f7",
+        "f97e293a017d8c8405c4b08555dfe81427d29360"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-03.md"
+    },
+    {
+      "id": "TAKT-L09-04",
+      "status": "Terminé",
+      "commits": [
+        "698b920c76994fc701e293fa4d6f30b210071f96"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-04.md"
+    },
+    {
+      "id": "TAKT-L09-05",
+      "status": "Terminé",
+      "commits": [
+        "439f7875f45627a2781be327190a7204d0fd7d37"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-05.md"
+    },
+    {
+      "id": "TAKT-L09-06",
+      "status": "Terminé",
+      "commits": [
+        "47643e218f6e4b967fa6939221a2c27231e2c5f7",
+        "6565e1ee1e280bb9164fdec95fd468678a523bf7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-06.md"
+    },
+    {
+      "id": "TAKT-L09-07",
+      "status": "Terminé",
+      "commits": [
+        "673a8affab677e9b8a8187ed79ae6eaec97a77c4"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-07.md"
+    },
+    {
+      "id": "TAKT-L09-08",
+      "status": "Terminé",
+      "commits": [
+        "d8fc934b8d5cbaa2885dd2aaa877104996bab4a1"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-08.md"
+    },
+    {
+      "id": "TAKT-L09-09",
+      "status": "Terminé",
+      "commits": [
+        "47a1ea14053f3de6dc149bc89b0e2ff607032e19"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-09.md"
+    },
+    {
+      "id": "TAKT-L09-10",
+      "status": "Terminé",
+      "commits": [
+        "87d4eeca42a251dd4a02fcdcfeed7f7c7de686e5"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-10.md"
+    },
+    {
+      "id": "TAKT-L09-11",
+      "status": "Terminé",
+      "commits": [
+        "4112a9c75775ae5e3ff3568152f14c13bd9232d7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-11.md"
+    },
+    {
+      "id": "TAKT-L09-12",
+      "status": "Terminé",
+      "commits": [
+        "ecc3f8ad51e31f6bb82ec925db8cbf77d6c8d09f"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-12.md"
+    },
+    {
+      "id": "TAKT-L09-13",
+      "status": "Terminé",
+      "commits": [
+        "d9e5053fa92074e37343152a86e89bfa9b2e62d7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L09-13.md"
+    },
+    {
+      "id": "TAKT-L10-01",
+      "status": "Terminé",
+      "commits": [
+        "1f0d16a41ca548f570714d36b493f9e0079bb592"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L10-01.md"
+    },
+    {
+      "id": "TAKT-L10-02",
+      "status": "Terminé",
+      "commits": [
+        "63471159c142cbd6ac246be2cf1b151bb52e2341"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L10-02.md"
+    },
+    {
+      "id": "TAKT-L10-03",
+      "status": "Terminé",
+      "commits": [
+        "b8e76f080055cf5203654bdb460e4efddd48cefd",
+        "63471159c142cbd6ac246be2cf1b151bb52e2341"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L10-03.md"
+    },
+    {
+      "id": "TAKT-L10-04",
+      "status": "Terminé",
+      "commits": [
+        "d3d9ccd1c03bd153d6183d1edf09797bcd952fb4"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L10-04.md"
+    },
+    {
+      "id": "TAKT-L10-05",
+      "status": "Terminé",
+      "commits": [
+        "476c853b604af62cf3079271dee852f460d5a99b"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L10-05.md"
+    },
+    {
+      "id": "TAKT-L10-06",
+      "status": "Terminé",
+      "commits": [
+        "5d22578d688c4258ab63c34480e1d898c9058cff"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L10-06.md"
+    },
+    {
+      "id": "TAKT-L10-07",
+      "status": "Terminé",
+      "commits": [
+        "92e3e1b70bed618d19b334b72a6fa35dbe0f5d12"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L10-07.md"
+    },
+    {
+      "id": "TAKT-L11-01",
+      "status": "Terminé",
+      "commits": [
+        "99c2cd3393fc0d49d2212030bea561d68a895faa"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L11-01.md"
+    },
+    {
+      "id": "TAKT-L11-02",
+      "status": "Terminé",
+      "commits": [
+        "f7c92ae8aa576772e31ad5eb954e04f9e6524813",
+        "76970c1623bd8726a71624e0027e01a08ca96377",
+        "dfee849f64f7a4623c78fae6ed0ff96cf4400528"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/CLOTURE_TAKT-L11-02.md"
+    },
+    {
+      "id": "TAKT-L11-03",
+      "status": "Terminé",
+      "commits": [
+        "c51eb7c77f65320da48df368fd790504fb1dc712"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L11-03.md"
+    },
+    {
+      "id": "TAKT-L11-04",
+      "status": "Terminé",
+      "commits": [
+        "a0cf7b4ab9572a8d8f316483409c79b8cc8d435f",
+        "d34f154749c40c449c4b1e151c64e5f301580ed7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/CLOTURE_TAKT-L11-04.md"
+    },
+    {
+      "id": "TAKT-L11-05",
+      "status": "En cours",
+      "commits": [],
+      "commit_evidence_level": "sans preuve de clôture",
+      "closure_report": null
+    },
+    {
+      "id": "TAKT-L11-06",
+      "status": "Terminé",
+      "commits": [
+        "3667c68de2f67d65ea76870c5c972583ea43f30d"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L11-06.md"
+    },
+    {
+      "id": "TAKT-L11-07",
+      "status": "Terminé",
+      "commits": [
+        "8be40ee232c8c0102bc939e8495be602cf404594"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L11-07.md"
+    },
+    {
+      "id": "TAKT-L12-01",
+      "status": "Terminé",
+      "commits": [
+        "8be40ee232c8c0102bc939e8495be602cf404594",
+        "4c5f32ea0d0d92e10db6d70140b9f7df24b2c12b"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L12-01.md"
+    },
+    {
+      "id": "TAKT-L12-02",
+      "status": "Terminé",
+      "commits": [
+        "9a1057994bc65a2b34243cd62c90c9a616726af8"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L12-02.md"
+    },
+    {
+      "id": "TAKT-L12-03",
+      "status": "Terminé",
+      "commits": [
+        "4c5f32ea0d0d92e10db6d70140b9f7df24b2c12b"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L12-03.md"
+    },
+    {
+      "id": "TAKT-L12-04",
+      "status": "Terminé",
+      "commits": [
+        "4c5f32ea0d0d92e10db6d70140b9f7df24b2c12b"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L12-04.md"
+    },
+    {
+      "id": "TAKT-L12-05",
+      "status": "Terminé",
+      "commits": [
+        "79b24995e64fb9f8e8a00e420669111612f8da37"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L12-05.md"
+    },
+    {
+      "id": "TAKT-L12-06",
+      "status": "Terminé",
+      "commits": [
+        "8be40ee232c8c0102bc939e8495be602cf404594"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L12-06.md"
+    },
+    {
+      "id": "TAKT-L12-07",
+      "status": "Terminé",
+      "commits": [
+        "8be40ee232c8c0102bc939e8495be602cf404594"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L12-07.md"
+    },
+    {
+      "id": "TAKT-L12-08",
+      "status": "Terminé",
+      "commits": [
+        "8be40ee232c8c0102bc939e8495be602cf404594"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L12-08.md"
+    },
+    {
+      "id": "TAKT-L12-09",
+      "status": "Terminé",
+      "commits": [
+        "8be40ee232c8c0102bc939e8495be602cf404594"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L12-09.md"
+    },
+    {
+      "id": "TAKT-L12-10",
+      "status": "Terminé",
+      "commits": [
+        "8be40ee232c8c0102bc939e8495be602cf404594"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L12-10.md"
+    },
+    {
+      "id": "TAKT-L12-11",
+      "status": "Terminé",
+      "commits": [
+        "3a81ce96a6c9004c0659476a3e2c1ef969853d5c",
+        "8be40ee232c8c0102bc939e8495be602cf404594"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L12-11.md"
+    },
+    {
+      "id": "TAKT-L12-12",
+      "status": "Terminé",
+      "commits": [
+        "aeacc06ed8585b43672b7bf40f82c883f2cae138",
+        "5ebcd7fb328456b7a5c724f1d75de3af4f60c50b"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L12-12.md"
+    },
+    {
+      "id": "TAKT-L13-01",
+      "status": "Terminé",
+      "commits": [
+        "9ebc7352929bc4371a6bece7e9fcad24af6bdc07",
+        "8fc0837ee99655ba875adf0b16798ae51f0c876d",
+        "29be413dea4f09f4587db6e206539be1c73f0aad"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L13-01.md"
+    },
+    {
+      "id": "TAKT-L13-02",
+      "status": "Terminé",
+      "commits": [
+        "9ebc7352929bc4371a6bece7e9fcad24af6bdc07",
+        "2a7699ae67430b361f66ae544eed7dc8088d98b9",
+        "29be413dea4f09f4587db6e206539be1c73f0aad"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L13-02.md"
+    },
+    {
+      "id": "TAKT-L13-03",
+      "status": "Terminé",
+      "commits": [
+        "9ebc7352929bc4371a6bece7e9fcad24af6bdc07"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L13-03.md"
+    },
+    {
+      "id": "TAKT-L14-01",
+      "status": "Terminé",
+      "commits": [
+        "5d52f3293cc94077293cbf4a692eef6e536758b6"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-01.md"
+    },
+    {
+      "id": "TAKT-L14-02",
+      "status": "Terminé",
+      "commits": [
+        "5d52f3293cc94077293cbf4a692eef6e536758b6"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L14-02.md"
+    },
+    {
+      "id": "TAKT-L14-03",
+      "status": "Terminé",
+      "commits": [
+        "966b1e8015fc146803e29f7ced2a318a479bb33b"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-03.md"
+    },
+    {
+      "id": "TAKT-L14-04",
+      "status": "Terminé",
+      "commits": [
+        "f05ee3d07db79c0b5a0efeea069b368e77ea0b22",
+        "7b23ddf7389a74614f4d3ce1c8b7a58087d53442"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-04.md"
+    },
+    {
+      "id": "TAKT-L14-05",
+      "status": "Terminé",
+      "commits": [
+        "29259431202b1d50e6253d9ef5952f49ca23ab7f"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-05.md"
+    },
+    {
+      "id": "TAKT-L14-06",
+      "status": "Terminé",
+      "commits": [
+        "5d52f3293cc94077293cbf4a692eef6e536758b6"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L14-06.md"
+    },
+    {
+      "id": "TAKT-L14-07",
+      "status": "Terminé",
+      "commits": [
+        "26d3d0bc7833744da66bda907b99048a6246558a"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-07.md"
+    },
+    {
+      "id": "TAKT-L14-08",
+      "status": "Terminé",
+      "commits": [
+        "7f1cea6eb48d4115cf02488de97f904da0a8a0ba",
+        "fc93940d4bd68d513656fb3472f3bff9ade1261f"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-08.md"
+    },
+    {
+      "id": "TAKT-L14-09",
+      "status": "Terminé",
+      "commits": [
+        "710b0a4d59d39135a131f7fd411e5904000251fd",
+        "6047bee7d714fdb43c37d6e6cbcfc2a4e719d962"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-09.md"
+    },
+    {
+      "id": "TAKT-L14-10",
+      "status": "Terminé",
+      "commits": [
+        "7f1cea6eb48d4115cf02488de97f904da0a8a0ba"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-10.md"
+    },
+    {
+      "id": "TAKT-L14-11",
+      "status": "Terminé",
+      "commits": [
+        "3a81ce96a6c9004c0659476a3e2c1ef969853d5c"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-11.md"
+    },
+    {
+      "id": "TAKT-L14-12",
+      "status": "Terminé",
+      "commits": [
+        "b2dd5865328a7eb7d99a4fd29fa88cd589091695",
+        "3a81ce96a6c9004c0659476a3e2c1ef969853d5c"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-12.md"
+    },
+    {
+      "id": "TAKT-L14-13",
+      "status": "Terminé",
+      "commits": [
+        "0c9f995f7071bd74e2e8d778acff9532b730a417"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-13.md"
+    },
+    {
+      "id": "TAKT-L14-14",
+      "status": "Terminé",
+      "commits": [
+        "51a4c9351f103ff69ac55d1d2bb2ce7bebfa733a"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-14.md"
+    },
+    {
+      "id": "TAKT-L14-15",
+      "status": "Terminé",
+      "commits": [
+        "e9280e69bc073c3ebfcc654dcaba324334c2c333"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-15.md"
+    },
+    {
+      "id": "TAKT-L14-16",
+      "status": "Terminé",
+      "commits": [
+        "e65031145accda4d4538a549b8c236f40fe64607"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-16.md"
+    },
+    {
+      "id": "TAKT-L14-17",
+      "status": "Terminé",
+      "commits": [
+        "b4ba971fc7cfdf5d7332f11c43f5f309b268e1c7"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-17.md"
+    },
+    {
+      "id": "TAKT-L14-18",
+      "status": "Terminé",
+      "commits": [
+        "bb76af28992f05881caf593989ed212706a03414",
+        "2cbd79abbdfe5f12baefdda4617ff46506e4f725"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-18.md"
+    },
+    {
+      "id": "TAKT-L14-19",
+      "status": "Terminé",
+      "commits": [
+        "95ca9ce4149208a3e84e310c267e7abdfe5ec9ff"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L14-19.md"
+    },
+    {
+      "id": "TAKT-L15-01",
+      "status": "En cours",
+      "commits": [],
+      "commit_evidence_level": "sans preuve de clôture",
+      "closure_report": null
+    },
+    {
+      "id": "TAKT-L15-02",
+      "status": "À faire",
+      "commits": [],
+      "commit_evidence_level": "sans preuve de clôture",
+      "closure_report": null
+    }
+  ]
+}
