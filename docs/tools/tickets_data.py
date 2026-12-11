@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
 Source de vérité unique du backlog TAKT.
-Contient la liste complète des 122 tickets avec leurs métadonnées (L00-L11: 92, L12: 12, L13: 3, L14: 17).
+Contient la liste complète des 126 tickets avec leurs métadonnées (L00: 6, L01: 7, L02: 6, L03: 7, L04: 8, L05: 6, L06: 11, L07: 7, L08: 7, L09: 13, L10: 7, L11: 7, L12: 12, L13: 3, L14: 19).
 Ne pas éditer les fichiers générés dans dist/ – modifier uniquement ce fichier.
 """
 from dataclasses import dataclass, asdict
@@ -1170,6 +1170,26 @@ TICKETS: List[Ticket] = [
             'apps/frontend/src/pages/SelecteurVersion.tsx',
             'apps/frontend/src/i18n/fr.ts',
             'apps/frontend/src/stores/useNotifications.ts',
+        ],
+    ),
+    Ticket(
+        id="TAKT-L14-19",
+        lot="L14",
+        titre="Aligner la documentation et verrouiller l'inventaire canonique des 29 écrans",
+        sp=3,
+        status="Terminé",
+        deps=['TAKT-L14-18'],
+        exigences=[
+            'GG-03', 'GG-13', 'EX-UI-01', 'UI_ARBORESCENCE §1',
+            'EC-COM-01', 'EC-COM-02', 'EC-COM-03',
+            'EC-ADM-01', 'EC-ADM-02', 'EC-ADM-03', 'EC-ADM-04',
+            'EC-GES-01', 'EC-GES-02', 'EC-GES-03', 'EC-GES-04', 'EC-GES-05',
+            'EC-GES-06', 'EC-GES-07', 'EC-GES-08', 'EC-GES-09', 'EC-GES-10',
+            'EC-GES-11', 'EC-GES-12',
+            'EC-RDEP-01', 'EC-RDEP-02', 'EC-RDEP-03', 'EC-RDEP-04', 'EC-RDEP-05',
+            'EC-DIR-01', 'EC-DIR-02', 'EC-DIR-03', 'EC-DIR-04', 'EC-DIR-05',
+            'docs/UI_ARBORESCENCE.md', 'docs/UI_WIREFRAMES.md',
+            'docs/UI_FRONTEND_SPECS.md', 'docs/tools/verifier_coherence.py',
         ],
     ),
 ]

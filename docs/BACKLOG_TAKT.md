@@ -92,22 +92,22 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 
 | Lot     | Intitulé                                            | Tickets | SP      | Phase | Jalon   | Dépendance    |
 | ------- | --------------------------------------------------- | ------- | ------- | ----- | ------- | ------------- |
-| **L00** | Arbitrage documentaire & registre de décision       | 5       | 13      | P0    | J10     | —             |
+| **L00** | Arbitrage documentaire & registre de décision       | 6       | 15      | P0    | J10     | —             |
 | **L01** | Fondation : monorepo, outillage, Git, CI/CD de base | 7       | 24      | P1    | J14     | L00           |
 | **L02** | Socle API : enveloppe, erreurs, contrats, SSE       | 6       | 27      | P1    | J14     | L01           |
 | **L03** | Authentification, utilisateurs, RBAC, audit         | 7       | 34      | P1    | J14     | L02           |
 | **L04** | Référentiels métier & import                        | 8       | 44      | P2    | J28     | L03           |
-| **L05** | Répartition pédagogique & charge horaire            | 6       | 34      | P3    | J42     | L04           |
-| **L06** | Versions, séances, conflits, bail, verrous          | 10      | 62      | P3    | J42     | L05           |
+| **L05** | Répartition pédagogique & charge horaire            | 6       | 37      | P3    | J42     | L04           |
+| **L06** | Versions, séances, conflits, bail, verrous          | 11      | 65      | P3    | J42     | L05           |
 | **L07** | Génération CP-SAT                                   | 7       | 47      | P4    | J56     | L06           |
 | **L08** | Socle frontend & design system                      | 7       | 38      | P2    | J28     | L02, L03      |
-| **L09** | Frontend métier : 26 écrans `EC-*`                  | 12      | 88      | P3/P4 | J42/J56 | L04→L07, L08  |
+| **L09** | Frontend métier : 29 écrans `EC-*`                  | 13      | 112     | P3/P4 | J42/J56 | L04→L07, L08  |
 | **L10** | Publication, exports, notifications                 | 7       | 44      | P4    | J56     | L06, L07, L09 |
 | **L11** | Qualité, exploitation, déploiement, recette         | 7       | 49      | P5    | J70     | L09, L10      |
 | **L12** | Sécurité, solveur CP-SAT et industrialisation       | 12      | 50      | P5    | J70     | L11           |
 | **L13** | Écrans gest manquants et cohérence documentaire     | 3       | 12      | P5    | J70     | L11           |
-| **L14** | Recette des 29 écrans et corrections d'anomalies     | 18      | 57      | P5    | J70     | L12, L13      |
-|         | **TOTAL**                                           | **125** | **655** |       |         |               |
+| **L14** | Recette des 29 écrans et corrections d'anomalies     | 19      | 60      | P5    | J70     | L12, L13      |
+|         | **TOTAL**                                           | **126** | **658** |       |         |               |
 
 ### 2.1 Répartition de la charge
 
@@ -122,7 +122,7 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 | L06 | 12,3 %   | 47,2 %  | **Lot le plus lourd** : cœur applicatif, 5 services critiques           |
 | L07 | 9,3 %    | 56,5 %  | Risque technique principal (performance du solveur)                     |
 | L08 | 7,5 %    | 64,1 %  | Socle frontend, parallélisable avec L04–L07                             |
-| L09 | 17,5 %   | 81,5 %  | **2e lot le plus lourd** : 26 écrans + grille drag&drop                 |
+| L09 | 17,0 %   | 81,0 %  | **2e lot le plus lourd** : 29 écrans + grille drag&drop                 |
 | L10 | 8,7 %    | 90,3 %  | Formats hétérogènes (XLSX/PDF/ICS), dépendance Chromium                 |
 | L11 | 9,7 %    | 100 %   | Industrialisation et recette                                            |
 
@@ -192,9 +192,9 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif :** Fixer le référentiel horaire (pas de temps, jours ouvrés, créneaux) et la liste définitive des écrans.
 - **Exigences :** `EX-PER-01`, `EX-REF-06`, `HC-STR-01` à `HC-STR-03`, `EX-UI-01`, `UI_ARBORESCENCE §1`.
 - **Périmètre :** `docs/SF_TAKT.md`, `docs/ST_TAKT.md`, `docs/UI_ARBORESCENCE.md`, `docs/UI_WIREFRAMES.md`, `docs/SPEC_CONTRAINTES_GENERATION.md`, `docs/UI_FRONTEND_SPECS.md`. **Hors périmètre :** maquettes.
-- **Livrables :** Règle unique : pas de temps **30 min, 24 créneaux/jour, lundi–samedi** (EX-REF-06 réécrit en « les créneaux sont définis par jour et ordre consécutif, subdivisés en pas de 30 min ») ; inventaire écran canonique = **26 écrans** (10 transversaux + 16 par rôle), avec table de correspondance `EC-* ↔ workflow` réconciliée ; `ST_TAKT §1.5` corrigé (« 29 écrans » → « 26 écrans »).
-- **Critères :** _Given_ le corpus conceptuel, _When_ on recherche le nombre d'écrans, _Then_ un seul nombre apparaît (26). _Given_ une liste de créneaux, _When_ on l'affiche, _Then_ chaque jour comporte des créneaux contigus de 30 min.
-- **DoD :** Zéro occurrence des valeurs contradictoires dans le corpus ; inventaire `EC-*` dédupliqué ; les references croisées (`UI_WIREFRAMES`, `UI_INTERACTIONS`, `UI_FRONTEND_SPECS`) pointent sur les 26 écrans.
+- **Livrables :** Règle unique : pas de temps **30 min, 24 créneaux/jour, lundi–samedi** (EX-REF-06 réécrit en « les créneaux sont définis par jour et ordre consécutif, subdivisés en pas de 30 min ») ; inventaire écran canonique historique de cet arbitrage = **26 écrans** (10 transversaux + 16 par rôle). Ce décompte a été supersédé par `TAKT-L14-19` : l'inventaire implémenté, documenté et recette contient **29 écrans** (3 transversaux + 4 admin + 12 gest + 5 rdep + 5 dir), avec table de correspondance `EC-* ↔ workflow` réconciliée.
+- **Critères :** _Given_ le corpus conceptuel, _When_ on recherche le nombre d'écrans, _Then_ un seul canon actuel apparaît (29, voir `TAKT-L14-19`). _Given_ une liste de créneaux, _When_ on l'affiche, _Then_ chaque jour comporte des créneaux contigus de 30 min.
+- **DoD :** Zéro occurrence des valeurs contradictoires actives dans le corpus ; inventaire `EC-*` dédupliqué ; les références croisées (`UI_WIREFRAMES`, `UI_INTERACTIONS`, `UI_FRONTEND_SPECS`) pointent sur les 29 écrans.
 - **Tests exigés :** revue documentaire (grep des valeurs contradictoires) — script de contrôle à proposer en annexe.
 - **SP :** 3 · **Dépend de :** — · **Bloque :** `TAKT-L04-02`, `TAKT-L08-05`, `TAKT-L09-01`.
 
@@ -857,9 +857,9 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif :** Garantir qu'un utilisateur n'accède qu'aux écrans de son rôle et de son périmètre.
 - **Exigences :** `RB-UI-01`, `RB-UI-02`, `EX-UI-01`, `UI_ARBORESCENCE §7`, `UI_FRONTEND_SPECS §5`.
 - **Périmètre :** `apps/frontend/src/app/router.tsx`, `apps/frontend/src/app/guards/**`, `apps/frontend/src/components/templates/Layout/**`, `apps/frontend/src/components/templates/Sidebar/**`, `apps/frontend/src/components/templates/Header/**`. **Hors périmètre :** les pages métier (L09).
-- **Livrables :** Routes lazy-loadées correspondant aux 26 écrans `EC-*` (structure de `UI_FRONTEND_SPECS §5`) ; `ProtectedRoute` (redirection 401 → `EC-COM-01`), `RoleGuard` (rôles autorisés par route, table issue de `UI_ARBORESCENCE`), `DepartmentGuard` (portée `rdep`) ; `Layout` avec `Sidebar` filtrée par rôle et `Header` (profil, notifications, déconnexion) ; redirection par défaut selon le rôle (`admin` → `EC-ADM-01`, `gest` → `EC-GES-01`, `rdep` → `EC-RDEP-01`, `dir` → `EC-DIR-01`) ; gestion des 404 et des erreurs (boundaries React) ; thème (Normal/Ramadan) appliqué via les tokens (L08-01) et switchable par l'utilisateur.
+- **Livrables :** Routes lazy-loadées correspondant aux 29 écrans `EC-*` (structure de `UI_FRONTEND_SPECS §5`) ; `ProtectedRoute` (redirection 401 → `EC-COM-01`), `RoleGuard` (rôles autorisés par route, table issue de `UI_ARBORESCENCE`), `DepartmentGuard` (portée `rdep`) ; `Layout` avec `Sidebar` filtrée par rôle et `Header` (profil, notifications, déconnexion) ; redirection par défaut selon le rôle (`admin` → `EC-ADM-01`, `gest` → `EC-GES-01`, `rdep` → `EC-RDEP-01`, `dir` → `EC-DIR-01`) ; gestion des 404 et des erreurs (boundaries React) ; thème (Normal/Ramadan) appliqué via les tokens (L08-01) et switchable par l'utilisateur.
 - **Critères :** _Given_ un `rdep` qui saisit l'URL d'un écran `admin`, _When_ la route est chargée, *Then\*\* une redirection vers son écran par défaut a lieu. *Given* un utilisateur non authentifié, *Then\** il est redirigé vers `EC-COM-01`. *Given* un `gest`, *When* il ouvre la barre latérale, *Then* seuls ses 12 écrans dédiés + 3 transversaux sont listés. *Given* le thème Ramadan activé, *Then\* les tokens Ramadan sont appliqués sans rechargement.
-- **DoD :** 26 routes déclarées ; guards testés (4 rôles × 5 cas) ; redirection par défaut conforme ; sidebar filtrée ; thème switchable et persistant ; lazy loading actif.
+- **DoD :** 29 routes déclarées ; guards testés (4 rôles × 5 cas) ; redirection par défaut conforme ; sidebar filtrée ; thème switchable et persistant ; lazy loading actif.
 - **Tests exigés :** tests d'intégration des guards + test de rendu de la sidebar par rôle + test E2E d'accès direct à une URL interdite.
 - **SP :** 6 · **Dépend de :** `TAKT-L08-03`, `TAKT-L08-01` · **Bloque :** `TAKT-L09-01`…`TAKT-L09-12`.
 
@@ -896,7 +896,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Tests exigés :** tests d'intégration (ErrorBoundary, 401, hors-ligne) + test axe-core du layout.
 - **SP :** 3 · **Dépend de :** `TAKT-L08-04`, `TAKT-L08-05` · **Bloque :** `TAKT-L09-01`…`TAKT-L09-12`.
 
-### Lot L09 — Frontend métier : 26 écrans `EC-*` (13 tickets · 112 SP)
+### Lot L09 — Frontend métier : 29 écrans `EC-*` (13 tickets · 112 SP)
 
 #### TAKT-L09-01 — Écran `EC-COM-01` Connexion / Login
 
@@ -1317,7 +1317,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 ---
 
-### Lot L14 — Recette des 29 écrans et corrections d'anomalies (18 tickets · 57 SP)
+### Lot L14 — Recette des 29 écrans et corrections d'anomalies (19 tickets · 60 SP)
 
 > Les fiches détaillées de ce lot sont générées depuis `docs/tools/tickets_data.py` (source de vérité unique) ; le détail des périmètre figure dans le rapport d'anomalies `dist/rapport-anomalies/RAPPORT-ANOMALIES.md`.
 
@@ -1427,7 +1427,18 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 - **Objectif** : Corriger les anomalies P0 (sélecteur de version, plan d'études, exports, notifications, i18n).
 - **Exigences** : `TE-API-02`, `EC-GES-02`, `EC-GES-12`, `EC-RDEP-02`, `EC-COM-02`.
-- **SP** : 13 · **Dépend de** : `TAKT-L14-17` · **Statut** : En cours.
+- **SP** : 13 · **Dépend de** : `TAKT-L14-17` · **Statut** : Terminé.
+
+#### TAKT-L14-19 — Aligner la documentation et verrouiller l'inventaire canonique des 29 écrans
+
+- **Objectif** : Remplacer le décompte historique erroné de 26 écrans par le canon de 29 écrans, tracer la supersession de D3/D4 et automatiser le contrôle de non-divergence.
+- **Exigences** : `GG-03`, `GG-13`, `EX-UI-01`, `UI_ARBORESCENCE §1`, les 29 codes `EC-*`.
+- **Périmètre** : `docs/UI_ARBORESCENCE.md`, `docs/UI_WIREFRAMES.md`, `docs/UI_FRONTEND_SPECS.md`, `docs/SPEC_ACCESSIBILITE.md`, `docs/GAPS_RESOLUTION_SUMMARY.md`, `docs/RAPPORT_AUDIT_PLAYWRIGHT_2026-12-11.md`, `docs/BACKLOG_TAKT.md`, `.cline/rules/frontend.md`, `docs/tools/tickets_data.py`, `docs/tools/verifier_coherence.py`, `docs/tools/test_verifier_coherence.py`. **Hors périmètre** : composants, routes et comportement applicatif.
+- **Livrables** : canon de 29 écrans (3 transversaux + 4 admin + 12 gest + 5 rdep + 5 dir) ; décision D3/D4 explicitement supersédée ; contrôle CI d'égalité des ensembles `EC-*` entre arborescence, wireframes, spécifications frontend et routes ; tests unitaires du contrôleur.
+- **Critères** : _Given_ les quatre sources d'inventaire, _When_ un code `EC-*` manque ou est surnuméraire dans une source, _Then_ `verifier_coherence.py` échoue avec le code fautif. _Given_ le corpus actuel, _Then_ le contrôle valide les 29 écrans et la décomposition canonique.
+- **DoD** : Ensemble des 29 codes identique dans les quatre sources ; aucun décompte actif de 26 écrans ; `TAKT-L14-19` tracé dans le backlog ; tests Python verts ; job `Doc Check (backlog)` bloquant.
+- **Tests exigés** : `python3 -m unittest -v docs/tools/test_verifier_coherence.py` et `python3 docs/tools/verifier_coherence.py`.
+- **SP** : 3 · **Dépend de** : `TAKT-L14-18` · **Statut** : Terminé.
 
 ---
 
@@ -1461,4 +1472,4 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 ---
 
-_Fin du BACKLOG_TAKT.md — 92 tickets, 536 SP, prêt pour exécution en flux continu._
+_Fin du BACKLOG_TAKT.md — 126 tickets, 658 SP, prêt pour exécution en flux continu._

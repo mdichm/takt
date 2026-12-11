@@ -18,7 +18,7 @@ Résultats principaux :
 - Le thème Ramadan est persistant après rechargement.
 - La déconnexion redirige correctement vers `/login`.
 - Le mauvais mot de passe produit l’erreur française « Identifiants incorrects. ».
-- **3 anomalies applicatives** ont été reproduites : une API notifications indisponible, des sélecteurs sans nom accessible et une documentation qui annonce 26 écrans au lieu de 29.
+- **4 anomalies applicatives** ont été reproduites : une API notifications indisponible, des sélecteurs sans nom accessible, une documentation qui annonce 26 écrans au lieu de 29 et un `401` de rafraîchissement exposé dans la console.
 - **1 anomalie mineure de diagnostic** a été observée : le `401` de rafraîchissement sur `/login` apparaît dans la console navigateur.
 
 Aucune exception JavaScript non capturée ni page blanche n’a été observée sur les écrans autorisés.
@@ -63,12 +63,12 @@ Aucune exception JavaScript non capturée ni page blanche n’a été observée 
 - **Cause probable** : `Select.tsx` génère un `<label>` à partir de `label`; le tableau de bord fournit `label=""` au sélecteur de délai. L’autre cas nécessite une revue du composant appelant de `EC-GES-01`.
 - **Recommandation** : fournir un libellé textuel accessible, par exemple « Délai de rafraîchissement automatique », et associer le libellé au `select` via `htmlFor`/`id`. Ajouter un test axe bloquant sur chaque écran.
 
-### ANO-003 — P2 : décompte documentaire des écrans incohérent
+### ANO-003 — P2 : décompte documentaire des écrans incohérent — **CORRIGÉ**
 
-- **Observation** : les règles projet et le backlog annoncent **26 écrans**, tandis que la table de routes implémentée contient **29 écrans** : 3 transversaux + 4 admin + 12 gestionnaire + 5 RDEP + 5 direction.
-- **Impact** : les critères de complétude, la recette et les estimations peuvent omettre trois écrans.
-- **Preuve** : `apps/frontend/src/app/routes.ts:38-41` déclare 29 ; `docs/BACKLOG_TAKT.md` et `.cline/rules/frontend.md` mentionnent 26.
-- **Recommandation** : choisir la source de vérité, corriger la documentation et faire générer le décompte depuis `ROUTES` afin d’éviter une nouvelle divergence.
+- **Observation initiale** : les règles projet et le backlog annonçaient **26 écrans**, tandis que la table de routes implémentée contenait **29 écrans** : 3 transversaux + 4 admin + 12 gestionnaire + 5 RDEP + 5 direction.
+- **Impact initial** : les critères de complétude, la recette et les estimations pouvaient omettre trois écrans.
+- **Preuve initiale** : `apps/frontend/src/app/routes.ts:38-41` déclarait 29 ; `docs/BACKLOG_TAKT.md` et `.cline/rules/frontend.md` mentionnaient 26.
+- **Correction (TAKT-L14-19)** : le canon est désormais **29 écrans** (3 transversaux + 26 par rôle). La décision D3/D4 est explicitement supersédée dans `docs/BACKLOG_TAKT.md`. Le contrôle `docs/tools/verifier_coherence.py` compare désormais les ensembles `EC-*` de `UI_ARBORESCENCE.md`, `UI_WIREFRAMES.md`, `UI_FRONTEND_SPECS.md` et `routes.ts`, vérifie les catégories 3 + 4 + 12 + 5 + 5 et bloque la CI en cas de divergence.
 
 ### ANO-004 — P3 : 401 attendu de rafraîchissement exposé dans la console
 
@@ -139,6 +139,6 @@ Résultats réels :
 - l’endpoint `GET /api/v1/notifications?page=1&pageSize=20` répond correctement et alimente le tableau de bord ;
 - les sélecteurs de `EC-COM-02` et `EC-GES-01` disposent désormais d’un nom accessible.
 
-Anomalies applicatives ANO-001, ANO-002 et ANO-004 : **corrigées et vérifiées**. ANO-003 (décompte documentaire 26/29 écrans) reste traitée dans un ticket distinct, conformément au périmètre validé.
+Anomalies applicatives ANO-001, ANO-002, ANO-003 et ANO-004 : **corrigées et vérifiées**. Le canon documentaire de 29 écrans est verrouillé par le contrôle de non-divergence de `TAKT-L14-19`.
 
 Preuves de contre-vérification : `/tmp/takt-audit/audit-results.json`, `/tmp/takt-audit/results/` (113 captures) et `/tmp/takt-audit/refresh-initial.cjs` (contrôle figé du refresh initial).

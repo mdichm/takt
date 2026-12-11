@@ -23,7 +23,9 @@
 | Responsable de département        | `rdep`    | 5             | 3               | `rep_pedag`, `brouillon`, `valid_pedag`, `valid_dir` |
 | Direction                         | `dir`     | 5             | 3               | `valid_dir`, `valide`, `publie`, `archive`           |
 
-**Total :** 26 écrans distincts (10 transversaux + 16 par rôle)
+**Total :** 29 écrans distincts (3 transversaux + 26 par rôle)
+
+> **Source canonique.** Les 29 codes `EC-*` listés dans les sections §2 à §6 constituent l'inventaire canonique des écrans. Cet ensemble doit être identique dans `UI_WIREFRAMES.md`, la table de routage de `UI_FRONTEND_SPECS.md` et `apps/frontend/src/app/routes.ts`. Le contrôle de non-divergence est exécuté par `docs/tools/verifier_coherence.py` dans le job CI `Doc Check (backlog)`.
 
 ---
 

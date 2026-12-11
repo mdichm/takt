@@ -662,6 +662,9 @@ jobs:
       - name: Calculer la vélocité
         run: python3 docs/tools/velocity_tracker.py
 
+      - name: Tester le contrôle de cohérence
+        run: python3 -m unittest -v docs/tools/test_verifier_coherence.py
+
       - name: Vérifier la cohérence du backlog
         run: python3 docs/tools/verifier_coherence.py
 
