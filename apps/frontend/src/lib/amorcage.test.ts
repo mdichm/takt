@@ -130,4 +130,15 @@ describe('amorçage de session', () => {
     expect(userStore.getState().estAuthentifie).toBe(false);
     expect(userStore.getState().jetonAcces).toBeNull();
   });
+
+  it('n’appelle pas le refresh lorsqu’aucune session persistée n’existe', async () => {
+    userStore.setState({ session: null });
+    const fetchMocke = vi.fn(async () => reponseJson(200, enveloppe({ accessToken: 'jeton' }, null)));
+    vi.stubGlobal('fetch', fetchMocke);
+
+    await amorcerApi({ baseUrl: 'http://test.api' });
+
+    expect(fetchMocke).not.toHaveBeenCalled();
+    expect(userStore.getState().etatSession).toBe('anonyme');
+  });
 });

@@ -21,6 +21,11 @@ export async function amorcerApi(config: Partial<ConfigurationApi>): Promise<voi
   userStore.setState({ etatSession: 'initialisation' });
 
   const sessionPersistee = userStore.getState().session;
+  if (!sessionPersistee) {
+    userStore.getState().deconnecter();
+    return;
+  }
+
   let accessToken: string | null = null;
   try {
     accessToken = await rafraichirJeton();
@@ -30,7 +35,7 @@ export async function amorcerApi(config: Partial<ConfigurationApi>): Promise<voi
     accessToken = null;
   }
 
-  if (!accessToken || !sessionPersistee) {
+  if (!accessToken) {
     userStore.getState().deconnecter();
     return;
   }

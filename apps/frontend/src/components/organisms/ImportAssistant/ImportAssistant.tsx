@@ -217,10 +217,11 @@ export default function ImportAssistant(): JSX.Element {
       {mode === 'csv' && estSaisie && (
         <>
           <div className="mt-4">
-            <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
+            <label htmlFor="select-type-import-csv" className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
               {t('type', DICO_CSV)}
             </label>
             <select
+              id="select-type-import-csv"
               value={typeSelectionne}
               onChange={(e) => setTypeSelectionne(e.target.value as TypeReferentielImportable)}
               className="w-full max-w-xs rounded-md p-3 text-sm"
@@ -272,11 +273,12 @@ export default function ImportAssistant(): JSX.Element {
       {mode === 'archive' && estSaisie && (
         <>
           <div className="mt-4">
-            <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
+            <label htmlFor="select-annee-source-archive" className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
               {t('anneeSource', DICO_ARCHIVE)}
             </label>
             <p className="text-xs mb-2" style={{ color: 'var(--color-text-secondary)' }}>{t('anneeSourceAide', DICO_ARCHIVE)}</p>
             <select
+              id="select-annee-source-archive"
               value={anneeSourceId ?? ''}
               onChange={(e) => setAnneeSourceId(e.target.value || null)}
               className="w-full max-w-xs rounded-md p-3 text-sm"

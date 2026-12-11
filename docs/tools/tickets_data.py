@@ -1154,7 +1154,7 @@ TICKETS: List[Ticket] = [
         lot="L14",
         titre="Corriger les anomalies P0 de la recette sur les 29 écrans : sélecteur de version, plan d'études, exports, notifications et i18n",
         sp=13,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L14-17'],
         exigences=[
             'GG-03', 'GG-04', 'GG-05', 'GG-13',
