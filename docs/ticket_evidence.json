@@ -4,7 +4,7 @@
       "id": "TAKT-L00-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L00-01.md"
@@ -13,7 +13,7 @@
       "id": "TAKT-L00-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L00-02.md"
@@ -22,7 +22,7 @@
       "id": "TAKT-L00-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L00-03.md"
@@ -31,7 +31,7 @@
       "id": "TAKT-L00-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L00-04.md"
@@ -40,7 +40,7 @@
       "id": "TAKT-L00-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L00-05.md"
@@ -49,7 +49,7 @@
       "id": "TAKT-L00-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -61,7 +61,7 @@
       "id": "TAKT-L01-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "dcffe1ac88d14b547558349de68c88b0c5287a6d",
         "913b97d0fda8a48b2e85d867a4a459428f5ffa22"
       ],
@@ -72,7 +72,7 @@
       "id": "TAKT-L01-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "97e45f3ca56666a1ac2654725b81f2b039e05725",
         "bb4a05702456113427d7f1af894f969434cbd056",
         "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
@@ -84,7 +84,7 @@
       "id": "TAKT-L01-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "97e45f3ca56666a1ac2654725b81f2b039e05725",
         "bb4a05702456113427d7f1af894f969434cbd056",
         "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
@@ -96,7 +96,7 @@
       "id": "TAKT-L01-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "97e45f3ca56666a1ac2654725b81f2b039e05725",
         "bb4a05702456113427d7f1af894f969434cbd056",
         "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
@@ -108,7 +108,7 @@
       "id": "TAKT-L01-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "97e45f3ca56666a1ac2654725b81f2b039e05725",
         "bb4a05702456113427d7f1af894f969434cbd056",
         "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
@@ -120,7 +120,7 @@
       "id": "TAKT-L01-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "97e45f3ca56666a1ac2654725b81f2b039e05725",
         "bb4a05702456113427d7f1af894f969434cbd056",
         "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
@@ -132,7 +132,7 @@
       "id": "TAKT-L01-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "97e45f3ca56666a1ac2654725b81f2b039e05725",
         "bb4a05702456113427d7f1af894f969434cbd056",
         "a6a3fe9c46289027cbb17f2694095dc348aa4c02"
@@ -144,7 +144,7 @@
       "id": "TAKT-L02-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -154,7 +154,7 @@
       "id": "TAKT-L02-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -164,7 +164,7 @@
       "id": "TAKT-L02-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -174,7 +174,7 @@
       "id": "TAKT-L02-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -184,7 +184,7 @@
       "id": "TAKT-L02-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L02-05.md"
@@ -193,7 +193,7 @@
       "id": "TAKT-L02-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L02-06.md"
@@ -202,7 +202,7 @@
       "id": "TAKT-L03-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -212,7 +212,7 @@
       "id": "TAKT-L03-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -222,7 +222,7 @@
       "id": "TAKT-L03-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -232,7 +232,7 @@
       "id": "TAKT-L03-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -242,7 +242,7 @@
       "id": "TAKT-L03-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -252,7 +252,7 @@
       "id": "TAKT-L03-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -262,7 +262,7 @@
       "id": "TAKT-L03-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -272,7 +272,7 @@
       "id": "TAKT-L04-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -282,7 +282,7 @@
       "id": "TAKT-L04-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -292,7 +292,7 @@
       "id": "TAKT-L04-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -302,7 +302,7 @@
       "id": "TAKT-L04-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -312,7 +312,7 @@
       "id": "TAKT-L04-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -322,7 +322,7 @@
       "id": "TAKT-L04-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -332,7 +332,7 @@
       "id": "TAKT-L04-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -342,7 +342,7 @@
       "id": "TAKT-L04-08",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -352,7 +352,7 @@
       "id": "TAKT-L05-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02",
@@ -365,7 +365,7 @@
       "id": "TAKT-L05-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02",
@@ -378,7 +378,7 @@
       "id": "TAKT-L05-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02",
@@ -391,7 +391,7 @@
       "id": "TAKT-L05-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02",
@@ -404,7 +404,7 @@
       "id": "TAKT-L05-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02",
@@ -417,7 +417,7 @@
       "id": "TAKT-L05-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02",
@@ -430,7 +430,7 @@
       "id": "TAKT-L06-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -442,7 +442,7 @@
       "id": "TAKT-L06-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -454,7 +454,7 @@
       "id": "TAKT-L06-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -466,7 +466,7 @@
       "id": "TAKT-L06-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -478,7 +478,7 @@
       "id": "TAKT-L06-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -490,7 +490,7 @@
       "id": "TAKT-L06-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -502,7 +502,7 @@
       "id": "TAKT-L06-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -514,7 +514,7 @@
       "id": "TAKT-L06-08",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -526,7 +526,7 @@
       "id": "TAKT-L06-09",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -538,7 +538,7 @@
       "id": "TAKT-L06-10",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02",
@@ -551,7 +551,7 @@
       "id": "TAKT-L06-11",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "6a4db7320449e0700f92723c17b21ee76385576e"
@@ -563,7 +563,7 @@
       "id": "TAKT-L07-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -575,7 +575,7 @@
       "id": "TAKT-L07-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -587,7 +587,7 @@
       "id": "TAKT-L07-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -599,7 +599,7 @@
       "id": "TAKT-L07-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -611,7 +611,7 @@
       "id": "TAKT-L07-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -623,7 +623,7 @@
       "id": "TAKT-L07-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -635,7 +635,7 @@
       "id": "TAKT-L07-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e0392ae91dab18f1103c9c917d11bdf5d18b8b02"
@@ -647,7 +647,7 @@
       "id": "TAKT-L08-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -657,7 +657,7 @@
       "id": "TAKT-L08-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -667,7 +667,7 @@
       "id": "TAKT-L08-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -677,7 +677,7 @@
       "id": "TAKT-L08-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -687,7 +687,7 @@
       "id": "TAKT-L08-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -697,7 +697,7 @@
       "id": "TAKT-L08-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -707,7 +707,7 @@
       "id": "TAKT-L08-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -718,7 +718,7 @@
       "id": "TAKT-L09-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -729,7 +729,7 @@
       "id": "TAKT-L09-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -740,7 +740,7 @@
       "id": "TAKT-L09-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -751,7 +751,7 @@
       "id": "TAKT-L09-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -762,7 +762,7 @@
       "id": "TAKT-L09-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -773,7 +773,7 @@
       "id": "TAKT-L09-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -784,7 +784,7 @@
       "id": "TAKT-L09-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -795,7 +795,7 @@
       "id": "TAKT-L09-08",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -806,7 +806,7 @@
       "id": "TAKT-L09-09",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -817,7 +817,7 @@
       "id": "TAKT-L09-10",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -828,7 +828,7 @@
       "id": "TAKT-L09-11",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -839,7 +839,7 @@
       "id": "TAKT-L09-12",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -850,7 +850,7 @@
       "id": "TAKT-L09-13",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -861,7 +861,7 @@
       "id": "TAKT-L10-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "6a4db7320449e0700f92723c17b21ee76385576e"
@@ -873,7 +873,7 @@
       "id": "TAKT-L10-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "6a4db7320449e0700f92723c17b21ee76385576e"
@@ -885,7 +885,7 @@
       "id": "TAKT-L10-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "6a4db7320449e0700f92723c17b21ee76385576e"
@@ -897,7 +897,7 @@
       "id": "TAKT-L10-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "6a4db7320449e0700f92723c17b21ee76385576e"
@@ -909,7 +909,7 @@
       "id": "TAKT-L10-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "6a4db7320449e0700f92723c17b21ee76385576e"
@@ -921,7 +921,7 @@
       "id": "TAKT-L10-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "6a4db7320449e0700f92723c17b21ee76385576e"
@@ -933,7 +933,7 @@
       "id": "TAKT-L10-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "6a4db7320449e0700f92723c17b21ee76385576e"
@@ -945,7 +945,7 @@
       "id": "TAKT-L11-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -956,7 +956,7 @@
       "id": "TAKT-L11-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -967,7 +967,7 @@
       "id": "TAKT-L11-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -978,7 +978,7 @@
       "id": "TAKT-L11-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -989,7 +989,7 @@
       "id": "TAKT-L11-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1000,7 +1000,7 @@
       "id": "TAKT-L11-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1011,7 +1011,7 @@
       "id": "TAKT-L11-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1022,7 +1022,7 @@
       "id": "TAKT-L12-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1033,7 +1033,7 @@
       "id": "TAKT-L12-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1044,7 +1044,7 @@
       "id": "TAKT-L12-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1055,7 +1055,7 @@
       "id": "TAKT-L12-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1066,7 +1066,7 @@
       "id": "TAKT-L12-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1077,7 +1077,7 @@
       "id": "TAKT-L12-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L12-06.md"
@@ -1086,7 +1086,7 @@
       "id": "TAKT-L12-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L12-07.md"
@@ -1095,7 +1095,7 @@
       "id": "TAKT-L12-08",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L12-08.md"
@@ -1104,7 +1104,7 @@
       "id": "TAKT-L12-09",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L12-09.md"
@@ -1113,7 +1113,7 @@
       "id": "TAKT-L12-10",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L12-10.md"
@@ -1122,7 +1122,7 @@
       "id": "TAKT-L12-11",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1133,7 +1133,7 @@
       "id": "TAKT-L12-12",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "e880350009765fa358551ab2458b87861cffd31e"
@@ -1145,7 +1145,7 @@
       "id": "TAKT-L13-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "2584acc6f718922ced5adcc32b04e4e4ad8580df"
@@ -1157,7 +1157,7 @@
       "id": "TAKT-L13-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1168,7 +1168,7 @@
       "id": "TAKT-L13-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c",
         "2584acc6f718922ced5adcc32b04e4e4ad8580df"
@@ -1180,7 +1180,7 @@
       "id": "TAKT-L14-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1191,7 +1191,7 @@
       "id": "TAKT-L14-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L14-02.md"
@@ -1200,7 +1200,7 @@
       "id": "TAKT-L14-03",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1211,7 +1211,7 @@
       "id": "TAKT-L14-04",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1222,7 +1222,7 @@
       "id": "TAKT-L14-05",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1233,7 +1233,7 @@
       "id": "TAKT-L14-06",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L14-06.md"
@@ -1242,7 +1242,7 @@
       "id": "TAKT-L14-07",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1253,7 +1253,7 @@
       "id": "TAKT-L14-08",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1264,7 +1264,7 @@
       "id": "TAKT-L14-09",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85",
         "9d0a4e0b793805e196ca160fa16b40bb2b21f05c"
       ],
@@ -1275,7 +1275,7 @@
       "id": "TAKT-L14-10",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -1285,7 +1285,7 @@
       "id": "TAKT-L14-11",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -1295,7 +1295,7 @@
       "id": "TAKT-L14-12",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -1305,7 +1305,7 @@
       "id": "TAKT-L14-13",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -1315,7 +1315,7 @@
       "id": "TAKT-L14-14",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -1325,7 +1325,7 @@
       "id": "TAKT-L14-15",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -1335,7 +1335,7 @@
       "id": "TAKT-L14-16",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab",
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21",
         "eddda72621845a0810ca9c9786ad48347fd05b85"
       ],
       "commit_evidence_level": "mention explicite du ticket",
@@ -1345,7 +1345,7 @@
       "id": "TAKT-L14-17",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L14-17.md"
@@ -1354,7 +1354,7 @@
       "id": "TAKT-L14-18",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L14-18.md"
@@ -1363,7 +1363,7 @@
       "id": "TAKT-L14-19",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L14-19.md"
@@ -1372,7 +1372,7 @@
       "id": "TAKT-L15-01",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L15-01.md"
@@ -1381,7 +1381,7 @@
       "id": "TAKT-L15-02",
       "status": "Terminé",
       "commits": [
-        "5e55f25712cca29b65aa0bf522f01104e5854eab"
+        "0e2729a682f8be9486b727d3157c7ff8dac7da21"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L15-02.md"
