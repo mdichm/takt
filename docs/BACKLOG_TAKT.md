@@ -219,7 +219,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Critères :** _Given_ une décision `DL-*`, _When_ on la recherche dans le registre, _Then_ son identifiant, sa conséquence et les tickets impactés sont renseignés. _Given_ un nouveau ticket du backlog, _When_ il applique une décision, _Then_ cette décision est référencée dans le registre.
 - **DoD :** Registre existant, ≥ 25 décisions consolidées, 7 arbitrages L00 tracés, aucun Decision Log contradictoire résiduel dans les documents sources.
 - **Tests exigés :** revue documentaire (complétude : chaque `DL-*` du corpus figure au registre).
-- **SP :** 2 · **Dépend de :** `TAKT-L00-01`…`TAKT-L00-04` · **Bloque :** aucun (amélioration continue).
+- **SP :** 2 · **Dépend de :** `TAKT-L00-01`…`TAKT-L00-04` · **Bloque :** aucun (amélioration continue) · **Statut** : Terminé.
 
 #### TAKT-L00-06 — Trancher la source de vérité du modèle de données Prisma
 
