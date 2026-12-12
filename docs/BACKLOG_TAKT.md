@@ -1455,7 +1455,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 - **Objectif** : Traiter séparément le verdict `REJETÉ` du solveur et produire de nouvelles mesures de performance.
 - **Exigences** : `EX-PRI-01`, `SPK-01`, `TE-ARCH-01`.
-- **SP** : 8 · **Dépend de** : `TAKT-L07-05`, `TAKT-L12-07` · **Statut** : À faire.
+- **SP** : 8 · **Dépend de** : `TAKT-L07-05`, `TAKT-L12-07` · **Statut** : Terminé.
 
 ---
 

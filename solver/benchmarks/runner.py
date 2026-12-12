@@ -73,8 +73,12 @@ def run_case(case: BenchmarkCase) -> BenchmarkResult:
     t_build = time.perf_counter() - t0
 
     t0 = time.perf_counter()
-    scenarios = solver.solve(max_scenarios=case.max_scenarios,
-                             time_limit_sec=case.time_limit_sec)
+    scenarios = solver.solve(
+        max_scenarios=case.max_scenarios,
+        time_limit_sec=case.time_limit_sec,
+        search_workers=1,
+        stop_after_first_solution=True,
+    )
     t_solve = time.perf_counter() - t0
 
     try:
@@ -82,13 +86,21 @@ def run_case(case: BenchmarkCase) -> BenchmarkResult:
     except Exception:  # any-justify: Proto peut ne pas exister selon l'implémentation
         nb_variables = 0
 
-    status = scenarios[0]["status"] if scenarios else "INFEASIBLE"
+    status = scenarios[0]["status"] if scenarios else solver._status
     nb_scenarios = len(scenarios)
 
-    placed_ids = {p["activityId"] for s in scenarios for p in s.get("placements", [])}
-    total_activity_ids = {a["id"] for a in instance["activities"]}
-    coverage = (100.0 * len(placed_ids & total_activity_ids) / len(total_activity_ids)
-                if total_activity_ids else 100.0)
+    expected_occurrences = sum(a["weeklyVolume"] for a in instance["activities"])
+    scenario_coverages = [
+        (
+            100.0 * len(s.get("placements", [])) / expected_occurrences
+            if expected_occurrences else 100.0
+        )
+        for s in scenarios
+    ]
+    coverage = (
+        sum(scenario_coverages) / len(scenario_coverages)
+        if scenario_coverages else 0.0
+    )
 
     peak_rss = _peak_rss_mb()
 

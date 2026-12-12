@@ -40,7 +40,7 @@ COVERAGE_TARGET: Final[float] = 95.0       # ≥ 95 %
 COVERAGE_ALERT: Final[float] = 80.0        # < 80 %
 MEMORY_TARGET_MB: Final[float] = 4096.0    # < 4 Go
 MEMORY_ALERT_MB: Final[float] = 6144.0     # > 6 Go
-SCENARIOS_MIN: Final[int] = 1              # < 1 = échec
+SCENARIOS_MIN: Final[int] = 3              # < 3 = échec du contrat de diversification
 SCENARIOS_DEFAULT: Final[int] = 3          # 3 scénarios par défaut
 
 # Graines déterministes (reproductibilité)

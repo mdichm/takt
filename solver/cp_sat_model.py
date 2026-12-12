@@ -61,6 +61,9 @@ def _resolve_config(args: argparse.Namespace) -> dict[str, Any]:
         "time_limit_sec": _first_int(
             args.time_limit, os_getenv("TIMEOUT_SEC"), default=300
         ),
+        "search_workers": _first_int(
+            None, os_getenv("SOLVER_WORKERS"), default=1
+        ),
     }
 
 
@@ -107,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
         raw_scenarios = solver.solve(
             max_scenarios=config["max_scenarios"],
             time_limit_sec=config["time_limit_sec"],
+            search_workers=config["search_workers"],
+            stop_after_first_solution=True,
         )
     except DerivedFileInvalid as exc:
         print(f"ERREUR : DERIVED_FILE_INVALID — {exc}", file=sys.stderr)

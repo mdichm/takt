@@ -84,6 +84,79 @@ def derived_with_conflict_same_room() -> dict[str, Any]:
     return data
 
 
+def derived_with_same_resources_on_different_days() -> dict[str, Any]:
+    """Deux activités partageant les ressources mais placables sur deux jours."""
+    data = minimal_derived_file()
+    data["activities"].append({
+        "id": "activity-2", "subjectId": "subject-1",
+        "teacherIds": ["teacher-1"], "groupIds": ["group-1"],
+        "roomType": "AMPHI", "durationSlots": 2, "weeklyVolume": 1,
+        "teachingType": "CM",
+    })
+    return data
+
+
+def derived_with_same_resources_on_same_day() -> dict[str, Any]:
+    """Deux activités verrouillées sur le même jour et le même créneau."""
+    data = derived_with_same_resources_on_different_days()
+    data["locks"] = [
+        {
+            "id": "lock-1", "activityId": "activity-1",
+            "lockType": "TIMESLOT", "value": '{"day": 2, "slot": 5}', "poids": 100,
+        },
+        {
+            "id": "lock-2", "activityId": "activity-2",
+            "lockType": "TIMESLOT", "value": '{"day": 2, "slot": 5}', "poids": 100,
+        },
+    ]
+    return data
+
+
+def derived_with_room_type_filter() -> dict[str, Any]:
+    """Activité TD : seules les salles TD sont candidates."""
+    data = minimal_derived_file()
+    data["rooms"] = [
+        {"id": "room-td", "code": "B201", "type": "TD", "capacity": 100,
+         "building": "B2", "equipment": []},
+        {"id": "room-info", "code": "I001", "type": "INFO", "capacity": 100,
+         "building": "B3", "equipment": []},
+    ]
+    data["activities"][0]["roomType"] = "TD"
+    return data
+
+
+def derived_with_any_room_type() -> dict[str, Any]:
+    """Activité ANY : toutes les salles sont candidates."""
+    data = derived_with_room_type_filter()
+    data["activities"][0]["roomType"] = "ANY"
+    return data
+
+
+def derived_with_second_group_conflict() -> dict[str, Any]:
+    """Deux activités partagent leur second groupe au même créneau."""
+    data = minimal_derived_file()
+    data["groups"].append({
+        "id": "group-2", "code": "G2", "size": 30, "departmentId": "dept-1",
+    })
+    data["activities"][0]["groupIds"] = ["group-1", "group-2"]
+    data["activities"].append({
+        "id": "activity-2", "subjectId": "subject-1",
+        "teacherIds": ["teacher-2"], "groupIds": ["group-2"],
+        "roomType": "AMPHI", "durationSlots": 2, "weeklyVolume": 1,
+        "teachingType": "CM",
+    })
+    data["teachers"].append({
+        "id": "teacher-2", "code": "T2", "name": "Prof 2",
+        "departmentId": "dept-1", "maxHoursPerWeek": 20,
+        "unavailableSlots": [],
+    })
+    data["rooms"].append({
+        "id": "room-2", "code": "A102", "type": "AMPHI", "capacity": 100,
+        "building": "B1", "equipment": [],
+    })
+    return data
+
+
 def derived_with_teacher_unavailable() -> dict[str, Any]:
     """Enseignant indisponible le jour 0 -> l'activité ne doit pas être ce jour-là."""
     data = minimal_derived_file()
