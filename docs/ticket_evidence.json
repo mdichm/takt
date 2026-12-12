@@ -40,9 +40,9 @@
       "id": "TAKT-L00-05",
       "status": "Terminé",
       "commits": [
-        "5e0a208affc24f210641d04eda6390d32414133c"
+        "f899c46bdd34734bdd401de43f5b1e69140ce4ce"
       ],
-      "commit_evidence_level": "état du backlog",
+      "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L00-05.md"
     },
     {
