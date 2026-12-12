@@ -151,7 +151,10 @@ export class UsersService {
 
     // Appliquer le filtrage par département (rdep/gest ne voient que leur département)
     if (contexte?.departementIds && contexte.departementIds.length > 0) {
-      Object.assign(where, appliquerFiltreDepartement(where, contexte.departementIds));
+      Object.assign(
+        where,
+        appliquerFiltreDepartement(where, contexte.departementIds, 'departementId'),
+      );
     }
 
     const [data, total] = await this.prisma.$transaction([

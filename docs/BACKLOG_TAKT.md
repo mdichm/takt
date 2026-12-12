@@ -92,19 +92,23 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 
 | Lot     | Intitulé                                            | Tickets | SP      | Phase | Jalon   | Dépendance    |
 | ------- | --------------------------------------------------- | ------- | ------- | ----- | ------- | ------------- |
-| **L00** | Arbitrage documentaire & registre de décision       | 5       | 13      | P0    | J10     | —             |
+| **L00** | Arbitrage documentaire & registre de décision       | 6       | 15      | P0    | J10     | —             |
 | **L01** | Fondation : monorepo, outillage, Git, CI/CD de base | 7       | 24      | P1    | J14     | L00           |
 | **L02** | Socle API : enveloppe, erreurs, contrats, SSE       | 6       | 27      | P1    | J14     | L01           |
 | **L03** | Authentification, utilisateurs, RBAC, audit         | 7       | 34      | P1    | J14     | L02           |
 | **L04** | Référentiels métier & import                        | 8       | 44      | P2    | J28     | L03           |
-| **L05** | Répartition pédagogique & charge horaire            | 6       | 34      | P3    | J42     | L04           |
-| **L06** | Versions, séances, conflits, bail, verrous          | 10      | 62      | P3    | J42     | L05           |
+| **L05** | Répartition pédagogique & charge horaire            | 6       | 37      | P3    | J42     | L04           |
+| **L06** | Versions, séances, conflits, bail, verrous          | 11      | 65      | P3    | J42     | L05           |
 | **L07** | Génération CP-SAT                                   | 7       | 47      | P4    | J56     | L06           |
 | **L08** | Socle frontend & design system                      | 7       | 38      | P2    | J28     | L02, L03      |
-| **L09** | Frontend métier : 26 écrans `EC-*`                  | 12      | 88      | P3/P4 | J42/J56 | L04→L07, L08  |
+| **L09** | Frontend métier : 29 écrans `EC-*`                  | 13      | 112     | P3/P4 | J42/J56 | L04→L07, L08  |
 | **L10** | Publication, exports, notifications                 | 7       | 44      | P4    | J56     | L06, L07, L09 |
 | **L11** | Qualité, exploitation, déploiement, recette         | 7       | 49      | P5    | J70     | L09, L10      |
-|         | **TOTAL**                                           | **89**  | **504** |       |         |               |
+| **L12** | Sécurité, solveur CP-SAT et industrialisation       | 12      | 50      | P5    | J70     | L11           |
+| **L13** | Écrans gest manquants et cohérence documentaire     | 3       | 12      | P5    | J70     | L11           |
+| **L14** | Recette des 29 écrans et corrections d'anomalies     | 19      | 60      | P5    | J70     | L12, L13      |
+| **L15** | Assainissement de l'audit et remédiation solveur     | 2       | 16      | P5    | J70     | L14           |
+|         | **TOTAL**                                           | **128** | **674** |       |         |               |
 
 ### 2.1 Répartition de la charge
 
@@ -119,7 +123,7 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 | L06 | 12,3 %   | 47,2 %  | **Lot le plus lourd** : cœur applicatif, 5 services critiques           |
 | L07 | 9,3 %    | 56,5 %  | Risque technique principal (performance du solveur)                     |
 | L08 | 7,5 %    | 64,1 %  | Socle frontend, parallélisable avec L04–L07                             |
-| L09 | 17,5 %   | 81,5 %  | **2e lot le plus lourd** : 26 écrans + grille drag&drop                 |
+| L09 | 17,0 %   | 81,0 %  | **2e lot le plus lourd** : 29 écrans + grille drag&drop                 |
 | L10 | 8,7 %    | 90,3 %  | Formats hétérogènes (XLSX/PDF/ICS), dépendance Chromium                 |
 | L11 | 9,7 %    | 100 %   | Industrialisation et recette                                            |
 
@@ -189,9 +193,9 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif :** Fixer le référentiel horaire (pas de temps, jours ouvrés, créneaux) et la liste définitive des écrans.
 - **Exigences :** `EX-PER-01`, `EX-REF-06`, `HC-STR-01` à `HC-STR-03`, `EX-UI-01`, `UI_ARBORESCENCE §1`.
 - **Périmètre :** `docs/SF_TAKT.md`, `docs/ST_TAKT.md`, `docs/UI_ARBORESCENCE.md`, `docs/UI_WIREFRAMES.md`, `docs/SPEC_CONTRAINTES_GENERATION.md`, `docs/UI_FRONTEND_SPECS.md`. **Hors périmètre :** maquettes.
-- **Livrables :** Règle unique : pas de temps **30 min, 24 créneaux/jour, lundi–samedi** (EX-REF-06 réécrit en « les créneaux sont définis par jour et ordre consécutif, subdivisés en pas de 30 min ») ; inventaire écran canonique = **26 écrans** (10 transversaux + 16 par rôle), avec table de correspondance `EC-* ↔ workflow` réconciliée ; `ST_TAKT §1.5` corrigé (« 29 écrans » → « 26 écrans »).
-- **Critères :** _Given_ le corpus conceptuel, _When_ on recherche le nombre d'écrans, _Then_ un seul nombre apparaît (26). _Given_ une liste de créneaux, _When_ on l'affiche, _Then_ chaque jour comporte des créneaux contigus de 30 min.
-- **DoD :** Zéro occurrence des valeurs contradictoires dans le corpus ; inventaire `EC-*` dédupliqué ; les references croisées (`UI_WIREFRAMES`, `UI_INTERACTIONS`, `UI_FRONTEND_SPECS`) pointent sur les 26 écrans.
+- **Livrables :** Règle unique : pas de temps **30 min, 24 créneaux/jour, lundi–samedi** (EX-REF-06 réécrit en « les créneaux sont définis par jour et ordre consécutif, subdivisés en pas de 30 min ») ; inventaire écran canonique historique de cet arbitrage = **26 écrans** (10 transversaux + 16 par rôle). Ce décompte a été supersédé par `TAKT-L14-19` : l'inventaire implémenté, documenté et recette contient **29 écrans** (3 transversaux + 4 admin + 12 gest + 5 rdep + 5 dir), avec table de correspondance `EC-* ↔ workflow` réconciliée.
+- **Critères :** _Given_ le corpus conceptuel, _When_ on recherche le nombre d'écrans, _Then_ un seul canon actuel apparaît (29, voir `TAKT-L14-19`). _Given_ une liste de créneaux, _When_ on l'affiche, _Then_ chaque jour comporte des créneaux contigus de 30 min.
+- **DoD :** Zéro occurrence des valeurs contradictoires actives dans le corpus ; inventaire `EC-*` dédupliqué ; les références croisées (`UI_WIREFRAMES`, `UI_INTERACTIONS`, `UI_FRONTEND_SPECS`) pointent sur les 29 écrans.
 - **Tests exigés :** revue documentaire (grep des valeurs contradictoires) — script de contrôle à proposer en annexe.
 - **SP :** 3 · **Dépend de :** — · **Bloque :** `TAKT-L04-02`, `TAKT-L08-05`, `TAKT-L09-01`.
 
@@ -215,7 +219,18 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Critères :** _Given_ une décision `DL-*`, _When_ on la recherche dans le registre, _Then_ son identifiant, sa conséquence et les tickets impactés sont renseignés. _Given_ un nouveau ticket du backlog, _When_ il applique une décision, _Then_ cette décision est référencée dans le registre.
 - **DoD :** Registre existant, ≥ 25 décisions consolidées, 7 arbitrages L00 tracés, aucun Decision Log contradictoire résiduel dans les documents sources.
 - **Tests exigés :** revue documentaire (complétude : chaque `DL-*` du corpus figure au registre).
-- **SP :** 2 · **Dépend de :** `TAKT-L00-01`…`TAKT-L00-04` · **Bloque :** aucun (amélioration continue).
+- **SP :** 2 · **Dépend de :** `TAKT-L00-01`…`TAKT-L00-04` · **Bloque :** aucun (amélioration continue) · **Statut** : Terminé.
+
+#### TAKT-L00-06 — Trancher la source de vérité du modèle de données Prisma
+
+- **Objectif :** Acter `packages/db/prisma/schema.prisma` comme le schéma exécutable unique et archiver `contract.prisma` (E0.5), mettant fin à une double source de vérité qui diverge depuis L04.
+- **Exigences :** `DL-09`.
+- **Périmètre :** `packages/db/prisma/schema.prisma`, `packages/db/prisma/contract.prisma` (archivé), `docs/DOC_MIGRATION_DB.md`, `docs/ST_TAKT.md`, `docs/PLAN_MACRO.md`, `docs/TESTS.md`, `docs/SPEC_SOLVER_CPSAT.md`, `docs/DEPLOIEMENT.md`, `docs/BACKLOG_TAKT.md`, `docs/SF_TAKT.md`. **Hors périmètre :** aucun code applicatif.
+- **Livrables :** `contract.prisma` déplacé en archive avec bandeau ARCHIVÉ ; en-tête de `schema.prisma` corrigé (source : schema.prisma, ref DL-09) ; `schema.integration.test.ts` refactoré (contrôle des 15 modèles historiques + `ValidationRepartition`/`Notification`, contrat inexistant) ; 7 documents mis à jour ; décision `DL-09` ajoutée au Decision Log de `SF_TAKT.md`.
+- **Critères :** _Given_ le dépôt, _When_ on liste `packages/db/prisma/`, _Then_ `schema.prisma` est le seul schéma exécutable et `contract.prisma` n'y figure plus. _Given_ `prisma generate` et `prisma validate`, _Then_ ils passent sur `schema.prisma`. _Given_ la CI, _Then_ aucune tâche ne référence plus `contract.prisma` comme source.
+- **DoD :** Aucune référence à `contract.prisma` comme source de vérité exécutoire dans le corpus documentaire ; `schema.prisma` cité partout comme source unique ; `DL-09` au Decision Log ; tests de schéma verts ; backlog cohérent (92 tickets, 536 SP).
+- **Tests exigés :** `pnpm --filter @takt/db db:validate`, `pnpm --filter @takt/db test`, revue documentaire croisée des 7 fichiers.
+- **SP :** 2 · **Dépend de :** — · **Bloque :** aucun (amélioration continue).
 
 #### TAKT-L00-06 — Trancher la source de vérité du modèle de données Prisma
 
@@ -854,9 +869,9 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif :** Garantir qu'un utilisateur n'accède qu'aux écrans de son rôle et de son périmètre.
 - **Exigences :** `RB-UI-01`, `RB-UI-02`, `EX-UI-01`, `UI_ARBORESCENCE §7`, `UI_FRONTEND_SPECS §5`.
 - **Périmètre :** `apps/frontend/src/app/router.tsx`, `apps/frontend/src/app/guards/**`, `apps/frontend/src/components/templates/Layout/**`, `apps/frontend/src/components/templates/Sidebar/**`, `apps/frontend/src/components/templates/Header/**`. **Hors périmètre :** les pages métier (L09).
-- **Livrables :** Routes lazy-loadées correspondant aux 26 écrans `EC-*` (structure de `UI_FRONTEND_SPECS §5`) ; `ProtectedRoute` (redirection 401 → `EC-COM-01`), `RoleGuard` (rôles autorisés par route, table issue de `UI_ARBORESCENCE`), `DepartmentGuard` (portée `rdep`) ; `Layout` avec `Sidebar` filtrée par rôle et `Header` (profil, notifications, déconnexion) ; redirection par défaut selon le rôle (`admin` → `EC-ADM-01`, `gest` → `EC-GES-01`, `rdep` → `EC-RDEP-01`, `dir` → `EC-DIR-01`) ; gestion des 404 et des erreurs (boundaries React) ; thème (Normal/Ramadan) appliqué via les tokens (L08-01) et switchable par l'utilisateur.
+- **Livrables :** Routes lazy-loadées correspondant aux 29 écrans `EC-*` (structure de `UI_FRONTEND_SPECS §5`) ; `ProtectedRoute` (redirection 401 → `EC-COM-01`), `RoleGuard` (rôles autorisés par route, table issue de `UI_ARBORESCENCE`), `DepartmentGuard` (portée `rdep`) ; `Layout` avec `Sidebar` filtrée par rôle et `Header` (profil, notifications, déconnexion) ; redirection par défaut selon le rôle (`admin` → `EC-ADM-01`, `gest` → `EC-GES-01`, `rdep` → `EC-RDEP-01`, `dir` → `EC-DIR-01`) ; gestion des 404 et des erreurs (boundaries React) ; thème (Normal/Ramadan) appliqué via les tokens (L08-01) et switchable par l'utilisateur.
 - **Critères :** _Given_ un `rdep` qui saisit l'URL d'un écran `admin`, _When_ la route est chargée, *Then\*\* une redirection vers son écran par défaut a lieu. *Given* un utilisateur non authentifié, *Then\** il est redirigé vers `EC-COM-01`. *Given* un `gest`, *When* il ouvre la barre latérale, *Then* seuls ses 12 écrans dédiés + 3 transversaux sont listés. *Given* le thème Ramadan activé, *Then\* les tokens Ramadan sont appliqués sans rechargement.
-- **DoD :** 26 routes déclarées ; guards testés (4 rôles × 5 cas) ; redirection par défaut conforme ; sidebar filtrée ; thème switchable et persistant ; lazy loading actif.
+- **DoD :** 29 routes déclarées ; guards testés (4 rôles × 5 cas) ; redirection par défaut conforme ; sidebar filtrée ; thème switchable et persistant ; lazy loading actif.
 - **Tests exigés :** tests d'intégration des guards + test de rendu de la sidebar par rôle + test E2E d'accès direct à une URL interdite.
 - **SP :** 6 · **Dépend de :** `TAKT-L08-03`, `TAKT-L08-01` · **Bloque :** `TAKT-L09-01`…`TAKT-L09-12`.
 
@@ -893,7 +908,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Tests exigés :** tests d'intégration (ErrorBoundary, 401, hors-ligne) + test axe-core du layout.
 - **SP :** 3 · **Dépend de :** `TAKT-L08-04`, `TAKT-L08-05` · **Bloque :** `TAKT-L09-01`…`TAKT-L09-12`.
 
-### Lot L09 — Frontend métier : 26 écrans `EC-*` (13 tickets · 112 SP)
+### Lot L09 — Frontend métier : 29 écrans `EC-*` (13 tickets · 112 SP)
 
 #### TAKT-L09-01 — Écran `EC-COM-01` Connexion / Login
 
@@ -1178,11 +1193,11 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif** : Valider l'ensemble des parcours critiques avec la MOA et obtenir la signature.
 - **Exigences** : `PLAN_MACRO E5.5`, `E5.6`, `TESTS.md §7`, `UF-*` (12 parcours).
 - **Périmètre** : `docs/PV_RECETTE.md` (nouveau), `docs/GUIDE_UTILISATEUR.md` (nouveau), exécution manuelle des 12 parcours `UF-*` sur recette. **Hors périmètre** : corrections post-recette (nouveau backlog).
-- **Livrables** : Plan de recette (scénarios, données, critères de passage) ; exécution tracée (captures, logs) ; PV de recette signé par MOA + Tech Lead ; guide utilisateur (PDF) remis ; liste des anomalies résiduelles (si mineures) avec plan d'action.
-- **Critères** : _Given_ les 12 parcours exécutés, _Then_ 100 % passent sans anomalie bloquante. _Given_ PV signé, _Then_ jalon J70 atteint.
-- **DoD** : PV signé, guide remis, anomalies documentées, jalon J70 validé.
+- **Livrables** : Plan de recette (scénarios, données, critères de passage) ; exécution tracée (captures, logs) ; PV de recette validé par MOA + Tech Lead (signature ou attestation orale explicitement actée et tracée) ; guide utilisateur remis ; liste des anomalies résiduelles (si mineures) avec plan d'action.
+- **Critères** : _Given_ les 12 parcours exécutés, _Then_ 100 % passent sans anomalie bloquante. _Given_ PV validé, _Then_ jalon J70 atteint.
+- **DoD** : PV validé, guide remis, anomalies documentées, jalon J70 validé.
 - **Tests exigés** : exécution manuelle des 12 parcours `UF-*` sur environnement recette (checklist).
-- **SP** : 8 · **Dépend de** : `TAKT-L11-04` · **Bloque** : —
+- **SP** : 8 · **Dépend de** : `TAKT-L11-04` · **Bloque** : — · **Statut** : Terminé.
 
 #### TAKT-L11-06 — Audit de sécurité, conformité AGPL et revue de code finale
 
@@ -1209,6 +1224,249 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **DoD** : 4 documents à jour, versionnés, lisibles, cohérents avec le code.
 - **Tests exigés** : relecture croisée (architecte + DevOps) ; validation liens internes.
 - **SP** : 5 · **Dépend de** : `TAKT-L00-05`, `TAKT-L11-04` · **Bloque** : —
+
+---
+
+### Lot L12 — Sécurité, solveur CP-SAT et industrialisation (12 tickets · 50 SP)
+
+#### TAKT-L12-01 — Fiabiliser les contrôles d'audit de sécurité (TE-SEC-01 à 06)
+
+- **Objectif** : Rendre les contrôles d'audit de sécurité fiables et vérifiables.
+- **Exigences** : `TE-SEC-01`…`TE-SEC-06`, `GG-11`.
+- **Livrables** : Contrôles TE-SEC-01 à TE-SEC-06 opérationnels ; script d'audit de sécurité exécutable en local.
+- **SP** : 5 · **Dépend de** : `TAKT-L11-06` · **Statut** : Terminé.
+
+#### TAKT-L12-02 — Tests d'audit : preuve par l'échec (TE-SEC-01 à 06)
+
+- **Objectif** : Prouver par l'échec que les contrôles d'audit rejettent bien les écarts.
+- **Exigences** : `TE-SEC-01`…`TE-SEC-06`, `TE-TEST-05`.
+- **Livrables** : Script `scripts/test-security-audit.sh` exécutant un cas en échec attendu.
+- **SP** : 3 · **Dépend de** : `TAKT-L12-01` · **Statut** : Terminé.
+
+#### TAKT-L12-03 — Département-scopé : exemptions TE-SEC-04 (contrôleurs globaux)
+
+- **Objectif** : Exempter les contrôleurs globaux du contrôle de portée départementale.
+- **Exigences** : `TE-SEC-04`, `ST_TAKT §5.2`.
+- **SP** : 3 · **Dépend de** : `TAKT-L12-01` · **Statut** : Terminé.
+
+#### TAKT-L12-04 — TE-SEC-05 : accepter purge de rétention, exclure tests d'intégration
+
+- **Objectif** : Aligner TE-SEC-05 sur le comportement réel (purge de rétention acceptée).
+- **Exigences** : `TE-SEC-05`.
+- **SP** : 2 · **Dépend de** : `TAKT-L12-01` · **Statut** : Terminé.
+
+#### TAKT-L12-05 — TE-SEC-01 : isolement solver-worker (pas de DATABASE_URL)
+
+- **Objectif** : Garantir que le conteneur solver-worker ne reçoit jamais `DATABASE_URL`.
+- **Exigences** : `TE-SEC-01`, `GG-10`, `GG-16`.
+- **Livrables** : Image `takt/solver-worker` sans accès base de données.
+- **SP** : 3 · **Dépend de** : `TAKT-L12-01` · **Statut** : Terminé.
+
+#### TAKT-L12-06 — Branchement solveur CP-SAT via SolverClient (remplace SolveurDouble)
+
+- **Objectif** : Brancher le module generation sur le vrai solveur CP-SAT.
+- **Exigences** : `SPEC_SOLVER_CPSAT §5-§6`, `TE-ARCH-01`.
+- **SP** : 8 · **Dépend de** : `TAKT-L07-02`, `TAKT-L07-03`, `TAKT-L12-05` · **Statut** : Terminé.
+
+#### TAKT-L12-07 — Rapport de performance solveur CP-SAT (spike SPK-01)
+
+- **Objectif** : Mesurer les performances du solveur sur instance représentative.
+- **Exigences** : `SPEC_SOLVER_CPSAT §5-§6`.
+- **Livrables** : `docs/RAPPORT_PERFORMANCE_SOLVER.md` et benchmark reproductible.
+- **SP** : 5 · **Dépend de** : `TAKT-L07-05` · **Statut** : Terminé.
+
+#### TAKT-L12-08 — Documentation technique et opérationnelle finale (L11-07)
+
+- **Objectif** : Finaliser la documentation technique et opérationnelle.
+- **Exigences** : `PLAN_MACRO E6.1`.
+- **SP** : 5 · **Dépend de** : `TAKT-L11-07` · **Statut** : Terminé.
+
+#### TAKT-L12-09 — Conformité AGPL et en-têtes de licence sur les fichiers source
+
+- **Objectif** : Garantir la conformité AGPL v3 de tous les fichiers source.
+- **Exigences** : `GG-01`, `LICENCE_AGPL.md`.
+- **SP** : 3 · **Dépend de** : `TAKT-L11-06` · **Statut** : Terminé.
+
+#### TAKT-L12-10 — CI : protections de branche develop et main, job CI gate
+
+- **Objectif** : Protéger `develop` et `main` par le job `CI gate`.
+- **Exigences** : `PLAN_MACRO E4.4`, `GG-12`.
+- **SP** : 5 · **Dépend de** : `TAKT-L11-04` · **Statut** : Terminé.
+
+#### TAKT-L12-11 — Backlog final et promotion develop → main (lot L12 terminé)
+
+- **Objectif** : Clore le lot L12 et promouvoir `develop` vers `main`.
+- **Exigences** : `PLAN_MACRO E4.5`, `GG-12`.
+- **SP** : 5 · **Dépend de** : `TAKT-L12-01`…`TAKT-L12-10` · **Statut** : Terminé.
+
+#### TAKT-L12-12 — Corriger le déploiement de la recette éphémère (docker-compose.recette.yml désynchronisé avec le workflow)
+
+- **Objectif** : Aligner la stack de recette éphémère sur le workflow CI.
+- **Exigences** : `PLAN_MACRO E4.4`.
+- **SP** : 3 · **Dépend de** : `TAKT-L12-10` · **Statut** : Terminé.
+
+---
+
+### Lot L13 — Écrans gest manquants et cohérence documentaire (3 tickets · 12 SP)
+
+#### TAKT-L13-01 — Brancher l'écran EC-GES-01 (initialisation année/semestre) — page réelle déjà existante
+
+- **Objectif** : Rendre l'écran d'initialisation accessible depuis le routage réel.
+- **Exigences** : `EC-GES-01`, `UI_ARBORESCENCE §3`.
+- **SP** : 2 · **Dépend de** : — · **Statut** : Terminé.
+
+#### TAKT-L13-02 — Implémenter l'écran EC-GES-08 (soumission validation département)
+
+- **Objectif** : Implémenter l'écran de soumission pour validation département.
+- **Exigences** : `EC-GES-08`, `EX-WKF-04`.
+- **SP** : 8 · **Dépend de** : `TAKT-L13-01` · **Statut** : Terminé.
+
+#### TAKT-L13-03 — Cohérence documentaire recette L13 (PV, déploiement, secrets JWT)
+
+- **Objectif** : Aligner PV de recette, déploiement et secrets JWT.
+- **Exigences** : `PLAN_MACRO E5.6`, `GG-11`.
+- **SP** : 2 · **Dépend de** : `TAKT-L13-01`, `TAKT-L13-02` · **Statut** : Terminé.
+
+---
+
+### Lot L14 — Recette des 29 écrans et corrections d'anomalies (19 tickets · 60 SP)
+
+> Les fiches détaillées de ce lot sont générées depuis `docs/tools/tickets_data.py` (source de vérité unique) ; le détail des périmètre figure dans le rapport d'anomalies `dist/rapport-anomalies/RAPPORT-ANOMALIES.md`.
+
+#### TAKT-L14-01 — Préparer la campagne de recette des 29 écrans
+
+- **Objectif** : Préparer la campagne de recette instrumentée sur les 29 écrans.
+- **Exigences** : `PLAN_MACRO E5.4`, `EC-COM-01`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-02 — Script de campagne de recette reproductible
+
+- **Objectif** : Rendre la campagne de recette reproductible en local et en CI.
+- **Exigences** : `PLAN_MACRO E5.4`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-03 — Rapport d'anomalies de recette et priorisation
+
+- **Objectif** : Consigner les anomalies observées et leur priorisation.
+- **Exigences** : `PLAN_MACRO E5.4`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-04 — Recette des écrans transversaux et admin
+
+- **Objectif** : Recetter les écrans transversaux et administration.
+- **Exigences** : `EC-COM-01`, `EC-ADM-01`…`EC-ADM-04`.
+- **SP** : 3 · **Statut** : Terminé.
+
+#### TAKT-L14-05 — Recette des écrans gest
+
+- **Objectif** : Recetter les écrans du périmètre gestionnaire.
+- **Exigences** : `EC-GES-01`…`EC-GES-12`.
+- **SP** : 3 · **Statut** : Terminé.
+
+#### TAKT-L14-06 — Recette des écrans rdep et dir
+
+- **Objectif** : Recetter les écrans des périmètres RDEP et Direction.
+- **Exigences** : `EC-RDEP-01`…`EC-RDEP-05`, `EC-DIR-01`…`EC-DIR-05`.
+- **SP** : 3 · **Statut** : Terminé.
+
+#### TAKT-L14-07 — Initialiser la session avant les requêtes métier
+
+- **Objectif** : Initialiser la session avant toute requête métier.
+- **Exigences** : `TE-API-01`, `GG-17`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-08 — Normaliser les réponses de listes paginées
+
+- **Objectif** : Normaliser les listes paginées à la frontière frontend.
+- **Exigences** : `TE-API-02`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-09 — Corriger le filtre RBAC des référentiels
+
+- **Objectif** : Corriger le filtre RBAC des référentiels (département).
+- **Exigences** : `ST_TAKT §5.2`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-10 — Finaliser le profil et le journal d'audit
+
+- **Objectif** : Corriger le profil utilisateur et le journal d'audit.
+- **Exigences** : `EC-COM-03`, `EC-ADM-04`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-11 — Corriger le seed de recette idempotent
+
+- **Objectif** : Rendre le seed de recette idempotent et exploitable.
+- **Exigences** : `PLAN_MACRO E5.4`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-12 — Initialiser le contexte de répartition RDEP
+
+- **Objectif** : Initialiser de façon centralisée le contexte RDEP.
+- **Exigences** : `EC-RDEP-01`…`EC-RDEP-05`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-13 — Déployer la recette éphémère
+
+- **Objectif** : Déployer la stack de recette éphémère depuis la CI.
+- **Exigences** : `PLAN_MACRO E4.4`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-14 — Renforcer les assertions E2E de recette
+
+- **Objectif** : Renforcer les assertions E2E (état final, absence de 401 initial).
+- **Exigences** : `TE-TEST-05`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-15 — Consigner le PV de recette et signer
+
+- **Objectif** : Consigner et signer le PV de recette.
+- **Exigences** : `PLAN_MACRO E5.6`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-16 — Éliminer les tubes à risque SIGPIPE (faux négatifs de sécurité)
+
+- **Objectif** : Éliminer les tubes à risque SIGPIPE dans les scripts d'audit.
+- **Exigences** : `TE-SEC-01`.
+- **SP** : 2 · **Statut** : Terminé.
+
+#### TAKT-L14-17 — Corriger les anomalies de recette des 29 écrans
+
+- **Objectif** : Corriger les anomalies de recette (session, contrats API, référentiels, profil, audit, seed, contexte RDEP).
+- **Exigences** : `PLAN_MACRO E5.4`, `TE-API-02`.
+- **SP** : 13 · **Statut** : Terminé.
+
+#### TAKT-L14-18 — Corriger les anomalies P0 de la recette sur les 29 écrans
+
+- **Objectif** : Corriger les anomalies P0 (sélecteur de version, plan d'études, exports, notifications, i18n).
+- **Exigences** : `TE-API-02`, `EC-GES-02`, `EC-GES-12`, `EC-RDEP-02`, `EC-COM-02`.
+- **SP** : 13 · **Dépend de** : `TAKT-L14-17` · **Statut** : Terminé.
+
+#### TAKT-L14-19 — Aligner la documentation et verrouiller l'inventaire canonique des 29 écrans
+
+- **Objectif** : Remplacer le décompte historique erroné de 26 écrans par le canon de 29 écrans, tracer la supersession de D3/D4 et automatiser le contrôle de non-divergence.
+- **Exigences** : `GG-03`, `GG-13`, `EX-UI-01`, `UI_ARBORESCENCE §1`, les 29 codes `EC-*`.
+- **Périmètre** : `docs/UI_ARBORESCENCE.md`, `docs/UI_WIREFRAMES.md`, `docs/UI_FRONTEND_SPECS.md`, `docs/SPEC_ACCESSIBILITE.md`, `docs/GAPS_RESOLUTION_SUMMARY.md`, `docs/RAPPORT_AUDIT_PLAYWRIGHT_2026-12-11.md`, `docs/BACKLOG_TAKT.md`, `.cline/rules/frontend.md`, `docs/tools/tickets_data.py`, `docs/tools/verifier_coherence.py`, `docs/tools/test_verifier_coherence.py`. **Hors périmètre** : composants, routes et comportement applicatif.
+- **Livrables** : canon de 29 écrans (3 transversaux + 4 admin + 12 gest + 5 rdep + 5 dir) ; décision D3/D4 explicitement supersédée ; contrôle CI d'égalité des ensembles `EC-*` entre arborescence, wireframes, spécifications frontend et routes ; tests unitaires du contrôleur.
+- **Critères** : _Given_ les quatre sources d'inventaire, _When_ un code `EC-*` manque ou est surnuméraire dans une source, _Then_ `verifier_coherence.py` échoue avec le code fautif. _Given_ le corpus actuel, _Then_ le contrôle valide les 29 écrans et la décomposition canonique.
+- **DoD** : Ensemble des 29 codes identique dans les quatre sources ; aucun décompte actif de 26 écrans ; `TAKT-L14-19` tracé dans le backlog ; tests Python verts ; job `Doc Check (backlog)` bloquant.
+- **Tests exigés** : `python3 -m unittest -v docs/tools/test_verifier_coherence.py` et `python3 docs/tools/verifier_coherence.py`.
+- **SP** : 3 · **Dépend de** : `TAKT-L14-18` · **Statut** : Terminé.
+
+### Lot L15 — Assainissement de l'audit et remédiation solveur (2 tickets · 16 SP)
+
+> Les preuves de clôture sont contrôlées depuis `docs/ticket_evidence.json` et le registre canonique des décisions est vérifié par `docs/tools/verifier_coherence.py`.
+
+#### TAKT-L15-01 — Assainir le registre de décisions, les preuves de clôture et la traçabilité de la recette
+
+- **Objectif** : Rendre les décisions, les preuves de clôture et le PV de recette auditables et reproductibles.
+- **Exigences** : `GG-03`, `GG-13`, `GG-15`, `TAKT-L00-05`, `TAKT-L11-05`.
+- **SP** : 8 · **Dépend de** : `TAKT-L14-19` · **Statut** : Terminé.
+
+#### TAKT-L15-02 — Remédier au verdict REJETÉ du solveur et produire de nouvelles preuves de performance
+
+- **Objectif** : Traiter séparément le verdict `REJETÉ` du solveur et produire de nouvelles mesures de performance.
+- **Exigences** : `EX-PRI-01`, `SPK-01`, `TE-ARCH-01`.
+- **SP** : 8 · **Dépend de** : `TAKT-L07-05`, `TAKT-L12-07` · **Statut** : Terminé.
 
 ---
 
@@ -1242,4 +1500,4 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 ---
 
-_Fin du BACKLOG_TAKT.md — 92 tickets, 536 SP, prêt pour exécution en flux continu._
+_Fin du BACKLOG_TAKT.md — 128 tickets, 674 SP, prêt pour exécution en flux continu._

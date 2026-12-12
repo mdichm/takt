@@ -66,9 +66,21 @@ export const zVersionItem = z.object({
   updatedAt: zDateIso,
 });
 
+/**
+ * Item de version dans une liste paginée.
+ *
+ * Identique au contrat `zVersionItem` (9 champs) enrichi d'un `libelle`
+ * calculé par le backend à partir de l'année universitaire et du semestre
+ * (ex. « 2026-2027 · S1 »). Ce libellé permet aux écrans d'afficher une
+ * information lisible plutôt qu'un UUID brut.
+ */
+export const zVersionListeItem = zVersionItem.extend({
+  libelle: z.string().min(1),
+});
+
 /** Réponse paginée de l'endpoint liste (contenu de `data` dans l'enveloppe API). */
 export const zVersionListe = z.object({
-  items: z.array(zVersionItem),
+  items: z.array(zVersionListeItem),
   meta: z.object({ page: z.number().int().positive(), pageSize: z.number().int().positive(), total: z.number().int().nonnegative() }),
 });
 
@@ -192,6 +204,7 @@ export type VersionInput = z.infer<typeof zVersion>;
 export type VersionParams = z.infer<typeof zVersionParams>;
 export type VersionListFilters = z.infer<typeof zVersionList>;
 export type VersionItem = z.infer<typeof zVersionItem>;
+export type VersionListeItem = z.infer<typeof zVersionListeItem>;
 export type VersionListe = z.infer<typeof zVersionListe>;
 export type GenerationInput = z.infer<typeof zGeneration>;
 export type Scenario = z.infer<typeof zScenario>;

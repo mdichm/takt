@@ -23,29 +23,28 @@ function creerExportXlsxServiceMock(): any {
 
 // any-justify: mock pg-boss pour les tests
  
-function creerBossMock(): any {
-  const work = vi.fn();
+function creerPgBossMock(): any {
+  const enregistrerWorker = vi.fn().mockResolvedValue(undefined);
   return {
-    work,
-    send: vi.fn().mockResolvedValue('job-123'),
-    createQueue: vi.fn().mockResolvedValue(undefined),
-    start: vi.fn().mockResolvedValue(undefined),
-    stop: vi.fn().mockResolvedValue(undefined),
-    // Exposer work pour le test
-    __work: work,
+    enregistrerWorker,
+    envoyer: vi.fn().mockResolvedValue('job-123'),
+    creerFile: vi.fn().mockResolvedValue(undefined),
+    estPret: true,
+    // Exposer l'enregistrement pour le test
+    __enregistrerWorker: enregistrerWorker,
   };
 }
 
 describe('ExportXlsxWorker (pg-boss v12)', () => {
   // any-justify: mock pg-boss dans les tests unitaires
-  let boss: any;
+  let pgBoss: any;
   // any-justify: mock service dans les tests unitaires
   let exportXlsxService: any;
   let worker: ExportXlsxWorker;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    boss = creerBossMock();
+    pgBoss = creerPgBossMock();
     exportXlsxService = creerExportXlsxServiceMock();
     worker = new ExportXlsxWorker(
       // any-justify: mock Prisma dans les tests unitaires
@@ -54,7 +53,7 @@ describe('ExportXlsxWorker (pg-boss v12)', () => {
       // any-justify: mock stockage dans les tests unitaires
        
       {} as any, // stockage
-      boss,
+      pgBoss,
       exportXlsxService,
     );
   });
@@ -62,13 +61,16 @@ describe('ExportXlsxWorker (pg-boss v12)', () => {
   it('demarre le worker et enregistre un gestionnaire sur export.xlsx', async () => {
     await worker.onModuleInit();
 
-    expect(boss.work).toHaveBeenCalledWith('export.xlsx', expect.any(Function));
+    expect(pgBoss.enregistrerWorker).toHaveBeenCalledWith(
+      'export.xlsx',
+      expect.any(Function),
+    );
   });
 
   it('traite un job export.xlsx et appelle generer', async () => {
     await worker.onModuleInit();
 
-    const gestionnaire = boss.__work.mock.calls[0][1];
+    const gestionnaire = pgBoss.__enregistrerWorker.mock.calls[0][1];
     const job = {
       id: 'job-1',
       data: { exportId: EXPORT_ID, versionId: VERSION_ID, utilisateurId: 'user-1' },
@@ -82,7 +84,7 @@ describe('ExportXlsxWorker (pg-boss v12)', () => {
   it('traite plusieurs jobs dans un seul appel (pg-boss v12 tableau)', async () => {
     await worker.onModuleInit();
 
-    const gestionnaire = boss.__work.mock.calls[0][1];
+    const gestionnaire = pgBoss.__enregistrerWorker.mock.calls[0][1];
     const jobs = [
       { id: 'job-1', data: { exportId: EXPORT_ID, versionId: VERSION_ID } },
       { id: 'job-2', data: { exportId: 'exp-2', versionId: VERSION_ID } },
@@ -103,7 +105,7 @@ describe('ExportXlsxWorker (pg-boss v12)', () => {
       // any-justify: mock stockage dans les tests unitaires
        
       {} as any,
-      null,
+      { enregistrerWorker: vi.fn().mockResolvedValue(undefined) } as any,
       exportXlsxService,
     );
     await expect(workerSansBoss.onModuleInit()).resolves.toBeUndefined();
@@ -112,7 +114,7 @@ describe('ExportXlsxWorker (pg-boss v12)', () => {
   it('gère les erreurs de job sans lever', async () => {
     await worker.onModuleInit();
 
-    const gestionnaire = boss.__work.mock.calls[0][1];
+    const gestionnaire = pgBoss.__enregistrerWorker.mock.calls[0][1];
     exportXlsxService.generer.mockRejectedValueOnce(new Error('boom'));
 
     const job = {

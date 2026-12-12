@@ -9,14 +9,14 @@ import { Alerte } from '@/components/atoms/Alerte';
 import { EtatVide } from '@/components/molecules/EtatVide';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { directionApi } from '@/lib/direction.api';
-import { DICTIONNAIRE_FR } from '@/i18n/fr';
+import { DICTIONNAIRE_FR, resoudre } from '@/i18n/fr';
 import { Bouton } from '@/components/atoms/Bouton';
 import { Input } from '@/components/atoms/Input';
 
-const DICO = DICTIONNAIRE_FR.dir as unknown as Record<string, string>;
+const DICO = DICTIONNAIRE_FR.dir;
 
 function t(cle: string): string {
-  return typeof DICO[cle] === 'string' ? DICO[cle] : cle;
+  return resoudre(DICO, cle);
 }
 
 function EC_DIR_02(): JSX.Element {
@@ -97,9 +97,9 @@ function EC_DIR_02(): JSX.Element {
     return (
       <div style={{ padding: 'var(--space-l)' }}>
         <h1 style={{ fontSize: 'var(--font-size-h1)', marginBottom: 'var(--space-s)' }}>
-          {t('titre')}
+          {t('titreDecision')}
         </h1>
-        <p>{t('sousTitre')}</p>
+        <p>{t('sousTitreDecision')}</p>
         <p>{t('selectionnerVersion')}</p>
       </div>
     );
@@ -134,9 +134,9 @@ function EC_DIR_02(): JSX.Element {
       )}
 
       <h1 style={{ fontSize: 'var(--font-size-h1)', marginBottom: 'var(--space-s)' }}>
-        {t('titre')}
+        {t('titreDecision')}
       </h1>
-      <p>{t('sousTitre')}</p>
+      <p>{t('sousTitreDecision')}</p>
 
       <section style={{ marginBottom: 'var(--space-l)' }}>
         <SelecteurVersion

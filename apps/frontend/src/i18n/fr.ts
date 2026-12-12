@@ -629,6 +629,7 @@ export const DICTIONNAIRE_FR = {
     conflits: {
       titreSimulation: 'Simulation de conflits',
       sousTitreSimulation: 'Testez un déplacement de séance avant de le valider.',
+      selectionnerVersion: 'Sélectionnez une version pour simuler des conflits.',
       choisirSeance: 'Choisir une séance',
       parametresSimulation: 'Paramètres',
       nombreCreneaux: 'Nombre de créneaux',
@@ -653,6 +654,7 @@ export const DICTIONNAIRE_FR = {
     verrous: {
       titreVerrous: 'Gestion des verrous',
       sousTitreVerrous: 'Posez et levez des verrous sur les séances de la version.',
+      selectionnerVersion: 'Sélectionnez une version pour gérer ses verrous.',
       poserVerrou: 'Poser un verrou',
       typeVerrou: 'Type de verrou',
       valeurVerrou: 'Valeur (ID de la ressource)',
@@ -724,6 +726,31 @@ export const DICTIONNAIRE_FR = {
       erreurGenerique: 'Une erreur est survenue.',
     },
   },
+  // Génération de scénarios (EC-GES-04, TAKT-L10-01)
+  generation: {
+    titre: 'Génération de scénarios',
+    sousTitre:
+      'Créez des scénarios de planning pour la version sélectionnée. Le suivi de progression se fait en temps réel via le canal d’événements.',
+    verificationPreconditions: 'Vérification des préconditions…',
+    preconditions: 'Préconditions',
+    preconditionsSatisfaites: 'Toutes les préconditions sont satisfaites.',
+    lancement: 'Lancement',
+    lancerGeneration: 'Lancer la génération',
+    lancementEnCours: 'Lancement en cours…',
+    annulerGeneration: 'Annuler la génération',
+    echecLancement: 'Échec du lancement de la génération.',
+    suiviProgression: 'Suivi de progression',
+    generationEnCours: 'Génération en cours',
+    aucuneGenerationEnCours: 'Aucune génération en cours.',
+    dernierEvenement: 'Dernier événement',
+    generations: 'Générations',
+    colonneId: 'ID génération',
+    colonneStatut: 'Statut',
+    colonneScenarios: 'Scénarios',
+    colonneDuree: 'Durée (ms)',
+    colonneCreeLe: 'Créé le',
+    chargementGenerations: 'Chargement des générations…',
+  },
   // Direction (EC-DIR-01 à EC-DIR-05, TAKT-L09-13)
   dir: {
     titre: 'Scénarios de génération',
@@ -762,6 +789,9 @@ export const DICTIONNAIRE_FR = {
     statutEchec: 'Échec',
     statutAnnulee: 'Annulée',
     // EC-DIR-02 / EC-DIR-03
+    titreDecision: 'Validation finale',
+    sousTitreDecision:
+      'Contrôlez la validation de chaque département puis validez définitivement la version.',
     titreRejet: 'Rejet de la version',
     sousTitreRejet: 'Rejetez la version vers un état antérieur avec un motif justifié.',
     validationDepartements: 'Validation des départements',
@@ -793,6 +823,9 @@ export const DICTIONNAIRE_FR = {
     rejetSucces: 'Rejet enregistré.',
     echecTransition: 'Échec de la transition de workflow.',
     // EC-DIR-04
+    titreArchivage: 'Archivage des versions',
+    sousTitreArchivage:
+      'Archivez une version validée ou publiée, ou créez une nouvelle version à partir d’une archive.',
     versionsArchivables: 'Versions archivables',
     aucuneVersionArchivable: 'Aucune version archivable.',
     actionsArchivage: 'Actions d’archivage',
@@ -803,6 +836,9 @@ export const DICTIONNAIRE_FR = {
     archivageSucces: 'Version archivée avec succès.',
     duplicationSucces: 'Nouvelle version créée depuis l’archive.',
     // EC-DIR-05
+    titreExports: 'Export officiel',
+    sousTitreExports:
+      'Générez et téléchargez les fichiers d’export d’une version publiée.',
     formatExport: 'Format d’export',
     labelFormat: 'Format',
     boutonGenererTelecharger: 'Générer et télécharger',
@@ -825,4 +861,28 @@ export type CleDictionnaire = keyof typeof DICTIONNAIRE_FR;
 
 export function traduction(cle: CleDictionnaire): (typeof DICTIONNAIRE_FR)[CleDictionnaire] {
   return DICTIONNAIRE_FR[cle];
+}
+
+/**
+ * Résout une clé de traduction par chemin de segments dans une section.
+ *
+ * Les clés d'interface sont imbriquées (`profil.bouton.deconnexion`,
+ * `ges.conflits.selectionnerVersion`, …) : une simple recherche par nom
+ * renverrait la clé brute affichée à l'utilisateur. Ce résolveur descend
+ * l'arborescence section par section et retombe sur la clé d'origine si la
+ * traduction est absente.
+ *
+ * @param section - Section du dictionnaire dans laquelle chercher
+ * @param cle - Chemin de la clé, séparé par des points
+ */
+export function resoudre(section: unknown, cle: string): string {
+  const segments = cle.split('.');
+  let courant: unknown = section;
+  for (const segment of segments) {
+    if (typeof courant !== 'object' || courant === null) {
+      return cle;
+    }
+    courant = (courant as Record<string, unknown>)[segment];
+  }
+  return typeof courant === 'string' ? courant : cle;
 }

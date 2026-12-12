@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState, useEffect, useCallback } from 'react';
-import { z } from 'zod';
 import { Select } from '@/components/atoms/Select';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { api } from '@/lib/api';
 import { DICTIONNAIRE_FR } from '@/i18n/fr';
-import { zEnvelope } from '@takt/contracts';
+import { zVersionListeItem, type VersionListeItem } from '@takt/contracts';
+import { normaliserListe, zReponseListeFlexible } from '@/lib/listes-paginees';
 
 const DICO = DICTIONNAIRE_FR.ges as unknown as Record<string, string | Record<string, string>>;
 
@@ -39,27 +39,15 @@ export function SelecteurVersion({
     setErreur(null);
     try {
       const reponse = await api.get<unknown>('/versions', {
-        schema: zEnvelope(
-          z.object({
-            id: z.string().uuid(),
-            libelle: z.string(),
-            etat: z.string(),
-            semestreId: z.string().uuid().optional(),
-            anneeUniversitaireId: z.string().uuid().optional(),
-          }),
-        ),
+        schema: zReponseListeFlexible(zVersionListeItem),
       });
-      const data = reponse.data as { items: unknown[] } | null;
-      const items = data?.items ?? [];
+      const { items } = normaliserListe<VersionListeItem>(reponse, zVersionListeItem);
       setVersions(
-        items.map((v: unknown) => {
-          const vv = v as { id: string; libelle: string; etat: string };
-          return {
-            id: vv.id,
-            libelle: vv.libelle,
-            etat: vv.etat,
-          };
-        }),
+        items.map((version) => ({
+          id: version.id,
+          libelle: version.libelle,
+          etat: version.etat,
+        })),
       );
     } catch (err) {
       setErreur(

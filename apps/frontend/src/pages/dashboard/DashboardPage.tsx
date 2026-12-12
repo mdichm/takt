@@ -169,10 +169,9 @@ export default function DashboardPage(): JSX.Element {
           onChange={gererChangementDepartement}
         />
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)', fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)' }}>
-          <span>{t('rafraichissementAuto')} :</span>
           <Select
             id="select-delai-rafraichissement"
-            label=""
+            label={t('rafraichissementAuto')}
             options={DELAIS_RAFRAICHISSEMENT.map((d) => ({ valeur: String(d.valeur), libelle: t(d.libelle) }))}
             value={String(delaiRafraichissement)}
             onChange={gererChangementDelai}
@@ -199,7 +198,7 @@ export default function DashboardPage(): JSX.Element {
                   background: 'var(--color-surface)',
                 }}
               >
-                <span style={{ fontSize: 'var(--font-size-body)' }}>{version.id}</span>
+                <span style={{ fontSize: 'var(--font-size-body)' }}>{version.libelle}</span>
                 <Badge
                   variante={version.etat === 'publie' || version.etat === 'valide' ? 'succès' : 'info'}
                   libelle={version.etat}

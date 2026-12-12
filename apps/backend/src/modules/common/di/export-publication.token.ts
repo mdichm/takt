@@ -41,11 +41,13 @@ export interface IExportPublication {
    * Appelé après commit de la transaction.
    *
    * @param exportIds - IDs des lignes Export créées
-   * @param formats - Formats demandés
+   * @param formats - Formats demandés, dans le même ordre que `exportIds`
+   * @param versionId - Identifiant de la version publiée
    * @returns IDs des jobs pg-boss enfilés
    */
   enfilerJobsExport(
     exportIds: string[],
     formats: readonly string[],
+    versionId: string,
   ): Promise<{ jobIds: string[] }>;
 }

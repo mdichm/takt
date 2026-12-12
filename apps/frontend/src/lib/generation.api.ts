@@ -1,8 +1,9 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { z, type ZodTypeAny } from 'zod';
-import { api, type ReponseApi } from './api';
+import { z } from 'zod';
+import { api } from './api';
+import { normaliserListe, type ListePaginee } from './listes-paginees';
 import { validerReponseApi } from './validation';
 import {
   zEnvelope,
@@ -18,44 +19,6 @@ import {
   zGenerationStatut,
   zUuid,
 } from '@takt/contracts';
-
-interface ListeNormalisee<T> {
-  items: T[];
-  meta: { page: number; pageSize: number; total: number };
-}
-
-function normaliserListe<T>(
-  reponse: ReponseApi<unknown>,
-  itemSchema: ZodTypeAny,
-): ListeNormalisee<T> {
-  const donneesBrutes = reponse.data;
-
-  let items: unknown[];
-  let meta: { page: number; pageSize: number; total: number };
-
-  if (Array.isArray(donneesBrutes)) {
-    items = donneesBrutes;
-    meta = reponse.meta as { page: number; pageSize: number; total: number };
-  } else if (
-    donneesBrutes !== null &&
-    typeof donneesBrutes === 'object' &&
-    Array.isArray((donneesBrutes as { items?: unknown }).items)
-  ) {
-    const enveloppe = donneesBrutes as { items: unknown[]; meta?: unknown };
-    items = enveloppe.items;
-    meta =
-      (enveloppe.meta as { page: number; pageSize: number; total: number }) ??
-      (reponse.meta as { page: number; pageSize: number; total: number });
-  } else {
-    throw new Error(
-      'Format de liste non reconnu : attendu un tableau d’items ou { items, meta }.',
-    );
-  }
-
-  const itemsValides = items.map((item) => validerReponseApi(itemSchema, item));
-
-  return { items: itemsValides as T[], meta };
-}
 
 /*──────────────────────────────────────────────────────────────────────────────
   API Générations (EC-GES-04)
@@ -92,7 +55,7 @@ export const generationApi = {
   },
 
   /** Liste des générations d'une version (GET /generations). */
-  async lister(versionId: string): Promise<ListeNormalisee<GenerationItem>> {
+  async lister(versionId: string): Promise<ListePaginee<GenerationItem>> {
     const reponse = await api.get<unknown>(
       `/generations?versionId=${encodeURIComponent(versionId)}`,
       { schema: zEnvelope(zGenerationList) },

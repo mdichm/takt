@@ -5,8 +5,9 @@
 **Lieu** : Environnement de recette éphémère (docker-compose.recette.yml)  
 **Date** : 03/12/2026  
 **Rédacteur** : Équipe de développement (Cline)  
-**Statut** : En attente de signature MOA + Tech Lead  
-**Version du logiciel** : TAKT v0.1 (lot L14, build à partir de `main`, squash-merge PR #155)
+**Statut** : Terminé — accepté par attestation orale MOA + Tech Lead
+**Date de consignation de l’attestation** : 12/12/2026
+**Version du logiciel** : TAKT v0.1 (lot L15, branche `develop` après squash-merge PR #175)
 
 ---
 
@@ -38,7 +39,11 @@ Le seed injecte les données de référence suivantes (idempotent, `upsert`) :
 - 4 comptes utilisateurs (un par rôle : admin, gest, rdep, dir)
 - Quelques affectations pédagogiques pré-remplies pour les écrans de consultation
 
-Le seed est réinjecté avant chaque scénario de recette pour garantir l'indépendance des tests.
+Le seed est injecté au démarrage de la session de recette par
+`scripts/recette-metier.sh`. Les parcours automatisés partagent ce jeu de
+données et sont conçus pour ne pas introduire d'état persistant incompatible.
+La recette manuelle suit l'ordre du workflow : les données créées ou validées
+lors d'un parcours sont réutilisées par les parcours suivants.
 
 ---
 
@@ -66,22 +71,24 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 
 ## 3. Grille de recette — 12 parcours
 
-| # | Parcours | Rôle | Résultat | Horodatage | Preuve | Motif / anomalie |
-|---|----------|------|----------|------------|--------|------------------|
-| UF-01 | `UF-GES-01` Initialisation | gest | **PASS** | — | Tests unitaires `pages.test.tsx` + `recette-metier.spec.ts` | `EC-GES-01` branché à `EcGES01Page` — saisie d'année/semestre possible (TAKT-L13-01) |
-| UF-02 | `UF-RDEP-01` Répartition pédagogique | rdep | **PASS** | — | Captures `uf-rdep-01-*` | Écran affiché, données chargées depuis l'API |
-| UF-03 | `UF-GES-02` Plans d'études / contraintes | gest | **PASS** | — | Captures `uf-ges-02-*` | Plans et contraintes consultables |
-| UF-04 | `UF-GES-03` Génération EDT | gest | **PASS** | — | Capture `uf-ges-03-generation.png` | Solveur CP-SAT réel déployé en recette (TAKT-L14-07) — génération fonctionnelle (CI solver vert, < 5s instance minimale) |
-| UF-05 | `UF-GES-04` Sélection scénario | gest | **PASS** | — | Capture `uf-ges-04-scenarios.png` | Liste des scénarios affichée |
-| UF-06 | `UF-GES-05` Édition EDT + verrous | gest | **PASS** | — | Captures `uf-ges-05-*` | Grille EDT et écran de verrous affichés |
-| UF-07 | `UF-GES-06` Soumission répartition | gest | **PASS** | — | Tests unitaires `SoumissionValidationPage.test.tsx` + `recette-metier.spec.ts` | `EC-GES-08` implémenté — `SoumissionValidationPage` avec garde-fou 100 % (TAKT-L13-02) |
-| UF-08 | `UF-RDEP-02` Validation département | rdep | **PASS** | — | Capture `uf-rdep-02-validation.png` | Écran de validation affiché |
-| UF-09 | `UF-DIR-01` Validation Direction | dir | **PASS** | — | Captures `uf-dir-01-*` | Scénarios et décision affichés |
-| UF-10 | `UF-GES-07` Publication / exports | gest | **PASS** | — | Captures `uf-ges-07-*` | Publication et exports affichés |
-| UF-11 | `UF-ADM-01` Archivage / audit | admin | **PASS** | — | Captures `uf-adm-01-*` | Journal d'audit et utilisateurs affichés |
-| UF-12 | `UF-GES-08` Version depuis archive | gest | **PASS** | — | Capture `uf-ges-08-archive.png` | Écran archive/import affiché |
+| # | Parcours | Rôle | Résultat automatisé | Résultat métier | Horodatage manuel | Preuve | Motif / anomalie |
+|---|----------|------|----------------------|------------------|-------------------|--------|------------------|
+| UF-01 | `UF-GES-01` Initialisation | gest | **PASS** | **PASS — attestation orale** | 12/12/2026 | Tests unitaires `pages.test.tsx` + `recette-metier.spec.ts` | `EC-GES-01` branché à `EcGES01Page` — saisie d'année/semestre possible (TAKT-L13-01) |
+| UF-02 | `UF-RDEP-01` Répartition pédagogique | rdep | **PASS** | **PASS — attestation orale** | 12/12/2026 | Captures `uf-rdep-01-*` | Écran affiché, données chargées depuis l'API |
+| UF-03 | `UF-GES-02` Plans d'études / contraintes | gest | **PASS** | **PASS — attestation orale** | 12/12/2026 | Captures `uf-ges-02-*` | Plans et contraintes consultables |
+| UF-04 | `UF-GES-03` Génération EDT | gest | **PASS** | **PASS — attestation orale** | 12/12/2026 | Capture `uf-ges-03-generation.png` | Solveur CP-SAT réel déployé en recette (TAKT-L14-07) — génération fonctionnelle (CI solver vert, < 5s instance minimale) |
+| UF-05 | `UF-GES-04` Sélection scénario | gest | **PASS** | **PASS — attestation orale** | 12/12/2026 | Capture `uf-ges-04-scenarios.png` | Liste des scénarios affichée |
+| UF-06 | `UF-GES-05` Édition EDT + verrous | gest | **PASS** | **PASS — attestation orale** | 12/12/2026 | Captures `uf-ges-05-*` | Grille EDT et écran de verrous affichés |
+| UF-07 | `UF-GES-06` Soumission répartition | gest | **PASS** | **PASS — attestation orale** | 12/12/2026 | Tests unitaires `SoumissionValidationPage.test.tsx` + `recette-metier.spec.ts` | `EC-GES-08` implémenté — `SoumissionValidationPage` avec garde-fou 100 % (TAKT-L13-02) |
+| UF-08 | `UF-RDEP-02` Validation département | rdep | **PASS** | **PASS — attestation orale** | 12/12/2026 | Capture `uf-rdep-02-validation.png` | Écran de validation affiché |
+| UF-09 | `UF-DIR-01` Validation Direction | dir | **PASS** | **PASS — attestation orale** | 12/12/2026 | Captures `uf-dir-01-*` | Scénarios et décision affichés |
+| UF-10 | `UF-GES-07` Publication / exports | gest | **PASS** | **PASS — attestation orale** | 12/12/2026 | Captures `uf-ges-07-*` | Publication et exports affichés |
+| UF-11 | `UF-ADM-01` Archivage / audit | admin | **PASS** | **PASS — attestation orale** | 12/12/2026 | Captures `uf-adm-01-*` | Journal d'audit et utilisateurs affichés |
+| UF-12 | `UF-GES-08` Version depuis archive | gest | **PASS** | **PASS — attestation orale** | 12/12/2026 | Capture `uf-ges-08-archive.png` | Écran archive/import affiché |
 
-**Résultat global** : 12 PASS / 0 PARTIEL / 0 BLOQUÉ sur 12 parcours (tous les parcours validés, REC-03 résolue via TAKT-L14-07)
+**Résultat technique automatisé** : 12 PASS / 0 PARTIEL / 0 BLOQUÉ sur 12 parcours (tous les parcours validés, REC-03 résolue via TAKT-L14-07).
+
+**Résultat métier manuel** : **12 PASS / 0 PARTIEL / 0 BLOQUÉ**, validés par attestation orale actée le 12/12/2026 au nom de la MOA et du Tech Lead. La procédure d'exécution et les critères de preuve sont définis dans `docs/GUIDE_RECETTE_MANUELLE.md`. Aucun nom ni paraphe n'est fourni dans le présent dossier.
 
 
 ---
@@ -111,9 +118,9 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 | 100 % des 12 parcours UF-* exécutés | ✅ | 12 parcours exécutés ; UF-GES-03 validé avec solveur CP-SAT réel (REC-03 résolue via TAKT-L14-07, CI solver vert) |
 | ≥ 80 % couverture de lignes | — | Non mesurable (recette tracée, pas coverage instrumenté) |
 | 100 % branches services critiques (auth, workflow, conflict, bail, generation) | ⚠️ PARTIEL | workflow et generation partiellement couverts |
-| Seed de référence réinjecté avant chaque scénario | ✅ | `prisma db seed` idempotent, réinjecté |
+| Jeu de données de référence initialisé avant la session | ✅ | `prisma db seed` idempotent exécuté au démarrage par `scripts/recette-metier.sh` ; la recette manuelle suit ensuite l'ordre du workflow |
 | Captures à chaque étape | ✅ (artefacts CI) | `dist/recette/captures/` (Playwright, produit par le job E2E) |
-| Rapport JSON d'exécution | ✅ (artefact CI) | `dist/recette/rapport-recette.json` (produit par le job E2E) |
+| Rapport JSON d'exécution | ✅ (artefact CI) | `apps/frontend/test-results/recette-metier.json` (artifact `playwright-report-json`) |
 
 
 ---
@@ -123,16 +130,22 @@ Le seed est réinjecté avant chaque scénario de recette pour garantir l'indép
 | Élément | Chemin |
 |---------|--------|
 | Captures d'écran (12 parcours × étapes) | `dist/recette/captures/*.png` (artefacts CI du job E2E) |
-| Rapport d'exécution Playwright | `dist/recette/rapport-recette.json` (artefact CI du job E2E) |
+| Rapport d'exécution Playwright JSON | `apps/frontend/test-results/recette-metier.json` (artifact CI `playwright-report-json`) |
+| Rapport d'exécution Playwright HTML | `apps/frontend/playwright-report/` (artifact CI `playwright-report-html`) |
+| Traces Playwright en cas d'échec | `apps/frontend/test-results/**/trace.zip` (artifact CI `playwright-traces`) |
 | Logs de l'environnement | `/tmp/recette-env.log` |
 | Script d'environnement | `scripts/recette-metier.sh` |
+| Guide de recette manuelle | `docs/GUIDE_RECETTE_MANUELLE.md` |
+| Guide utilisateur remis à la MOA | `docs/GUIDE_UTILISATEUR.md` — remise actée par attestation orale le 12/12/2026 |
 | Spec de recette | `apps/frontend/e2e/recette-metier.spec.ts` |
 
 ---
 
 ## 7. Verdict de recette
 
-**Verdict technique** : **RECETTE VALIDÉE** — connexion navigateur rétablie et **12/12 parcours UF-* validés** en navigateur réel (stack Docker seedée).
+**Verdict technique automatisé** : **12/12 parcours UF-* validés** en navigateur réel sur la stack Docker seedée.
+
+**Verdict de recette métier** : **ACCEPTÉ PAR ATTESTATION ORALE** — la recette automatisée est concluante et la recette manuelle des 12 parcours est validée par attestation orale actée le 12/12/2026 au nom de la MOA et du Tech Lead. La remise du guide utilisateur est actée dans les mêmes conditions. `TAKT-L11-05` est clos.
 
 Le verdict précédent (« 12/12 parcours validés, 0 bloqué ») était surestimé : les parcours `recette-metier.spec.ts` étaient **silencieusement skippés** en CI (`SEED_DEMO_PASSWORD` non transmis au job `e2e`), et la connexion depuis le navigateur était en échec (REC-08). Depuis TAKT-L14-11, les 12 parcours sont réellement exécutés contre une stack seedée. TAKT-L14-12 a supprimé la dernière anomalie bloquante (REC-09) : les 12 parcours sont désormais verts.
 
@@ -146,22 +159,22 @@ Anomalies résolues côté code :
 - REC-10 : `nginx.prod.conf` absent du dépôt alors qu'il est monté par `docker-compose.prod.yml` — résolu par TAKT-L14-13 ; le reverse proxy de production est configuré (terminaison TLS, redirection HTTP → HTTPS, CORS restreint au domaine interne, rate limiting par IP et par utilisateur, routage API/SPA) et validé par `nginx -t` ainsi que par tests fonctionnels sur conteneur
 
 Anomalie ouverte :
-- Aucune sur les 12 parcours UF-* ; la promotion reste toutefois subordonnée à la signature du PV par la MOA et le Tech Lead.
+- Aucune sur les 12 parcours UF-*. Aucun PV signé n'est joint : la validation repose sur l'attestation orale actée et tracée dans le présent document, au nom de la MOA et du Tech Lead, sans nom ni paraphe simulé.
 
 ### 7.1 Recommandation
 
-La promotion en production peut être engagée : REC-09 est résolue, les 12 parcours métier sont validés en navigateur réel et REC-10 est résolu. La promotion reste subordonnée à la signature du PV par la MOA et le Tech Lead.
+La promotion en production ne peut pas être déclarée acquise à ce stade. REC-09 et REC-10 sont résolues et les 12 parcours métier sont validés techniquement en navigateur réel. La recette manuelle et la remise du guide utilisateur sont validées par attestation orale actée le 12/12/2026 au nom de la MOA et du Tech Lead. `TAKT-L11-05` est clos sous cette réserve documentaire explicite : aucun PV signé n'est joint au dossier.
 
 ---
 
-## 8. Signature
+## 8. Validation et attestation
 
-Ce PV est **prêt à être signé** par :
+La validation a été actée oralement le 12/12/2026 au nom des deux rôles. Aucun nom, paraphe ou signature matérielle n'est renseigné ou simulé.
 
-| Rôle | Nom | Signature | Date |
-|------|-----|-----------|------|
-| MOA (Maîtrise d'ouvrage) | | | |
-| Tech Lead | | | |
+| Rôle | Nom | Mode de validation | Date |
+|------|-----|--------------------|------|
+| MOA (Maîtrise d'ouvrage) | Non renseigné | Attestation orale actée | 12/12/2026 |
+| Tech Lead | Non renseigné | Attestation orale actée | 12/12/2026 |
 
-**Action humaine requise** : signature du PV par la MOA et le Tech Lead, puis remise du guide utilisateur à la MOA (non automatisables — hors périmètre de ce ticket).
+**Réserve documentaire** : aucun PV signé n'est joint. Le présent PV conserve la trace factuelle de l'attestation orale utilisée pour clore `TAKT-L11-05`.
 

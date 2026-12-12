@@ -146,7 +146,7 @@ export class VersionsService {
       };
     }
 
-    const [items, total] = await this.prisma.$transaction([
+    const [lignes, total] = await this.prisma.$transaction([
       this.prisma.version.findMany({
         where,
         orderBy: [{ createdAt: 'desc' }],
@@ -162,10 +162,19 @@ export class VersionsService {
           publiePar: true,
           createdAt: true,
           updatedAt: true,
+          annee: { select: { libelle: true } },
+          semestre: { select: { numero: true } },
         },
       }),
       this.prisma.version.count({ where }),
     ]);
+
+    // Le libellé lisible (« 2026-2027 · S1 ») est calculé ici : les écrans
+    // n'affichent plus d'UUID brut (ANO-09).
+    const items = lignes.map(({ annee, semestre, ...version }) => ({
+      ...version,
+      libelle: `${annee.libelle} · S${semestre.numero}`,
+    }));
 
     return {
       items,
@@ -187,12 +196,15 @@ export class VersionsService {
         publiePar: true,
         createdAt: true,
         updatedAt: true,
+        annee: { select: { libelle: true } },
+        semestre: { select: { numero: true } },
       },
     });
     if (!version) {
       throw new ApiError(CODES_ERREUR_API.NOT_FOUND, 404, 'Version introuvable');
     }
-    return version;
+    const { annee, semestre, ...champs } = version;
+    return { ...champs, libelle: `${annee.libelle} · S${semestre.numero}` };
   }
 
   /**

@@ -143,7 +143,7 @@ export class RepartitionService {
   }> {
     const version = await this.prisma.version.findUnique({
       where: { id: versionId },
-      select: { id: true, semestreId: true },
+      select: { id: true, semestreId: true, anneeId: true },
     });
 
     if (!version) {
@@ -173,18 +173,30 @@ export class RepartitionService {
       });
     }
 
-    const planEtudes = await this.prisma.planEtudes.findFirst({
-      where: { semestreId: version.semestreId, departementId },
+    // Résolution non ambiguë du plan d'études : clé
+    // `(departementId, anneeId, semestreId)`. Un département peut couvrir
+    // plusieurs niveaux : les matières de tous les plans résolus sont
+    // fusionnées (ANO-02).
+    const plansEtudes = await this.prisma.planEtudes.findMany({
+      where: {
+        departementId,
+        anneeUniversitaireId: version.anneeId,
+        semestreId: version.semestreId,
+      },
       include: { planEtudesMatieres: { select: { matiereId: true } } },
     });
 
-    if (!planEtudes) {
+    if (plansEtudes.length === 0) {
       throw new ApiError(CODES_ERREUR_API.BAD_REQUEST, 400, 'Aucun plan d etudes trouve', {
         departementId,
+        anneeId: version.anneeId,
+        semestreId: version.semestreId,
       });
     }
 
-    const matieresPlan = new Set(planEtudes.planEtudesMatieres.map((m) => m.matiereId));
+    const matieresPlan = new Set(
+      plansEtudes.flatMap((plan) => plan.planEtudesMatieres.map((m) => m.matiereId)),
+    );
     const matieresAffectees = new Set(affectations.map((a) => a.matiereId));
     const matieresManquantes = [...matieresPlan].filter((m) => !matieresAffectees.has(m));
 

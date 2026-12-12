@@ -9,6 +9,16 @@ import { versionStore } from '@/stores/versionStore';
 import { repartitionApi } from '@/lib/repartition.api';
 import { contraintesApi } from '@/lib/contraintes.api';
 import { api } from '@/lib/api';
+import { userStore } from '@/stores/userStore';
+
+vi.mock('@/hooks/useContexteRepartition', () => ({
+  useContexteRepartition: vi.fn(() => ({
+    contexte: null,
+    estChargement: false,
+    erreur: null,
+    recharger: vi.fn(),
+  })),
+}));
 
 vi.mock('@/lib/repartition.api', () => ({
   repartitionApi: {
@@ -18,6 +28,7 @@ vi.mock('@/lib/repartition.api', () => ({
     validerRepartition: vi.fn().mockResolvedValue({}),
     annulerRepartition: vi.fn().mockResolvedValue({}),
     listerPlansEtudes: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
+    resoudrePlansEtudes: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
     listerEnseignants: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
     listerGroupes: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
     listerTypesEnseignement: vi.fn().mockResolvedValue({ items: [], meta: { page: 1, pageSize: 50, total: 0 } }),
@@ -45,6 +56,7 @@ vi.mock('@/lib/api', () => ({
 vi.mock('@/lib/versions.api', () => ({
   versionsApi: {
     transitionner: vi.fn().mockResolvedValue({}),
+    obtenirVersion: vi.fn().mockResolvedValue({}),
   },
 }));
 
@@ -135,6 +147,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'rep_pedag',
       },
@@ -168,6 +181,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'rep_pedag',
       },
@@ -189,6 +203,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'rep_pedag',
       },
@@ -210,6 +225,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'rep_pedag',
       },
@@ -247,6 +263,7 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
       contexteRepartition: {
         versionId: 'v-test',
         semestreId: 's-test',
+        anneeId: 'a-test',
         departementId: 'd-test',
         etatVersion: 'valid_pedag',
       },
@@ -361,7 +378,39 @@ describe('page EC-COM-02 (réelle, lot L09-02)', () => {
  * Ce test vérifie qu'elle se charge dans un router et rend le titre du profil.
  */
 describe('page EC-COM-03 (réelle, lot L09-03)', () => {
+  beforeEach(() => {
+    userStore.setState({
+      etatSession: 'authentifie',
+      estAuthentifie: true,
+      session: {
+        id: '11111111-1111-4111-8111-111111111111',
+        email: 'admin@takt.test',
+        nom: 'Admin',
+        prenom: 'Système',
+        role: 'admin',
+        departementIds: [],
+      },
+    });
+    vi.mocked(api.get).mockResolvedValue({
+      data: {
+        id: '11111111-1111-4111-8111-111111111111',
+        email: 'admin@takt.test',
+        nom: 'Admin',
+        prenom: 'Système',
+        role: 'admin',
+        departementId: null,
+        departementCode: null,
+        notificationsEmail: true,
+        notificationsInApp: true,
+        createdAt: '2026-12-06T00:00:00.000Z',
+        updatedAt: '2026-12-06T00:00:00.000Z',
+      },
+      meta: { requestId: 'test', timestamp: new Date().toISOString() },
+    });
+  });
+
   afterEach(() => {
+    userStore.setState({ etatSession: 'anonyme', estAuthentifie: false, session: null });
     cleanup();
     vi.clearAllMocks();
   });
@@ -567,7 +616,7 @@ describe('page EC-GES-04 (réelle, lot L10-01)', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
-    expect(screen.getAllByText(/Generation de scenarios/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Génération de scénarios/i).length).toBeGreaterThan(0);
     cleanup();
   });
 });

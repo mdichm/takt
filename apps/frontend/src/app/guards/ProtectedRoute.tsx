@@ -24,13 +24,17 @@ export function ProtectedRoute({
   departement = false,
   children,
 }: Props): JSX.Element | null {
-  const { session, estAuthentifie } = userStore((state) => ({
+  const { session, estAuthentifie, etatSession } = userStore((state) => ({
     session: state.session,
     estAuthentifie: state.estAuthentifie,
+    etatSession: state.etatSession,
   }));
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (etatSession === 'initialisation') {
+      return;
+    }
     if (!estAuthentifie || !session) {
       navigate('/login', { replace: true });
       return;
@@ -43,8 +47,11 @@ export function ProtectedRoute({
       navigate('/login', { replace: true });
       return;
     }
-  }, [session, estAuthentifie, roles, departement, navigate]);
+  }, [session, estAuthentifie, etatSession, roles, departement, navigate]);
 
+  if (etatSession === 'initialisation') {
+    return null;
+  }
   if (!estAuthentifie || !session) {
     return null;
   }

@@ -54,6 +54,7 @@ export class ExportsPublicationService implements IExportPublication {
   async enfilerJobsExport(
     exportIds: string[],
     formats: readonly string[],
+    versionId: string,
   ): Promise<{ jobIds: string[] }> {
     const jobIds: string[] = [];
 
@@ -72,7 +73,7 @@ export class ExportsPublicationService implements IExportPublication {
 
       const id = await this.pgBossService.envoyer(queue, {
         exportId,
-        versionId: '',
+        versionId,
         format,
       });
       jobIds.push(id);

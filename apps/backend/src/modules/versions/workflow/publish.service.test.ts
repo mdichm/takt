@@ -224,6 +224,7 @@ describe('PublishService (TAKT-L10-01)', () => {
     expect(exportPublication.enfilerJobsExport).toHaveBeenCalledWith(
       ['exp-xlsx', 'exp-pdf', 'exp-ics'],
       ['xlsx', 'pdf', 'ics'],
+      VERSION_ID,
     );
   });
 

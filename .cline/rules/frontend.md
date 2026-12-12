@@ -23,7 +23,7 @@ paths:
 ## Routing & Guards (UI_FRONTEND_SPECS §5, UI_ARBORESCENCE §7‑8)
 
 - React Router 6, lazy‑loading par écran
-- `ProtectedRoute` (401 → `EC-COM-01`), `RoleGuard` (table `UI_ARBORESCENCE` 26 écrans), `DepartmentScopeGuard` (RB‑UI‑01)
+- `ProtectedRoute` (401 → `EC-COM-01`), `RoleGuard` (table `UI_ARBORESCENCE` 29 écrans), `DepartmentScopeGuard` (RB‑UI‑01)
 - Thème Normal / Ramadan switchable, persistant (`localStorage`)
 
 ## Tests & Accessibilité (TESTS.md, SPEC_ACCESSIBILITE.md)

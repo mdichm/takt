@@ -6,7 +6,7 @@ import { PRISMA } from '../../common/di/prisma.token';
 import { PrismaClient } from '@takt/db';
 import { STOCKAGE_FICHIERS } from '../../common/di/stockage-fichiers.token';
 import { Inject } from '@nestjs/common';
-import { PGBOSS } from '../../common/di/boss.token';
+import { PgBossService, type JobPgBoss } from '../../common/queue/pg-boss.service';
 import { ExportIcsService } from './export-ics.service';
 
 /**
@@ -27,44 +27,36 @@ export class ExportIcsWorker implements OnModuleInit {
     // any-justify: stockage mockable en test, typage structurel insuffisant
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     @Inject(STOCKAGE_FICHIERS) private readonly stockage: any,
-    // any-justify: pg-boss est ESM, pas de typage statique
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    @Inject(PGBOSS) private readonly boss: any,
+    private readonly pgBoss: PgBossService,
     private readonly exportIcsService: ExportIcsService,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    if (!this.boss) {
-      this.logger.warn('pg-boss non disponible : worker ICS non demarre');
-      return;
-    }
+    await this.pgBoss.enregistrerWorker(
+      'export.ics',
+      async (jobs: JobPgBoss[]) => {
+        for (const job of jobs) {
+          try {
+            const { exportId, versionId, utilisateurId } = job.data as {
+              exportId: string;
+              versionId: string;
+              utilisateurId?: string;
+            };
 
-    // any-justify: pg-boss v12 work() recoit un tableau de jobs
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    this.boss.work('export.ics', async (jobs: any[]) => {
-      for (const job of jobs) {
-        try {
-          const { exportId, versionId, utilisateurId } = job.data as {
-            exportId: string;
-            versionId: string;
-            utilisateurId?: string;
-          };
+            this.logger.log(`Traitement job export.ics : ${exportId}`);
 
-          this.logger.log(`Traitement job export.ics : ${exportId}`);
-
-          await this.exportIcsService.generer(
-            exportId,
-            versionId,
-            utilisateurId ?? null,
-          );
-        } catch (err) {
-          this.logger.error(
-            `Echec job export.ics ${job.id}: ${err instanceof Error ? err.message : String(err)}`,
-          );
+            await this.exportIcsService.generer(
+              exportId,
+              versionId,
+              utilisateurId ?? null,
+            );
+          } catch (err) {
+            this.logger.error(
+              `Echec job export.ics ${job.id}: ${err instanceof Error ? err.message : String(err)}`,
+            );
+          }
         }
-      }
-    });
-
-    this.logger.log('Worker export.ics demarre (pg-boss v12)');
+      },
+    );
   }
 }

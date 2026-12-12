@@ -37,9 +37,20 @@ export const zReponseRefresh = zEnvelope(
   }),
 );
 
-/** Schéma d’une liste paginée : `data` est un tableau d’items de type T. */
+/**
+ * Schéma d’une liste paginée.
+ *
+ * Le contenu `data` peut être un tableau simple ou un objet paginé
+ * `{ items, meta }` selon l’endpoint. La normalisation uniforme en
+ * `{ items, meta }` est assurée par `normaliserListe`.
+ */
 export function zReponseListe(items: ZodTypeAny) {
-  return zEnvelope(z.array(items));
+  return zEnvelope(
+    z.union([
+      z.array(items),
+      z.object({ items: z.array(items), meta: zPaginationMeta }),
+    ]),
+  );
 }
 
 /** Réexport des schémas partagés pour usage dans les stores et composants. */

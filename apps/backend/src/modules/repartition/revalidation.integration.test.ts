@@ -15,6 +15,9 @@ const AFFECTATION_ID_DEP1 = '11111111-1111-1111-1111-111111111111';
 const AFFECTATION_ID_DEP2 = '22222222-2222-2222-2222-222222222222';
 const PLAN_ETUDES_DEP2_ID = '33333333-3333-3333-3333-333333333333';
 const PLAN_ETUDES_MATIERE_DEP2_ID = '44444444-4444-4444-4444-444444444444';
+const PARCOURS_DEP2_ID = '5a5a5a5a-5a5a-5a5a-5a5a-5a5a5a5a5a5a';
+const NIVEAU_DEP2_ID = '6b6b6b6b-6b6b-6b6b-6b6b-6b6b6b6b6b6b';
+const ANNEE_ID = '77777777-7777-7777-7777-777777777777';
 
 describe('Revalidation ciblée par département (TAKT-L05-05)', () => {
   let ctx: ContexteTestRepartition;
@@ -22,24 +25,44 @@ describe('Revalidation ciblée par département (TAKT-L05-05)', () => {
   beforeAll(async () => {
     ctx = await creerContexteTestRepartition();
 
-    // Année universitaire dédiée au département 2 (contrainte d’unicité PlanEtudes sur niveau+année+semestre)
-    await ctx.prisma.anneeUniversitaire.create({
-      data: {
-        id: 'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1',
-        libelle: '2025-2026',
-        dateDebut: new Date('2025-09-01'),
-        dateFin: new Date('2026-06-30'),
+    // Parcours et niveau propres au département 2 : la résolution d'un plan
+    // d'études porte sur (departementId, anneeId, semestreId) et l'unicité
+    // SQL porte sur (niveauId, anneeUniversitaireId, semestreId) (ANO-02).
+    await ctx.prisma.parcours.upsert({
+      where: { id: PARCOURS_DEP2_ID },
+      update: { code: 'MATH', libelle: 'MATH', departementId: DEPARTEMENT2_ID },
+      create: {
+        id: PARCOURS_DEP2_ID,
+        code: 'MATH',
+        libelle: 'MATH',
+        departementId: DEPARTEMENT2_ID,
+      },
+    });
+    await ctx.prisma.niveau.upsert({
+      where: { id: NIVEAU_DEP2_ID },
+      update: { code: 'MATH-L3', libelle: 'Mathématiques L3', parcoursId: PARCOURS_DEP2_ID },
+      create: {
+        id: NIVEAU_DEP2_ID,
+        code: 'MATH-L3',
+        libelle: 'Mathématiques L3',
+        parcoursId: PARCOURS_DEP2_ID,
       },
     });
 
     await ctx.prisma.planEtudes.upsert({
       where: { id: PLAN_ETUDES_DEP2_ID },
-      update: {},
+      update: {
+        parcoursId: PARCOURS_DEP2_ID,
+        niveauId: NIVEAU_DEP2_ID,
+        anneeUniversitaireId: ANNEE_ID,
+        semestreId: ctx.semestreId,
+        departementId: DEPARTEMENT2_ID,
+      },
       create: {
         id: PLAN_ETUDES_DEP2_ID,
-        parcoursId: '22222222-2222-2222-2222-222222222222',
-        niveauId: '33333333-3333-3333-3333-333333333333',
-        anneeUniversitaireId: 'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1',
+        parcoursId: PARCOURS_DEP2_ID,
+        niveauId: NIVEAU_DEP2_ID,
+        anneeUniversitaireId: ANNEE_ID,
         semestreId: ctx.semestreId,
         departementId: DEPARTEMENT2_ID,
       },
@@ -89,6 +112,10 @@ describe('Revalidation ciblée par département (TAKT-L05-05)', () => {
   });
 
   afterAll(async () => {
+    await ctx.prisma.planEtudesMatiere.deleteMany({ where: { planEtudesId: PLAN_ETUDES_DEP2_ID } });
+    await ctx.prisma.planEtudes.deleteMany({ where: { id: PLAN_ETUDES_DEP2_ID } });
+    await ctx.prisma.niveau.deleteMany({ where: { id: NIVEAU_DEP2_ID } });
+    await ctx.prisma.parcours.deleteMany({ where: { id: PARCOURS_DEP2_ID } });
     await nettoyerContexteTestRepartition(ctx);
   });
 

@@ -35,6 +35,7 @@ describe('userStore (session + jeton en mémoire, GG-17)', () => {
     expect(etat.session).toEqual(utilisateur);
     expect(etat.jetonAcces).toBe(JETON);
     expect(etat.estAuthentifie).toBe(true);
+    expect(etat.etatSession).toBe('authentifie');
   });
 
   it('setJeton met à jour le jeton sans toucher à la session', () => {
@@ -57,6 +58,7 @@ describe('userStore (session + jeton en mémoire, GG-17)', () => {
     expect(etat.session).toBeNull();
     expect(etat.jetonAcces).toBeNull();
     expect(etat.estAuthentifie).toBe(false);
+    expect(etat.etatSession).toBe('anonyme');
   });
 
   it('deconnecter purge le cache TanStack Query (queryClient.clear)', () => {

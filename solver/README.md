@@ -103,23 +103,30 @@ Aucune variable ``DATABASE_URL`` n'est lue (GG-10, GG-16).
 
 ## 3. Encodage du modèle CP-SAT
 
-Pour chaque couple **(activité × jour × salle candidate)** le modèle crée :
+Pour chaque couple **(activité × jour)** le modèle crée :
 
-* une variable de présence booléenne `presence[a][d][r]` ;
-* un `OptionalIntervalVar` dont le `start` est le créneau de début et la taille
-  `durationSlots`.
+* une variable booléenne de présence quotidienne ;
+* une variable entière de début, partagée par toutes les salles candidates ;
+* un `OptionalIntervalVar` enseignant/groupe pour les conflits temporels.
 
-L'identifiant du placement est donc le quadruplet **(activité, jour, créneau,
-salle)** exigé par le livrable, sans explosion en O(activités × 144 × salles).
+Pour chaque couple **(activité × jour × salle candidate)**, une variable
+booléenne d'affectation de salle et un intervalle optionnel de salle sont
+ajoutés. Le début est partagé, ce qui évite de dupliquer le domaine temporel
+pour chaque salle.
+
+L'identifiant du placement reste le quadruplet **(activité, jour, créneau,
+salle)** exigé par le livrable. Les conflits `AddNoOverlap` sont partitionnés
+par jour : les créneaux de début étant locaux à la journée, une ressource peut
+être réutilisée le lendemain sans faux conflit.
 
 ## 4. Contraintes dures (HC)
 
 | ID | Règle | Mécanisme CP-SAT |
 |----|-------|------------------|
 | HC-STR-04 | Volume hebdomadaire exact, 1 occurrence max / jour | `sum(presence) == weeklyVolume` ; `<= 1` par jour |
-| HC-RES-01 | Pas deux activités dans la même salle en même temps | `AddNoOverlap` par salle |
-| HC-RES-02 | Pas deux activités du même enseignant en même temps | `AddNoOverlap` par enseignant |
-| HC-RES-03 | Pas deux activités du même groupe en même temps | `AddNoOverlap` par groupe |
+| HC-RES-01 | Pas deux activités dans la même salle en même temps | `AddNoOverlap` par (salle, jour) |
+| HC-RES-02 | Pas deux activités du même enseignant en même temps | `AddNoOverlap` par (enseignant, jour) |
+| HC-RES-03 | Pas deux activités du même groupe en même temps | `AddNoOverlap` par (groupe, jour) |
 | HC-UNAV | Indisponibilités enseignants | Intervalle fixe de durée 1 + `AddNoOverlap` |
 | HC-ROOM | Salle compatible (type, capacité, équipement) | Filtrage des salles candidates |
 | HC-LOCK | Verrous TIMESLOT / ROOM | `start == slot` forcé ; salles interdites |
@@ -145,6 +152,13 @@ Après chaque scénario trouvé, un *no-good cut* interdit de retrouver exacteme
 même placement pour toutes les activités (somme des placements identiques <= N-1).
 Le solveur est ainsi forcé à explorer une région différente de l'espace des
 solutions, produisant jusqu'à 3 scénarios distincts.
+
+La limite `--time-limit` / `TIMEOUT_SEC` est un **budget global** pour les
+scénarios demandés. Le budget restant est réparti entre les scénarios encore
+à produire ; une génération de trois scénarios ne peut donc pas consommer trois
+fois le timeout. `SOLVER_WORKERS` permet de choisir le nombre de workers
+CP-SAT (1 par défaut pour limiter la mémoire et conserver un comportement
+déterministe).
 
 ## 7. Hypothèses et limitations (v1)
 

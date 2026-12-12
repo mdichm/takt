@@ -11,7 +11,7 @@
 
 ## 1. Objectif
 
-Garantir la conformité WCAG 2.1 niveau AA sur les deux thèmes (Normal et Ramadan) pour l'ensemble des 26 écrans de l'application, avec tests automatisés intégrés au pipeline CI/CD.
+Garantir la conformité WCAG 2.1 niveau AA sur les deux thèmes (Normal et Ramadan) pour l'ensemble des 29 écrans de l'application, avec tests automatisés intégrés au pipeline CI/CD.
 
 ---
 
@@ -104,7 +104,7 @@ Garantir la conformité WCAG 2.1 niveau AA sur les deux thèmes (Normal et Ramad
 | -------------------------- | ---------------------------------- | -------------------------------------- | ------------------- |
 | **Unit (tokens)**          | `jest-axe` + custom contrast tests | 100% tokens couleurs                   | Chaque commit       |
 | **Composants**             | `testing-library` + `jest-axe`     | Tous composants `atoms/`, `molecules/` | Chaque PR           |
-| **Intégration (écrans)**   | `playwright-axe`                   | 26 écrans (EC-\*)                      | Chaque PR + nightly |
+| **Intégration (écrans)**   | `playwright-axe`                   | 29 écrans (EC-\*)                      | Chaque PR + nightly |
 | **E2E parcours critiques** | `playwright-axe` + manuel          | 12 parcours UF-\*                      | Chaque release      |
 | **Audit manuel**           | NVDA / JAWS + clavier seul         | 5 parcours critiques                   | Sprint review       |
 

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import random
 import uuid
+from collections import defaultdict
 from typing import Any
 
 from .specs import BenchmarkCase, SF_DAYS, SF_SLOTS_PER_DAY
@@ -49,11 +50,11 @@ def _make_rooms(seed: int, rng: random.Random, count: int) -> list[dict[str, Any
         if rtype == "AMPHI":
             capacity = rng.choice([100, 150, 200, 250])
         elif rtype == "TD":
-            capacity = rng.choice([30, 40, 50])
+            capacity = rng.choice([40, 50, 60])
         elif rtype == "TP":
-            capacity = rng.choice([20, 25, 30])
+            capacity = rng.choice([35, 40, 50])
         else:  # INFO
-            capacity = rng.choice([25, 30, 35])
+            capacity = rng.choice([35, 40, 50])
         rooms.append({
             "id": _det_uuid(seed, "room", i),
             "code": f"S{i + 1:03d}",
@@ -114,11 +115,44 @@ def _compute_capacity(
     rooms: list[dict[str, Any]],
     teachers: list[dict[str, Any]],
     groups: list[dict[str, Any]],
+    activities: list[dict[str, Any]],
 ) -> dict[str, float]:
-    room_capacity = len(rooms) * SF_DAYS * SF_SLOTS_PER_DAY
+    """Retourne la charge hebdomadaire max par ressource et sa capacité.
+
+    La charge d'une salle est répartie par type, en tenant compte de la durée
+    réelle des activités. La charge d'un groupe est comptée pour chaque groupe
+    affecté à une activité.
+    """
+    room_load: dict[str, float] = defaultdict(float)
+    teacher_load: dict[str, float] = defaultdict(float)
+    group_load: dict[str, float] = defaultdict(float)
+    for activity in activities:
+        slots = activity["durationSlots"] * activity["weeklyVolume"]
+        room_load[activity["roomType"]] += slots
+        teacher_load[activity["teacherIds"][0]] += slots
+        for group_id in activity["groupIds"]:
+            group_load[group_id] += slots
+
+    room_capacity_by_type: dict[str, float] = defaultdict(float)
+    for room in rooms:
+        room_capacity_by_type[room["type"]] += SF_DAYS * SF_SLOTS_PER_DAY
+    room_ratios = [
+        room_load.get(room_type, 0.0) / capacity
+        for room_type, capacity in room_capacity_by_type.items()
+        if capacity > 0
+    ]
     teacher_capacity = len(teachers) * SF_DAYS * SF_SLOTS_PER_DAY
     group_capacity = len(groups) * SF_DAYS * SF_SLOTS_PER_DAY
-    return {"room": room_capacity, "teacher": teacher_capacity, "group": group_capacity}
+
+    return {
+        "room_load": max(room_load.values(), default=0.0),
+        "room_capacity": min(room_capacity_by_type.values(), default=0.0),
+        "room_ratio": max(room_ratios, default=0.0),
+        "teacher_load": max(teacher_load.values(), default=0.0),
+        "teacher_capacity": teacher_capacity,
+        "group_load": max(group_load.values(), default=0.0),
+        "group_capacity": group_capacity,
+    }
 def _make_activities(
     rng: random.Random,
     target_sessions: int,
@@ -132,6 +166,7 @@ def _make_activities(
     remaining = target_sessions
     idx = 0
     max_activities = max(target_sessions, 50)
+    resource_offsets: dict[str, int] = defaultdict(int)
     while remaining > 0 and idx < max_activities:
         volume = min(rng.randint(1, 3), remaining)
         duration = rng.choice([1, 2, 2, 2, 3, 4])
@@ -141,11 +176,16 @@ def _make_activities(
         dept_teachers = [
             t for t in teachers if t["departmentId"] == subject["departmentId"]
         ] or teachers
-        teacher_ids = [rng.choice(dept_teachers)["id"]]
-        dept_groups = [
-            g for g in groups if g["departmentId"] == subject["departmentId"]
-        ] or groups
-        group_ids = [g["id"] for g in rng.sample(dept_groups, k=min(2, len(dept_groups)))]
+        # Répartition round-robin globale : évite de concentrationner la charge
+        # sur quelques ressources et garantit une instance réellement faisable.
+        resource_offset = resource_offsets["all"]
+        resource_offsets["all"] += 1
+        teacher_ids = [teachers[resource_offset % len(teachers)]["id"]]
+        group_count = min(2, len(groups))
+        group_ids = [
+            groups[(resource_offset + offset) % len(groups)]["id"]
+            for offset in range(group_count)
+        ]
         activities.append({
             "id": _det_uuid(rng.randint(0, 1 << 30), "activity", idx),
             "subjectId": subject["id"],
@@ -225,21 +265,23 @@ def generate_instance(case: BenchmarkCase) -> dict[str, Any]:
 
     rooms = _make_rooms(case.seed, rng, max(16, min(150, sessions // 5)))
     teachers = _make_teachers(rng, min(400, max(20, sessions // 2)))
-    groups = _make_groups(rng, min(100, max(10, sessions // 10)))
+    groups = _make_groups(rng, min(600, max(10, sessions // 5)))
     subjects = _make_subjects(rng, min(50, max(5, sessions // 20)))
 
     activities = _make_activities(rng, sessions, subjects, teachers, groups)
 
-    capacity = _compute_capacity(rooms, teachers, groups)
-    total_demand = sum(a["weeklyVolume"] for a in activities)
-    if total_demand > min(capacity.values()) * 0.8:
-        excess = total_demand - min(capacity.values()) * 0.8
-        for a in reversed(activities):
-            if excess <= 0:
-                break
-            reduce = min(a["weeklyVolume"] - 1, int(excess))
-            a["weeklyVolume"] -= reduce
-            excess -= reduce
+    capacity = _compute_capacity(rooms, teachers, groups, activities)
+    # Le volume demandé est conservé : une réduction artificialiserait le
+    # benchmark. Les ressources sont dimensionnées pour garantir la faisabilité.
+    if (
+        capacity["room_ratio"] > 0.8
+        or capacity["teacher_load"] > capacity["teacher_capacity"] * 0.8
+        or capacity["group_load"] > capacity["group_capacity"] * 0.8
+    ):
+        raise ValueError(
+            "Capacités de benchmark insuffisantes pour la charge générée : "
+            f"{capacity}"
+        )
 
     constraints = _make_constraints(rng, activities, teachers)
     locks = _make_locks(rng, activities)

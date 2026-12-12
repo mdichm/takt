@@ -7,9 +7,12 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { GuestGuard } from './GuestGuard';
 import { userStore } from '@/stores/userStore';
 import type { SessionUtilisateur } from '@/stores/types';
+import { REDIRECTION_PAR_DEFAUT } from '../routes';
 
 const Cible = () => <div data-testid="page-cible">Cible</div>;
-const Dashboard = () => <div data-testid="page-dashboard">Dashboard</div>;
+const Destination = ({ chemin }: { chemin: string }) => (
+  <div data-testid="page-destination">{chemin}</div>
+);
 
 function sessionUtilisateur(role: string): SessionUtilisateur {
   return {
@@ -31,7 +34,9 @@ function monter({ session }: { session: SessionUtilisateur | null }) {
   return render(
     <MemoryRouter initialEntries={['/login']}>
       <Routes>
-        <Route path="/dashboard" element={<Dashboard />} />
+        {Object.entries(REDIRECTION_PAR_DEFAUT).map(([role, chemin]) => (
+          <Route key={role} path={chemin} element={<Destination chemin={chemin} />} />
+        ))}
         <Route
           path="/login"
           element={
@@ -58,9 +63,14 @@ describe('GuestGuard', () => {
     expect(screen.getByTestId('page-cible')).toBeInTheDocument();
   });
 
-  it('redirige vers /dashboard quand déjà authentifié', () => {
-    monter({ session: sessionUtilisateur('admin') });
-    expect(screen.getByTestId('page-dashboard')).toBeInTheDocument();
-    expect(screen.queryByTestId('page-cible')).not.toBeInTheDocument();
-  });
+  it.each(['admin', 'gest', 'rdep', 'dir'] as const)(
+    'redirige un rôle %s vers sa destination par défaut',
+    (role) => {
+      monter({ session: sessionUtilisateur(role) });
+      expect(screen.getByTestId('page-destination')).toHaveTextContent(
+        REDIRECTION_PAR_DEFAUT[role],
+      );
+      expect(screen.queryByTestId('page-cible')).not.toBeInTheDocument();
+    },
+  );
 });

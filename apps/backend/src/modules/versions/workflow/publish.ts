@@ -147,6 +147,7 @@ export class PublishService {
     const { jobIds } = await this.exportPublication!.enfilerJobsExport(
       resultat.exportIds,
       this.FORMATS_EXPORT,
+      versionId,
     );
 
     // 6. Notifications + SSE

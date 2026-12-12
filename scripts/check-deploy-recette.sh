@@ -11,10 +11,12 @@ cd "$RACINE"
 COMPOSE="docker-compose.recette.yml"
 WORKFLOW=".github/workflows/deploy-recette.yml"
 WORKFLOW_CI=".github/workflows/ci.yml"
+FRONTEND_DOCKERFILE="apps/frontend/Dockerfile"
 
 [[ -f "$COMPOSE" ]] || { echo "Fichier $COMPOSE absent." >&2; exit 1; }
 [[ -f "$WORKFLOW" ]] || { echo "Fichier $WORKFLOW absent." >&2; exit 1; }
 [[ -f "$WORKFLOW_CI" ]] || { echo "Fichier $WORKFLOW_CI absent." >&2; exit 1; }
+[[ -f "$FRONTEND_DOCKERFILE" ]] || { echo "Fichier $FRONTEND_DOCKERFILE absent." >&2; exit 1; }
 
 if grep -Eq 'appleboy/ssh-action|RECETTE_HOST|RECETTE_USER|RECETTE_SSH_KEY' "$WORKFLOW"; then
   echo "Le workflow éphémère ne doit pas utiliser SSH." >&2
@@ -28,6 +30,14 @@ grep -q 'http://localhost:3000/health' "$WORKFLOW"
 grep -q 'http://localhost:8080/health' "$WORKFLOW"
 grep -q "http://localhost:8080/accueil" "$WORKFLOW"
 grep -q 'if: always()' "$WORKFLOW"
+
+# Le healthcheck embarqué doit cibler explicitement IPv4 : `localhost` peut
+# être résolu en IPv6 (`::1`) alors que nginx n'écoute que sur IPv4.
+grep -q 'wget .*http://127\.0\.0\.1/health' "$FRONTEND_DOCKERFILE"
+if grep -A3 '^HEALTHCHECK' "$FRONTEND_DOCKERFILE" | grep -q 'http://localhost'; then
+  echo "Le healthcheck frontend ne doit pas utiliser localhost (résolution IPv6)." >&2
+  exit 1
+fi
 
 # Contrat : chaque secret declare `secrets: <nom>: file: <chemin>` dans le compose
 # doit etre ecrit sur disque par le workflow avant `docker compose up`.

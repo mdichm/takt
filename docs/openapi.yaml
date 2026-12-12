@@ -1617,6 +1617,61 @@ paths:
       summary: Leve un verrou de seance
       tags:
         - Verrous
+  /api/v1/notifications:
+    get:
+      operationId: NotificationsController_lister
+      parameters: []
+      responses:
+        '200':
+          description: Page de notifications
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+      security:
+        - bearerAuth: []
+      summary: Liste paginée des notifications de l’utilisateur
+      tags:
+        - Notifications
+  /api/v1/notifications/lu-tout:
+    patch:
+      operationId: NotificationsController_marquerToutesLues
+      parameters: []
+      responses:
+        '200':
+          description: Nombre de notifications marquées
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+      security:
+        - bearerAuth: []
+      summary: Marque toutes les notifications comme lues
+      tags:
+        - Notifications
+  /api/v1/notifications/{id}/lue:
+    patch:
+      operationId: NotificationsController_marquerLue
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notification mise à jour
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit
+        '404':
+          description: Notification introuvable
+      security:
+        - bearerAuth: []
+      summary: Marque une notification lue / non lue
+      tags:
+        - Notifications
   /api/v1/plans-etudes:
     get:
       operationId: PlanEtudesController_list
@@ -1650,6 +1705,42 @@ paths:
       security:
         - bearerAuth: []
       summary: Crée un plan d’études
+      tags:
+        - Plans d’études
+  /api/v1/plans-etudes/resolution:
+    get:
+      operationId: PlanEtudesController_resoudre
+      parameters:
+        - description: Semestre de la version de planning
+          in: query
+          name: semestreId
+          required: true
+          schema:
+            type: string
+        - description: Année universitaire (identique à Version.anneeId)
+          in: query
+          name: anneeId
+          required: true
+          schema:
+            type: string
+        - description: Département propriétaire des plans d’études
+          in: query
+          name: departementId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Plans d’études résolus
+        '400':
+          description: Requête invalide
+        '401':
+          description: Non authentifié
+        '403':
+          description: Interdit ou hors périmètre
+      security:
+        - bearerAuth: []
+      summary: Résout les plans d’études d’un département
       tags:
         - Plans d’études
   /api/v1/plans-etudes/{id}:
