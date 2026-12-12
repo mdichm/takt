@@ -20,8 +20,10 @@
 | Configuration Docker recette corrigée | ✅ | `docker-compose.recette.yml` |
 | Spec de recette Playwright (12 parcours) | ✅ | `apps/frontend/e2e/recette-metier.spec.ts` |
 | Procès-verbal de recette | ✅ | `docs/PV_RECETTE.md` |
-| Guide utilisateur | ✅ | `docs/GUIDE_UTILISATEUR.md` |
-| Grille de recette (8 PASS / 2 PARTIEL / 2 BLOQUÉ) | ✅ | `docs/PV_RECETTE.md` §3 |
+| Guide utilisateur | ✅ (remise à confirmer) | `docs/GUIDE_UTILISATEUR.md` |
+| Guide de recette manuelle | ✅ | `docs/GUIDE_RECETTE_MANUELLE.md` |
+| Grille de recette automatisée (12 PASS) | ✅ | `docs/PV_RECETTE.md` §3 |
+| Grille de recette manuelle MOA | ⏳ En attente | `docs/PV_RECETTE.md` §3 |
 | Captures d'écran à chaque étape | ✅ | `dist/recette/captures/*.png` |
 | Rapport d'exécution JSON | ✅ | `dist/recette/rapport-recette.json` |
 | Anomalies résiduelles (5) | ✅ | `docs/PV_RECETTE.md` §4 |

@@ -93,8 +93,9 @@ Le gestionnaire pilote le cycle complet : initialisation, plans, contraintes, g�
 1. Aller sur `/ges/generate` (sidebar).
 2. Sélectionner l'année, le semestre et le département.
 3. Cliquer sur "Lancer la génération".
-4. Le solveur calcule les scénarios possibles.
-5. ⚠️ **Limite en recette** : le solveur est simulé — aucun scénario réel n'est généré.
+4. Le solveur CP-SAT calcule les scénarios possibles.
+5. En recette, le solveur CP-SAT réel est déployé ; le temps de calcul dépend
+   du volume de la génération.
 
 #### Parcours GES-04 — Sélection de scénario (EC-GES-05)
 
@@ -188,7 +189,7 @@ La direction consulte les scénarios générés, prend des décisions et valide 
 | Page blanche après connexion | Session expirée ou token invalide | Se reconnecter ; l'access token expire après 15 minutes |
 | Bouton "Valider" désactivé (RDEP-02) | Matières sans affectation ou alerte bloquante | Compléter les affectations manquantes ou lever l'alerte |
 | "Aucune affectation" (RDEP-01) | Aucune donnée de répartition pour ce département | Créer des affectations via le bouton "Ajouter" |
-| Génération ne retourne aucun scénario | Solveur simulé en recette | Limite connue de l'environnement de recette (anomalie REC-03) |
+| Génération ne retourne aucun scénario | Préconditions non satisfaites, contraintes incompatibles ou incident du solveur CP-SAT | Vérifier les préconditions et les verrous sur `EC-GES-04`, puis consulter les logs de génération ; si le problème persiste, consigner une nouvelle anomalie dans le PV |
 | 403 sur un écran | Rôle insuffisant pour cet écran | Vérifier que votre rôle autorise l'accès à cet écran |
 | Export ne se déclenche pas | Version non publiée | Publier la version avant d'exporter |
 
