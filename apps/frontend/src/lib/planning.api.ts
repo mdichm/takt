@@ -1,9 +1,9 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { z, type ZodTypeAny } from 'zod';
-import { api, type ReponseApi } from './api';
-import { validerReponseApi } from './validation';
+import { z } from 'zod';
+import { api } from './api';
+import { normaliserListe, type ListePaginee as ListeNormalisee } from './listes-paginees';
 import {
   zConflitsListe,
   type ConflitsListe,
@@ -27,44 +27,6 @@ import {
   type LockCreateInput,
   type CreneauListFilters,
 } from '@takt/contracts';
-
-interface ListeNormalisee<T> {
-  items: T[];
-  meta: { page: number; pageSize: number; total: number };
-}
-
-function normaliserListe<T>(
-  reponse: ReponseApi<unknown>,
-  itemSchema: ZodTypeAny,
-): ListeNormalisee<T> {
-  const donneesBrutes = reponse.data;
-
-  let items: unknown[];
-  let meta: { page: number; pageSize: number; total: number };
-
-  if (Array.isArray(donneesBrutes)) {
-    items = donneesBrutes;
-    meta = reponse.meta as { page: number; pageSize: number; total: number };
-  } else if (
-    donneesBrutes !== null &&
-    typeof donneesBrutes === 'object' &&
-    Array.isArray((donneesBrutes as { items?: unknown }).items)
-  ) {
-    const enveloppe = donneesBrutes as { items: unknown[]; meta?: unknown };
-    items = enveloppe.items;
-    meta =
-      (enveloppe.meta as { page: number; pageSize: number; total: number }) ??
-      (reponse.meta as { page: number; pageSize: number; total: number });
-  } else {
-    throw new Error(
-      'Format de liste non reconnu : attendu un tableau d’items ou { items, meta }.',
-    );
-  }
-
-  const itemsValides = items.map((item) => validerReponseApi(itemSchema, item));
-
-  return { items: itemsValides as T[], meta };
-}
 
 /*──────────────────────────────────────────────────────────────────────────────
   Schémas d'enveloppe de reponse (validation Zod, GG-05)

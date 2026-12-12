@@ -54,6 +54,26 @@ export const zPlanEtudesList = zPaginationQuery
     departementId: zUuid.optional(),
   });
 
+/**
+ * Critères de résolution d'un plan d'études pour une version de planning.
+ *
+ * Un plan d'études est unique par `(niveauId, anneeUniversitaireId, semestreId)`
+ * et rattaché à un département. Pour un écran de répartition couvrant tout un
+ * département, la clé de résolution retenue est donc
+ * `(departementId, anneeId, semestreId)` : elle neutralise l'ambiguïté liée
+ * aux années universitaires successives et aux plusieurs niveaux d'un même
+ * département.
+ *
+ * `anneeId` est l'identifiant de l'année universitaire (identique à
+ * `Version.anneeId` et à `PlanEtudes.anneeUniversitaireId`).
+ */
+export const zPlanEtudesResolution = z.object({
+  departementId: zUuid,
+  anneeId: zUuid,
+  semestreId: zUuid,
+});
+
+export type PlanEtudesResolution = z.infer<typeof zPlanEtudesResolution>;
 export type PlanEtudes = z.infer<typeof zPlanEtudes>;
 export type PlanEtudesCreate = z.infer<typeof zPlanEtudesCreate>;
 export type PlanEtudesUpdate = z.infer<typeof zPlanEtudesUpdate>;

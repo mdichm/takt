@@ -28,9 +28,9 @@ import { UsersModule } from '../users/users.module';
 @Global()
 @Module({
   imports: [CommonModule, AuditModule, EventsModule, UsersModule],
+  controllers: [NotificationsController],
   providers: [
     NotificationsService,
-    NotificationsController,
     PublicationNotificationService,
     {
       provide: NOTIFICATION_INITIALISATION,
@@ -52,7 +52,6 @@ import { UsersModule } from '../users/users.module';
   ],
   exports: [
     NotificationsService,
-    NotificationsController,
     NOTIFICATION_INITIALISATION,
     NOTIFICATION_PUBLICATION,
     PublicationNotificationService,

@@ -1,9 +1,8 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { type ZodTypeAny } from 'zod';
-import { api, type ReponseApi } from './api';
-import { validerReponseApi } from './validation';
+import { api } from './api';
+import { normaliserListe, type ListePaginee as ListeNormalisee } from './listes-paginees';
 import {
   zAffectationPedagogique,
   type AffectationPedagogique,
@@ -19,6 +18,7 @@ import {
   type Matiere,
   zPlanEtudes,
   type PlanEtudes,
+  type PlanEtudesResolution,
   zPlanEtudesMatiere,
   type PlanEtudesMatiere,
   zRepartitionValider,
@@ -38,8 +38,8 @@ import {
   zDepartement,
   type Departement,
   zEnvelope,
-  type MetaApi,
 } from '@takt/contracts';
+import { zReponseListe } from './validation';
 
 /*──────────────────────────────────────────────────────────────────────────────
   Normalisation des enveloppes de liste hétérogènes (C8)
@@ -50,60 +50,24 @@ import {
   plans d'études). Ce normalisateur accepte les deux formats.
 ──────────────────────────────────────────────────────────────────────────────*/
 
-interface ListeNormalisee<T> {
-  items: T[];
-  meta: MetaApi;
-}
-
-function normaliserListe<T>(
-  reponse: ReponseApi<unknown>,
-  itemSchema: ZodTypeAny,
-): ListeNormalisee<T> {
-  const donneesBrutes = reponse.data;
-
-  let items: unknown[];
-  let meta: MetaApi;
-
-  if (Array.isArray(donneesBrutes)) {
-    items = donneesBrutes;
-    meta = reponse.meta;
-  } else if (
-    donneesBrutes !== null &&
-    typeof donneesBrutes === 'object' &&
-    Array.isArray((donneesBrutes as { items?: unknown }).items)
-  ) {
-    const enveloppe = donneesBrutes as { items: unknown[]; meta?: MetaApi };
-    items = enveloppe.items;
-    meta = enveloppe.meta ?? reponse.meta;
-  } else {
-    throw new Error(
-      'Format de liste non reconnu : attendu un tableau d’items ou { items, meta }.',
-    );
-  }
-
-  const itemsValides = items.map((item) => validerReponseApi(itemSchema, item));
-
-  return { items: itemsValides as T[], meta };
-}
-
 /*──────────────────────────────────────────────────────────────────────────────
   Schémas de réponse d'enveloppe (pour validation via api.get/post)
 ──────────────────────────────────────────────────────────────────────────────*/
 
-const zEnveloppeAffectations = zEnvelope(zAffectationPedagogique);
-const zEnveloppePlanEtudesMatieres = zEnvelope(zPlanEtudesMatiere);
+const zEnveloppeAffectations = zReponseListe(zAffectationPedagogique);
+const zEnveloppePlanEtudesMatieres = zReponseListe(zPlanEtudesMatiere);
 const zEnveloppeValider = zEnvelope(zRepartitionValider);
 const zEnveloppeAnnuler = zEnvelope(zRepartitionAnnuler);
-const zEnveloppeStatutValidation = zEnvelope(zStatutValidationRepartition);
+const zEnveloppeStatutValidation = zReponseListe(zStatutValidationRepartition);
 const zEnveloppeRevalidationDetecter = zEnvelope(zRevalidationDetecterReponse);
 const zEnveloppeRevalidationValider = zEnvelope(zRevalidationValiderReponse);
-const zEnveloppeDepartements = zEnvelope(zDepartement);
-const zEnveloppePlanEtudes = zEnvelope(zPlanEtudes);
-const zEnveloppeEnseignants = zEnvelope(zEnseignant);
-const zEnveloppeSalles = zEnvelope(zSalle);
-const zEnveloppeGroupes = zEnvelope(zGroupe);
-const zEnveloppeTypesEnseignement = zEnvelope(zTypeEnseignement);
-const zEnveloppeMatieres = zEnvelope(zMatiere);
+const zEnveloppeDepartements = zReponseListe(zDepartement);
+const zEnveloppePlanEtudes = zReponseListe(zPlanEtudes);
+const zEnveloppeEnseignants = zReponseListe(zEnseignant);
+const zEnveloppeSalles = zReponseListe(zSalle);
+const zEnveloppeGroupes = zReponseListe(zGroupe);
+const zEnveloppeTypesEnseignement = zReponseListe(zTypeEnseignement);
+const zEnveloppeMatieres = zReponseListe(zMatiere);
 
 /*──────────────────────────────────────────────────────────────────────────────
   Client API typé — Répartition (TAKT-L05-06)
@@ -115,16 +79,20 @@ export const repartitionApi = {
   /** Liste paginée des affectations d'une version/semestre/département. */
   async listerAffectations(
     versionId: string,
-    departementId: string,
+    departementId?: string,
     page = 1,
     pageSize = 50,
   ): Promise<ListeNormalisee<AffectationPedagogique>> {
     const params = new URLSearchParams({
       versionId,
-      departementId,
       page: String(page),
       pageSize: String(pageSize),
     });
+    // Un `departementId` vide est rejeté par `zUuid.optional()` côté backend
+    // (une chaîne vide n'est pas un UUID absent) : on omet le paramètre.
+    if (departementId) {
+      params.set('departementId', departementId);
+    }
     const reponse = await api.get<unknown>(
       `/affectations?${params.toString()}`,
       { schema: zEnveloppeAffectations },
@@ -170,10 +138,7 @@ export const repartitionApi = {
 
   /*───── Plan d'études — matières ─────*/
   /** Liste les matières d'un plan d'études (GET /plans-etudes/:id/matieres). */
-  async listerMatieresPlanEtudes(planEtudesId: string): Promise<{
-    items: PlanEtudesMatiere[];
-    meta: MetaApi;
-  }> {
+  async listerMatieresPlanEtudes(planEtudesId: string): Promise<ListeNormalisee<PlanEtudesMatiere>> {
     const reponse = await api.get<unknown>(
       `/plans-etudes/${planEtudesId}/matieres`,
       { schema: zEnveloppePlanEtudesMatieres },
@@ -182,18 +147,57 @@ export const repartitionApi = {
   },
 
   /*───── Plans d'études ─────*/
-  /** Liste les plans d'études d'un département/semestre (GET /plans-etudes). */
-  async listerPlansEtudes(
-    filtres: { departementId: string; semestreId: string },
-  ): Promise<ListeNormalisee<PlanEtudes>> {
+  /**
+   * Liste les plans d'études d'un département/semestre (GET /plans-etudes).
+   *
+   * Les filtres correspondent à la clé de résolution d'un plan : un plan est
+   * identifié par `(niveauId, anneeUniversitaireId, semestreId)` et rattaché à
+   * un département. Un même semestre pouvant porter plusieurs niveaux, le
+   * filtre `anneeUniversitaireId` permet de restreindre à l'année de la
+   * version sélectionnée.
+   */
+  async listerPlansEtudes(filtres: {
+    departementId?: string;
+    semestreId: string;
+    anneeUniversitaireId?: string;
+  }): Promise<ListeNormalisee<PlanEtudes>> {
     const params = new URLSearchParams({
-      departementId: filtres.departementId,
       semestreId: filtres.semestreId,
       page: '1',
       pageSize: '50',
     });
+    // Un `departementId` vide est rejeté par `zUuid.optional()` côté backend
+    // (une chaîne vide n'est pas un UUID absent) : on omet le paramètre.
+    if (filtres.departementId) {
+      params.set('departementId', filtres.departementId);
+    }
+    if (filtres.anneeUniversitaireId) {
+      params.set('anneeUniversitaireId', filtres.anneeUniversitaireId);
+    }
     const reponse = await api.get<unknown>(
       `/plans-etudes?${params.toString()}`,
+      { schema: zEnveloppePlanEtudes },
+    );
+    return normaliserListe(reponse, zPlanEtudes);
+  },
+
+  /**
+   * Résout les plans d'études d'un département (GET /plans-etudes/resolution).
+   *
+   * La clé de résolution est `(departementId, anneeId, semestreId)` : elle
+   * neutralise l'ambiguïté liée aux années universitaires successives et aux
+   * plusieurs niveaux d'un même département (ANO-02).
+   */
+  async resoudrePlansEtudes(
+    resolution: PlanEtudesResolution,
+  ): Promise<ListeNormalisee<PlanEtudes>> {
+    const params = new URLSearchParams({
+      departementId: resolution.departementId,
+      anneeId: resolution.anneeId,
+      semestreId: resolution.semestreId,
+    });
+    const reponse = await api.get<unknown>(
+      `/plans-etudes/resolution?${params.toString()}`,
       { schema: zEnveloppePlanEtudes },
     );
     return normaliserListe(reponse, zPlanEtudes);

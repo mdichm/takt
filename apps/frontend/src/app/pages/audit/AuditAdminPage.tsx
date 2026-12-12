@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { zAuditEntree, type AuditEntree, type AuditFiltres } from '@takt/contracts';
+import { normaliserListe } from '@/lib/listes-paginees';
 import { zReponseListe } from '@/lib/validation';
 import { MetaPagination } from '@/components/molecules/DataTable/DataTable.types';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
@@ -30,10 +31,10 @@ function chargerAudit(filtres: AuditFiltres) {
   if (filtres.utilisateurId) params.set('utilisateurId', filtres.utilisateurId);
   if (filtres.dateFrom) params.set('dateFrom', filtres.dateFrom);
   if (filtres.dateTo) params.set('dateTo', filtres.dateTo);
-  return api.get<{ data: AuditEntree[]; meta: { page: number; pageSize: number; total: number } }>(
+  return api.get<unknown>(
     `/audit?${params.toString()}`,
     { schema: zReponseListe(zAuditEntree) },
-  );
+  ).then((reponse) => normaliserListe<AuditEntree>(reponse, zAuditEntree));
 }
 
 function exporterAuditCsv(filtres: AuditFiltres) {
@@ -73,12 +74,19 @@ export default function AuditAdminPage(): JSX.Element {
     queryFn: () => chargerAudit(filtres),
   });
 
-  const entrees: readonly AuditEntree[] = (data?.data ?? []) as readonly AuditEntree[];
+  const entrees: readonly AuditEntree[] = data?.items ?? [];
   const meta = data?.meta ?? { page: 1, pageSize: 20, total: 0 };
 
   const etatChargement = isLoading && entrees.length === 0;
   const etatErreur = Boolean(error) && entrees.length === 0;
   const etatVide = !etatChargement && !etatErreur && entrees.length === 0;
+  const etatTable = etatChargement
+    ? 'chargement'
+    : etatErreur
+      ? 'erreur'
+      : etatVide
+        ? 'vide'
+        : 'succès';
 
   const surFiltres = (nouveaux: AuditFiltres) => {
     setFiltres({ ...nouveaux, page: 1 });
@@ -130,6 +138,7 @@ export default function AuditAdminPage(): JSX.Element {
         <JournalAuditTable
           entrees={entrees}
           meta={meta as unknown as MetaPagination}
+          etat={etatTable}
           surChangementPage={(page) => setFiltres({ ...filtres, page })}
           surTri={() => {}}
           surReessayer={surReessayer}

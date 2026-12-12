@@ -11,12 +11,12 @@ import { Bouton } from '@/components/atoms/Bouton';
 import { Alerte } from '@/components/atoms/Alerte';
 import { profilApi } from './profil.api';
 import type { OptionDepartement } from './profil.types';
-import { traduction } from '@/i18n/fr';
+import { traduction, resoudre } from '@/i18n/fr';
 
-const DICT = (traduction('profil') as unknown) as Record<string, string>;
+const DICT = traduction('profil');
 
 function t(cle: string): string {
-  return DICT[cle] ?? cle;
+  return resoudre(DICT, cle);
 }
 
 interface DonneesForm {

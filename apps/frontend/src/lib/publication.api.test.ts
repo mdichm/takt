@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { type VersionItem } from '@takt/contracts';
+import { type VersionItem, type VersionListeItem } from '@takt/contracts';
 import { publicationApi } from './publication.api';
 import { configurerApi } from './api';
 
@@ -39,6 +39,17 @@ function versionItemValide(overrides: Partial<VersionItem> = {}): VersionItem {
     publiePar: null,
     createdAt: ISO,
     updatedAt: ISO,
+    ...overrides,
+  };
+}
+
+/** Item de liste valide : `zVersionItem` + le libellé calculé par le backend. */
+function versionListeItemValide(
+  overrides: Partial<VersionListeItem> = {},
+): VersionListeItem {
+  return {
+    ...versionItemValide(),
+    libelle: '2026-2027 · S1',
     ...overrides,
   };
 }
@@ -141,7 +152,7 @@ describe('publicationApi.transitionnerVersion (TAKT-L06-11)', () => {
  */
 describe('publicationApi.listerVersions (enveloppe unique — TAKT-L14-12)', () => {
   it('retourne les items et la pagination depuis une enveloppe unique', async () => {
-    const version = versionItemValide({ etat: 'valide' });
+    const version = versionListeItemValide({ etat: 'valide' });
     fabriqueReponse = () =>
       reponseJson(
         200,

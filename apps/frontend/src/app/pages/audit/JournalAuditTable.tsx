@@ -3,6 +3,7 @@
 
 import { DataTable } from '@/components/molecules/DataTable/DataTable';
 import { ColonneDataTable } from '@/components/molecules/DataTable/DataTable.types';
+import type { EtatDonnees } from '@/components/types';
 import { Paginator } from '@/components/molecules/Paginator';
 
 import { traduction, DICTIONNAIRE_FR } from '@/i18n/fr';
@@ -15,6 +16,7 @@ const dictAudit = dictAdmin.audit;
 interface JournalAuditTableProps {
   readonly entrees: readonly AuditEntree[];
   readonly meta: MetaPagination;
+  readonly etat: EtatDonnees;
   readonly surChangementPage: (page: number) => void;
   readonly surTri: (cle: string, direction: 'asc' | 'desc' | null) => void;
   readonly surReessayer: () => void;
@@ -42,6 +44,7 @@ const COLONNES: readonly ColonneDataTable<AuditEntree>[] = [
 export function JournalAuditTable({
   entrees,
   meta,
+  etat,
   surChangementPage,
   surTri,
   surReessayer,
@@ -51,7 +54,7 @@ export function JournalAuditTable({
       <DataTable<AuditEntree>
         colonnes={COLONNES}
         donnees={entrees}
-        etat="chargement"
+        etat={etat}
         meta={meta}
         surTri={surTri}
         surChangementPage={surChangementPage}

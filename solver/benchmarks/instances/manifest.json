@@ -2,7 +2,7 @@
   "version": "1.0",
   "description": "Jeux de données des benchmarks de performance du solveur CP-SAT (spike SPK-01, TAKT-L07-05)",
   "generated_by": "solver/benchmarks/generator.py",
-  "generator_version": "1.0",
+  "generator_version": "1.1",
   "cases": [
     {
       "name": "bench_200_seances",
@@ -70,6 +70,6 @@
     "couverture_alerte_pct": 80,
     "memoire_cible_mb": 4096,
     "memoire_alerte_mb": 6144,
-    "scenarios_min": 1
+    "scenarios_min": 3
   }
 }

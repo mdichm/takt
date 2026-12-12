@@ -3,7 +3,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { zVersionListe, type VersionListe } from '@takt/contracts';
+import { zVersionListeItem, type VersionListeItem } from '@takt/contracts';
+import {
+  normaliserListe,
+  zReponseListeFlexible,
+  type ListePaginee,
+} from '@/lib/listes-paginees';
 import type { FiltresVersions, ResultatVersions } from './dashboard.types';
 
 /** Clé de cache TanStack Query pour les versions du tableau de bord. */
@@ -19,7 +24,7 @@ export const cleVersionsDashboard = (filtres: FiltresVersions) =>
  * 5 min) via l’option `delaiRafraichissementSecondes`.
  */
 export function useDashboardVersions(filtres: FiltresVersions, delaiRafraichissementSecondes = 30) {
-  const { data, isLoading, error, refetch } = useQuery<VersionListe, Error>({
+  const { data, isLoading, error, refetch } = useQuery<ListePaginee<VersionListeItem>, Error>({
     queryKey: cleVersionsDashboard(filtres),
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -31,14 +36,11 @@ export function useDashboardVersions(filtres: FiltresVersions, delaiRafraichisse
       if (filtres.departementId) {
         params.set('departementId', filtres.departementId);
       }
-      const reponse = await api.get<VersionListe>(
+      const reponse = await api.get<unknown>(
         `/versions?${params.toString()}`,
-        { schema: zVersionListe },
+        { schema: zReponseListeFlexible(zVersionListeItem) },
       );
-      if (!reponse.data) {
-        throw new Error('Aucune donnée retournée par l’API des versions.');
-      }
-      return reponse.data;
+      return normaliserListe<VersionListeItem>(reponse, zVersionListeItem);
     },
     enabled: true,
     staleTime: 0,

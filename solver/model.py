@@ -22,6 +22,7 @@ Hypothèses documentées
 
 from __future__ import annotations
 
+import time
 import uuid
 from collections import defaultdict
 from typing import Any
@@ -68,12 +69,17 @@ class TaktSolver:
         self.model: cp_model.CpModel | None = None
         self.solver: cp_model.CpSolver | None = None
 
-        # presence[a_idx][day][room_idx] -> BoolVar
+        # presence[a_idx][day][room_idx] -> BoolVar d'affectation de salle.
         self.presence: dict[tuple[int, int, int], cp_model.BoolVarT] = {}
-        # start[a_idx][day][room_idx] -> IntVar
+        # start[a_idx][day][room_idx] -> IntVar de début partagé par les salles.
         self.start: dict[tuple[int, int, int], cp_model.IntVarT] = {}
-        # interval[a_idx][day][room_idx] -> OptionalIntervalVar
+        # interval[a_idx][day][room_idx] -> OptionalIntervalVar de la salle.
         self.interval: dict[tuple[int, int, int], cp_model.OptionalIntervalVarT] = {}
+
+        # Variables par activité et jour, indépendantes de la salle candidate.
+        self._day_presence: dict[tuple[int, int], cp_model.BoolVarT] = {}
+        self._day_start: dict[tuple[int, int], cp_model.IntVarT] = {}
+        self._day_interval: dict[tuple[int, int], cp_model.OptionalIntervalVarT] = {}
 
         # Salle candidate par activité (filtrée HC-ROOM).
         self._candidate_rooms: dict[int, list[int]] = {}
@@ -96,20 +102,13 @@ class TaktSolver:
         """Filtre les salles candidates et indexe les données par activité."""
         for a_idx, activity in enumerate(self.activities):
             subject = self._subject_by_id[activity["subjectId"]]
-            teaching_type = subject["teachingType"]
             room_type = activity["roomType"]
 
             def room_compatible(room: dict[str, Any]) -> bool:
-                rt = room["type"]
-                if room_type == "ANY":
-                    return True
-                if teaching_type == "CM" and rt == "AMPHI":
-                    return True
-                if teaching_type in ("TD", "PROJET") and rt in ("TD", "INFO"):
-                    return True
-                if teaching_type == "TP" and rt in ("TP", "INFO"):
-                    return True
-                return False
+                # Le type demandé fait partie du contrat DerivedFile. Le backend
+                # le dérive du type d'enseignement ; il ne doit pas être élargi
+                # implicitement à d'autres familles de salles.
+                return room_type == "ANY" or room["type"] == room_type
 
             max_group_size = max(self._group_by_id[gid]["size"] for gid in activity["groupIds"])
 
@@ -128,7 +127,7 @@ class TaktSolver:
             if not candidates:
                 raise DerivedFileInvalid(
                     f"Aucune salle candidate pour l'activité {activity['id']} "
-                    f"(type={room_type}, sujet={teaching_type})."
+                    f"(type={room_type})."
                 )
 
             self._candidate_rooms[a_idx] = candidates
@@ -148,23 +147,37 @@ class TaktSolver:
         self.model = cp_model.CpModel()
 
         # --- Variables de présence / intervalle --------------------------------
+        # Un seul couple (présence, début) est créé par activité et jour. La
+        # variable de présence par salle ne sert qu'à affecter la ressource ;
+        # elle partage le même début, évitant de dupliquer les domaines.
         for a_idx, activity in enumerate(self.activities):
             duration = self._duration[a_idx]
             for day in range(self.days):
+                day_presence = self.model.NewBoolVar(f"day_presence_a{a_idx}_d{day}")
+                day_start = self.model.NewIntVar(
+                    0, self.slots_per_day - duration, f"day_start_a{a_idx}_d{day}"
+                )
+                day_interval = self.model.NewOptionalIntervalVar(
+                    day_start, duration, day_start + duration, day_presence,
+                    f"day_interval_a{a_idx}_d{day}",
+                )
+                self._day_presence[(a_idx, day)] = day_presence
+                self._day_start[(a_idx, day)] = day_start
+                self._day_interval[(a_idx, day)] = day_interval
+
                 for r_idx in self._candidate_rooms[a_idx]:
                     key = (a_idx, day, r_idx)
-                    pres = self.model.NewBoolVar(f"presence_a{a_idx}_d{day}_r{r_idx}")
-                    start_var = self.model.NewIntVar(
-                        0, self.slots_per_day - duration, f"start_a{a_idx}_d{day}_r{r_idx}"
+                    room_presence = self.model.NewBoolVar(f"presence_a{a_idx}_d{day}_r{r_idx}")
+                    # La salle est affectée si et seulement si l'activité est
+                    # présente ce jour-là.
+                    self.model.Add(room_presence <= day_presence)
+                    room_interval = self.model.NewOptionalIntervalVar(
+                        day_start, duration, day_start + duration, room_presence,
+                        f"room_interval_a{a_idx}_d{day}_r{r_idx}",
                     )
-                    end_var = start_var + duration
-                    interval_var = self.model.NewOptionalIntervalVar(
-                        start_var, duration, end_var, pres,
-                        f"interval_a{a_idx}_d{day}_r{r_idx}",
-                    )
-                    self.presence[key] = pres
-                    self.start[key] = start_var
-                    self.interval[key] = interval_var
+                    self.presence[key] = room_presence
+                    self.start[key] = day_start
+                    self.interval[key] = room_interval
 
         # --- Contraintes dures --------------------------------------------------
         self._add_hard_volume()
@@ -184,55 +197,55 @@ class TaktSolver:
     def _add_hard_volume(self) -> None:
         """HC-STR-04 : volume hebdomadaire exact, une occurrence max par jour."""
         for a_idx in range(len(self.activities)):
-            # Une occurrence max par jour.
             for day in range(self.days):
+                # Exactement une salle affectée si l'activité est présente.
                 self.model.Add(
                     sum(self.presence[(a_idx, day, r_idx)]
-                        for r_idx in self._candidate_rooms[a_idx]) <= 1
+                        for r_idx in self._candidate_rooms[a_idx])
+                    == self._day_presence[(a_idx, day)]
                 )
             # Volume hebdomadaire exact.
             self.model.Add(
-                sum(self.presence[(a_idx, day, r_idx)]
-                    for day in range(self.days)
-                    for r_idx in self._candidate_rooms[a_idx])
+                sum(self._day_presence[(a_idx, day)]
+                    for day in range(self.days))
                 == self._weekly_volume[a_idx]
             )
 
 
     def _add_hard_no_conflict(self) -> None:
-        """HC-RES-01/02/03 : pas de chevauchement salle / enseignant / groupe."""
+        """HC-RES-01/02/03 : pas de chevauchement salle / enseignant / groupe.
+
+        Les créneaux de début sont exprimés dans une journée (0 à 23). Les
+        contraintes de non-chevauchement doivent donc être partitionnées par
+        ``(ressource, jour)`` : sinon, le même créneau sur deux jours distincts
+        serait artificiellement considéré comme un conflit.
+        """
         # --- Conflits salle ----------------------------------------------------
-        for r_idx, room in enumerate(self.rooms):
-            intervals = []
-            for a_idx in range(len(self.activities)):
-                if r_idx not in self._candidate_rooms[a_idx]:
-                    continue
+        room_intervals: dict[tuple[int, int], list[cp_model.OptionalIntervalVarT]] = defaultdict(list)
+        for a_idx in range(len(self.activities)):
+            for r_idx in self._candidate_rooms[a_idx]:
                 for day in range(self.days):
-                    intervals.append(self.interval[(a_idx, day, r_idx)])
-            if intervals:
-                self.model.AddNoOverlap(intervals)
+                    room_intervals[(r_idx, day)].append(self.interval[(a_idx, day, r_idx)])
+        for intervals in room_intervals.values():
+            self.model.AddNoOverlap(intervals)
 
         # --- Conflits enseignant (enseignant principal = teacherIds[0]) -------
-        teacher_intervals: dict[str, list[cp_model.OptionalIntervalVarT]] = defaultdict(list)
+        teacher_intervals: dict[tuple[str, int], list[cp_model.OptionalIntervalVarT]] = defaultdict(list)
         for a_idx in range(len(self.activities)):
             teacher = self._main_teacher[a_idx]
             for day in range(self.days):
-                for r_idx in self._candidate_rooms[a_idx]:
-                    teacher_intervals[teacher].append(self.interval[(a_idx, day, r_idx)])
-        for teacher, intervals in teacher_intervals.items():
-            if intervals:
-                self.model.AddNoOverlap(intervals)
+                teacher_intervals[(teacher, day)].append(self._day_interval[(a_idx, day)])
+        for intervals in teacher_intervals.values():
+            self.model.AddNoOverlap(intervals)
 
         # --- Conflits groupe ----------------------------------------------------
-        group_intervals: dict[str, list[cp_model.OptionalIntervalVarT]] = defaultdict(list)
+        group_intervals: dict[tuple[str, int], list[cp_model.OptionalIntervalVarT]] = defaultdict(list)
         for a_idx in range(len(self.activities)):
             for gid in self._activity_groups[a_idx]:
                 for day in range(self.days):
-                    for r_idx in self._candidate_rooms[a_idx]:
-                        group_intervals[gid].append(self.interval[(a_idx, day, r_idx)])
-        for gid, intervals in group_intervals.items():
-            if intervals:
-                self.model.AddNoOverlap(intervals)
+                    group_intervals[(gid, day)].append(self._day_interval[(a_idx, day)])
+        for intervals in group_intervals.values():
+            self.model.AddNoOverlap(intervals)
 
     def _add_hard_unavailability(self) -> None:
         """HC-UNAV : indisponibilités enseignants (intervalle fixe de durée 1)."""
@@ -250,12 +263,11 @@ class TaktSolver:
                         slot, 1, f"block_t{tid}_d{day}_s{slot}"
                     )
                     # AddNoOverlap avec toutes les activités de ce professeur ce jour-là.
-                    teacher_intervals = []
-                    for a_idx in range(len(self.activities)):
-                        if self._main_teacher[a_idx] != tid:
-                            continue
-                        for r_idx in self._candidate_rooms[a_idx]:
-                            teacher_intervals.append(self.interval[(a_idx, day, r_idx)])
+                    teacher_intervals = [
+                        self._day_interval[(a_idx, day)]
+                        for a_idx in range(len(self.activities))
+                        if self._main_teacher[a_idx] == tid
+                    ]
                     if teacher_intervals:
                         self.model.AddNoOverlap(teacher_intervals + [block])
 
@@ -361,8 +373,19 @@ class TaktSolver:
     # Résolution et extraction
     # ------------------------------------------------------------------
 
-    def solve(self, max_scenarios: int = 3, time_limit_sec: int = 300) -> list[dict[str, Any]]:
+    def solve(
+        self,
+        max_scenarios: int = 3,
+        time_limit_sec: int = 300,
+        *,
+        search_workers: int = 1,
+        stop_after_first_solution: bool = False,
+    ) -> list[dict[str, Any]]:
         """Résout le modèle et retourne jusqu'à ``max_scenarios`` scénarios distincts.
+
+        ``time_limit_sec`` est un budget global pour toute la génération. Le budget
+        restant est réparti entre les scénarios afin que trois scénarios ne puissent
+        pas chacun consommer la limite complète.
 
         Mise en œuvre de la diversification (D6) : après chaque scénario trouvé, un
         *no-good cut* interdit de retrouver exactement le même placement pour toutes
@@ -374,14 +397,25 @@ class TaktSolver:
 
         assert self.model is not None
         self.solver = cp_model.CpSolver()
-        self.solver.parameters.max_time_in_seconds = time_limit_sec
-        self.solver.parameters.num_search_workers = 1  # déterminisme pour les tests
         self.solver.parameters.log_search_progress = False
+        self.solver.parameters.num_search_workers = max(1, search_workers)
+        self.solver.parameters.stop_after_first_solution = stop_after_first_solution
+
+        self._add_deterministic_hint()
 
         self._scenarios = []
         scenario_count = 0
+        deadline = time.monotonic() + max(0.0, float(time_limit_sec))
 
         while scenario_count < max_scenarios:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                self._status = "TIMEOUT"
+                break
+
+            # Partage équitable du budget restant entre les scénarios encore dus.
+            scenarios_left = max_scenarios - scenario_count
+            self.solver.parameters.max_time_in_seconds = max(0.01, remaining / scenarios_left)
             status = self.solver.Solve(self.model)
 
             if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
@@ -399,16 +433,44 @@ class TaktSolver:
                 self._status = "INFEASIBLE"
                 break
             else:  # MODEL_INVALID ou UNKNOWN (timeout inclus)
-                self._status = "UNKNOWN"
+                self._status = "TIMEOUT" if self._scenarios else "UNKNOWN"
                 break
 
         if not self._scenarios:
-            self._status = "INFEASIBLE"
+            if self._status not in ("INFEASIBLE", "UNKNOWN", "TIMEOUT"):
+                self._status = "INFEASIBLE"
         else:
             # Le statut de sortie reflète le dernier scénario obtenu.
             self._status = self._scenarios[-1].get("status", "FEASIBLE")
 
         return self._scenarios
+
+    def _add_deterministic_hint(self) -> list[dict[str, Any]]:
+        """Injecte un hint déterministe si celui-ci est valide.
+
+        Le hint ne modifie aucune contrainte. S'il ne respecte pas toutes les
+        contraintes dures, il est ignoré et le solveur poursuit sans hint.
+        """
+        from .hint import build_deterministic_hint
+
+        try:
+            placements = build_deterministic_hint(self.derived)
+        except RuntimeError:
+            return []
+        if not placements or not self._verify_hard_constraints(placements):
+            return []
+
+        for placement in placements:
+            a_idx = self._activity_index_by_id(placement["activityId"])
+            r_idx = self._room_index_by_id(placement["roomId"])
+            if a_idx is None or r_idx is None:
+                return []
+            day = placement["day"]
+            key = (a_idx, day, r_idx)
+            self.model.AddHint(self.presence[key], 1)
+            self.model.AddHint(self._day_presence[(a_idx, day)], 1)
+            self.model.AddHint(self._day_start[(a_idx, day)], placement["slot"])
+        return placements
 
     def _extract_scenario(self, status: int) -> dict[str, Any]:
         """Extrait les placements d'une solution du solveur."""
@@ -515,6 +577,35 @@ class TaktSolver:
 
             activity_days[aid].add(day)
 
+            room = self._room_by_id.get(rid)
+            if room is None:
+                return False
+            if activity["roomType"] != "ANY" and room["type"] != activity["roomType"]:
+                return False
+            max_group_size = max(
+                (self._group_by_id[gid]["size"] for gid in activity["groupIds"]),
+                default=0,
+            )
+            if room["capacity"] < max_group_size:
+                return False
+
+            teacher = self._teacher_by_id.get(tid)
+            activity_index = self._activity_index_by_id(aid)
+            if (
+                teacher is None
+                or activity_index is None
+                or tid != self._main_teacher.get(activity_index)
+            ):
+                return False
+            for unavailable in teacher.get("unavailableSlots", []):
+                if unavailable.get("day") != day:
+                    continue
+                if unavailable.get("allDay") or any(
+                    occupied in unavailable.get("slots", [])
+                    for occupied in range(slot, slot + duration)
+                ):
+                    return False
+
             # Vérifier que le bloc ne dépasse pas la journée.
             if slot + duration > self.slots_per_day:
                 return False
@@ -522,8 +613,6 @@ class TaktSolver:
             for s in range(slot, slot + duration):
                 room_key = (day, rid, s)
                 teacher_key = (tid, day, s)
-                gid = activity["groupIds"][0] if activity["groupIds"] else None
-                group_key = (gid, day, s) if gid else None
 
                 if room_key in room_slot_busy and room_slot_busy[room_key] != aid:
                     return False  # deux activités dans la même salle au même créneau
@@ -533,7 +622,8 @@ class TaktSolver:
                     return False  # deux activités du même enseignant en même temps
                 teacher_slot_busy[teacher_key] = aid
 
-                if group_key:
+                for gid in activity["groupIds"]:
+                    group_key = (gid, day, s)
                     if group_key in group_slot_busy and group_slot_busy[group_key] != aid:
                         return False  # deux activités du même groupe en même temps
                     group_slot_busy[group_key] = aid
@@ -545,6 +635,29 @@ class TaktSolver:
             placed_days = len(activity_days.get(aid, set()))
             if placed_days != expected:
                 return False
+
+        # Vérifier les verrous de séance durs.
+        for lock in self.locks:
+            try:
+                value = parse_lock_value(lock["value"], lock["lockType"])
+            except DerivedFileInvalid:
+                continue
+            aid = lock["activityId"]
+            activity_placements = [
+                p for p in placements if p["activityId"] == aid
+            ]
+            if lock["lockType"] == "TIMESLOT" and isinstance(value, dict):
+                day = value["day"]
+                slot = value["slot"]
+                if not any(
+                    p["day"] == day and p["slot"] == slot
+                    for p in activity_placements
+                ):
+                    return False
+            elif lock["lockType"] == "ROOM":
+                room_id = value if isinstance(value, str) else value.get("roomId")
+                if not all(p["roomId"] == room_id for p in activity_placements):
+                    return False
 
         return True
 

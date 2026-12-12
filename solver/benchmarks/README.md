@@ -85,8 +85,11 @@ Chaque benchmark mesure :
 Le générateur (`generator.py`) produit des fichiers DerivedFile déterministes
 (même graine → JSON identique) via `uuid.uuid5`. Volumétrie conforme à
 SF_TAKT §2 : 400 enseignants, 150 salles, 10 départements, groupes ≈ 30 étudiants.
-Un garde-fou de faisabilité vérifie que la capacité totale est suffisante avant
-de lancer la résolution.
+Le volume demandé est conservé intégralement. Les activités sont réparties en
+round-robin sur les enseignants et groupes afin d'éviter une concentration
+artificielle de charge. Un garde-fou vérifie avant résolution que la charge de
+chaque type de salle, de chaque enseignant et de chaque groupe reste sous
+80 % de la capacité hebdomadaire de la ressource.
 
 ## Tests
 

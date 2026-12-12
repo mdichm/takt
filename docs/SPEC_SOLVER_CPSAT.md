@@ -733,6 +733,29 @@ export class GenerationProcessor {
 
 ## 7. Configuration du solver (OR-Tools CP-SAT — Python)
 
+Le modèle canonique est factorisé par **activité × jour × salle candidate** :
+la présence et le début sont partagés par activité et jour, tandis que la
+salle est affectée par une variable dédiée. Les contraintes `NoOverlap` sont
+toujours partitionnées par `(ressource, jour)`.
+
+Les salles candidates respectent strictement `activity.roomType` : une activité
+de type `ANY` accepte toutes les salles compatibles en type, capacité et
+équipement. Le `teachingType` ne peut pas élargir implicitement cette
+sélection.
+
+Le solveur peut recevoir un **hint déterministe** construit par répartition
+équilibrée des occurrences sur les jours puis placement glouton. Le hint est
+injecté uniquement après validation stricte des contraintes dures ; s'il est
+invalide ou impossible, il est ignoré et CP-SAT reste entièrement responsable de
+la résolution. Chaque scénario retourné est ensuite vérifié post-solve :
+volumes, type et capacité de salle, indisponibilités, verrous `TIMESLOT` et
+`ROOM`, conflits salle, enseignant et groupes.
+
+La couverture est calculée pour chaque scénario comme le nombre d'occurrences
+placées divisé par le volume hebdomadaire attendu. La couverture du benchmark
+est la moyenne arithmétique de ces ratios. La production normative exige
+**trois scénarios** ; moins de trois constitue un échec.
+
 ```python
 # solver/cp_sat_model.py
 from ortools.sat.python import cp_model
@@ -748,33 +771,40 @@ class TaktSolver:
         self._setup_solver()
 
     def _setup_solver(self):
+        # Le budget est global et partagé entre les scénarios.
         self.solver.parameters.max_time_in_seconds = 300
-        self.solver.parameters.num_search_workers = 8
-        self.solver.parameters.log_search_progress = True
-        self.solver.parameters.cp_model_probing_level = 2
+        # Un worker conserve le déterminisme et limite le pic mémoire.
+        self.solver.parameters.num_search_workers = 1
+        self.solver.parameters.stop_after_first_solution = True
+        self.solver.parameters.log_search_progress = False
 
     def build_model(self):
-        # Variables : placement[activity_id][day][slot][room] = BoolVar
-        # Contraintes : couverture, non-chevauchement, verrous, capacités, etc.
-        # Objectif : maximiser score global (sous-scores pondérés)
+        # Présence et début partagés par activité × jour.
+        # Présence de salle par activité × jour × salle candidate.
+        # AddNoOverlap est toujours partitionné par (ressource, jour).
         pass
 
     def solve(self) -> list:
         self.build_model()
-        status = self.solver.Solve(self.model)
-        if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            return self.extract_scenarios()
-        return []
-
-    def extract_scenarios(self) -> list:
+        # Un hint déterministe est injecté seulement après validation des
+        # contraintes dures ; il peut donc être ignoré sans invalider le solveur.
+        self._add_deterministic_hint()
         scenarios = []
-        for i in range(3):
-            scenario = self._extract_scenario(i)
-            if scenario:
-                scenarios.append(scenario)
-                self._add_diversity_constraint(scenario)
-            else:
+        deadline = time.monotonic() + self.time_limit_sec
+        while len(scenarios) < 3:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
                 break
+            self.solver.parameters.max_time_in_seconds = remaining / (3 - len(scenarios))
+            status = self.solver.Solve(self.model)
+            if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                break
+            scenario = self._extract_scenario(status)
+            if not self._verify_hard_constraints(scenario["placements"]):
+                break
+            scenarios.append(scenario)
+            if len(scenarios) < 3:
+                self._add_no_good_cut(scenario["placements"])
         return scenarios
 
 if __name__ == '__main__':
@@ -795,7 +825,7 @@ if __name__ == '__main__':
 | ---------------------------------- | ------------ | -------------- |
 | Temps de génération (200 séances)  | < 5 min      | > 10 min       |
 | Temps de génération (4000 séances) | < 30 min     | > 60 min       |
-| Scénarios générés                  | 3 par défaut | < 1 = échec    |
+| Scénarios générés                  | 3 par défaut | < 3 = échec    |
 | Taux de couverture moyen           | ≥ 95%        | < 80%          |
 | Mémoire solver                     | < 4 GB       | > 6 GB         |
 

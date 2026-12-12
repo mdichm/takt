@@ -13,7 +13,7 @@ import '@/styles.css';
 
 // Amorçage : le jeton d'accès est obtenu depuis le store Zustand (mémoire).
 // Il n'est jamais dans localStorage (GG-17).
-amorcerApi({
+const initialisationSession = amorcerApi({
   obtenirJeton: () => userStore.getState().jetonAcces,
   surSessionExpirée: () => {
     declencherPurgeSessionGlobale();
@@ -25,13 +25,20 @@ const racine = document.getElementById('root');
 if (!racine) {
   throw new Error("L'élément racine #root est introuvable");
 }
+const racineValide = racine;
 
-createRoot(racine).render(
-  <StrictMode>
-    <BrowserRouter>
-      <AppProviders>
-        <Router />
-      </AppProviders>
-    </BrowserRouter>
-  </StrictMode>,
-);
+async function demarrerApplication(): Promise<void> {
+  await initialisationSession;
+
+  createRoot(racineValide).render(
+    <StrictMode>
+      <BrowserRouter>
+        <AppProviders>
+          <Router />
+        </AppProviders>
+      </BrowserRouter>
+    </StrictMode>,
+  );
+}
+
+void demarrerApplication();

@@ -121,7 +121,7 @@
 
 - Conformité WCAG 2.1 AA sur les 2 thèmes (Normal + Ramadan)
 - Analyse contraste identifie 3 ajustements requis (Warning Normal, Lock Normal, Accent Ramadan)
-- 5 niveaux de tests : unit (tokens), composants, intégration (26 écrans), E2E (12 parcours), manuel (5 parcours)
+- 5 niveaux de tests : unit (tokens), composants, intégration (29 écrans), E2E (12 parcours), manuel (5 parcours)
 - axe-core configuré tags wcag2aa/wcag21aa/best-practice
 - Tests contraste programmatiques sur tokens design
 - E2E Playwright + axe-core sur 9 écrans critiques × 2 thèmes

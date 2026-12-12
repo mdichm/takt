@@ -60,13 +60,26 @@ function monter({
 }
 
 beforeEach(() => {
-  userStore.setState({ session: null, estAuthentifie: false });
+  userStore.setState({ session: null, estAuthentifie: false, etatSession: 'anonyme' });
 });
 afterEach(() => {
-  userStore.setState({ session: null, estAuthentifie: false });
+  userStore.setState({ session: null, estAuthentifie: false, etatSession: 'anonyme' });
 });
 
 describe('ProtectedRoute (AuthGuard + RoleGuard)', () => {
+  it('attend la fin de l’initialisation de session avant de rediriger', () => {
+    userStore.setState({
+      session: null,
+      estAuthentifie: false,
+      etatSession: 'initialisation',
+    });
+
+    monter({ session: null });
+
+    expect(screen.queryByTestId('page-login')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('page-cible')).not.toBeInTheDocument();
+  });
+
   it('redirige vers /login quand l utilisateur n est pas authentifié', () => {
     monter({ session: null });
     expect(screen.getByTestId('page-login')).toBeInTheDocument();

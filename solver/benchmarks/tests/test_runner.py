@@ -59,6 +59,13 @@ class TestEvaluateCase:
         assert result["case_ok"] is False
         assert result["scenarios_ok"] is False
 
+    def test_case_not_ok_with_fewer_than_three_scenarios(self) -> None:
+        case = BenchmarkCase("c200", 200, 1, 300, 3)
+        result = spec_evaluate_case(case, duration_sec=100.0, memory_mb=1000.0,
+                                    scenarios_count=2, coverage=100.0)
+        assert result["case_ok"] is False
+        assert result["scenarios_ok"] is False
+
 
 @dataclass
 class _FakeSolver:
@@ -77,7 +84,12 @@ class _FakeSolver:
         import time
         time.sleep(self.build_duration)
 
-    def solve(self, max_scenarios: int, time_limit_sec: int) -> list:
+    def solve(
+        self,
+        max_scenarios: int,
+        time_limit_sec: int,
+        **kwargs: object,
+    ) -> list:
         import time
         time.sleep(self.solve_duration)
         return self.scenarios
@@ -110,7 +122,10 @@ class TestRunCase:
         assert result.sessions == 200
         assert result.t_construction >= 0
         assert result.t_resolution >= 0
-        assert result.t_total >= result.t_construction + result.t_resolution
+        assert result.t_total == pytest.approx(
+            result.t_construction + result.t_resolution,
+            abs=1e-4,
+        )
         assert result.nb_variables == 500
         assert result.nb_scenarios == 1
         assert result.status == "FEASIBLE"
@@ -118,12 +133,44 @@ class TestRunCase:
         assert result.coverage == 0.0
         assert result.peak_rss_mb >= 0
 
-    def test_run_case_records_infeasible_status(self) -> None:
+    def test_run_case_counts_occurrence_coverage(self, monkeypatch) -> None:
+        """La couverture compte les occurrences placées, pas les activités distinctes."""
+        case = BenchmarkCase("c200", 200, 1, 300, 3)
+        fake_instance = {
+            "activities": [
+                {"id": "act-1", "weeklyVolume": 2},
+                {"id": "act-2", "weeklyVolume": 1},
+            ],
+            "rooms": [], "teachers": [], "groups": [], "subjects": [],
+        }
+        fake_solver = _FakeSolver(
+            build_duration=0.01,
+            solve_duration=0.01,
+            scenarios=[
+                {"status": "FEASIBLE", "placements": [
+                    {"activityId": "act-1"}, {"activityId": "act-1"},
+                ]},
+                {"status": "FEASIBLE", "placements": [
+                    {"activityId": "act-1"}, {"activityId": "act-1"},
+                ]},
+                {"status": "FEASIBLE", "placements": [
+                    {"activityId": "act-1"}, {"activityId": "act-1"},
+                    {"activityId": "act-2"},
+                ]},
+            ],
+        )
+        monkeypatch.setattr("solver.benchmarks.runner.generate_instance", lambda c: fake_instance)
+        monkeypatch.setattr("solver.benchmarks.runner.TaktSolver", lambda *a, **k: fake_solver)
+        result = run_case(case)
+        assert result.coverage == 77.78
+
+    def test_run_case_records_solver_status_when_no_scenario(self) -> None:
         case = BenchmarkCase("c200", 200, 1, 300, 1)
         fake = _FakeSolver(build_duration=0.01, solve_duration=0.01, scenarios=[])
+        fake._status = "UNKNOWN"
         with patch("solver.benchmarks.runner.TaktSolver", return_value=fake):
             result = run_case(case)
-        assert result.status == "INFEASIBLE"
+        assert result.status == "UNKNOWN"
         assert result.nb_scenarios == 0
         assert result.coverage == 0.0
 

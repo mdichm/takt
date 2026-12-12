@@ -57,7 +57,7 @@ function purgerJeton(): void {
   // effective côté store est invoquée via surSessionExpirée.
 }
 
-async function rafraichirJeton(): Promise<string | null> {
+export async function rafraichirJeton(): Promise<string | null> {
   if (refreshEnCours) {
     return refreshEnCours;
   }

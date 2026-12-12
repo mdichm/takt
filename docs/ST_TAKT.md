@@ -576,6 +576,10 @@ La couverture 100 % signifie que chaque séance planifiée correspond à une aff
 
 ### 6.4 Decision Log (DL-TE)
 
+> **Index des Decision Logs sources.** Les décisions de cette section sont
+> consolidées dans le registre canonique [`docs/DECISIONS.md`](DECISIONS.md), qui
+> reste la source de vérité pour la consultation transverse.
+
 | ID       | Décision                                                  | Date     | Statut | Contexte                    |
 | -------- | --------------------------------------------------------- | -------- | ------ | --------------------------- |
 | DL-TE-01 | Stack frontend : React 18 + TypeScript + Vite             | Oct 2026 | Figé   | E0.3f                       |

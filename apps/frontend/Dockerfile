@@ -52,8 +52,10 @@ RUN addgroup -g 1001 -S nginx 2>/dev/null || true && \
     adduser -S nginx -u 1001 -G nginx 2>/dev/null || true
 
 # Healthcheck
+# Utiliser une adresse IPv4 littérale : dans l'image nginx alpine, `localhost`
+# peut être résolu en IPv6 (`::1`) alors que nginx n'écoute que sur IPv4.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost/ || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1/health || exit 1
 
 EXPOSE 80
 

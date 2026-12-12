@@ -1,55 +1,68 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { PGBOSS } from '../common/di/boss.token';
-import { Inject } from '@nestjs/common';
+import { PgBossService } from '../common/queue/pg-boss.service';
 import {
   QUEUE_EXPORT_XLSX,
   QUEUE_EXPORT_PDF,
   QUEUE_EXPORT_ICS,
+  QUEUE_PAR_FORMAT,
+  type FormatExport,
 } from './queues';
 
 /**
- * Service de file d'attente dedie au module exports.
+ * Service de file d'attente dédié au module exports.
  *
- * Cree les files pg-boss export.xlsx / export.pdf / export.ics et propose
- * l'enfilement de jobs. Le consommateur (worker) est demarre par ExportXlsxWorker
- * via OnModuleInit. Ce service contourne PgBossService.initialiser() qui n'est
- * jamais appele dans le flux courant.
+ * Crée les files pg-boss `export.xlsx` / `export.pdf` / `export.ics` et
+ * propose l'enfilement de jobs. La connexion pg-boss est détenue par le
+ * `PgBossService` transverse : ce service ne possède donc plus son propre
+ * client (ce qui expliquait les workers jamais démarrés en recette).
  */
 @Injectable()
 export class ExportQueueService implements OnModuleInit {
   private readonly logger = new Logger(ExportQueueService.name);
-  private boss: any = null;
 
-  constructor(
-      @Inject(PGBOSS) private readonly pgBoss: any,
-    private readonly config: ConfigService,
-  ) {
-    this.boss = pgBoss;
-  }
+  constructor(private readonly pgBoss: PgBossService) {}
 
   async onModuleInit(): Promise<void> {
-    if (!this.boss) {
-      this.logger.warn('pg-boss non disponible : files exports non crees');
-      return;
+    for (const nom of [
+      QUEUE_EXPORT_XLSX,
+      QUEUE_EXPORT_PDF,
+      QUEUE_EXPORT_ICS,
+    ]) {
+      await this.pgBoss.creerFile(nom);
     }
+  }
 
-    const files = [QUEUE_EXPORT_XLSX, QUEUE_EXPORT_PDF, QUEUE_EXPORT_ICS];
-    for (const nom of files) {
-      try {
-        // any-justify: pg-boss est ESM, pas de typage statique
-        await this.boss.createQueue(nom);
-        this.logger.log(`File pg-boss creee/verifiee : ${nom}`);
-      } catch (err) {
-        this.logger.warn(
-          `Impossible de creer la file ${nom}: ${err instanceof Error ? err.message : String(err)}`,
-        );
-      }
-    }
+  /**
+   * Enfile un job d'export pour le format demandé.
+   *
+   * @param format - Format d'export (xlsx, pdf ou ics)
+   * @param donnees - Identifiants de l'export et de la version traitée
+   */
+  async enfilerExport(
+    format: FormatExport,
+    donnees: {
+      exportId: string;
+      versionId: string;
+      utilisateurId?: string;
+    },
+  ): Promise<string> {
+    const file = QUEUE_PAR_FORMAT[format];
+    const id = await this.pgBoss.envoyer(
+      file,
+      { ...donnees, format },
+      {
+        retryLimit: 3,
+        retryBackoff: true,
+        expireInSeconds: 3600,
+      },
+    );
+    this.logger.log(
+      `Job ${file} enfilé : ${id || '(non envoyé)'} (export ${donnees.exportId})`,
+    );
+    return id;
   }
 
   /**
@@ -60,18 +73,7 @@ export class ExportQueueService implements OnModuleInit {
     versionId: string;
     utilisateurId?: string;
   }): Promise<string> {
-    if (!this.boss) {
-      this.logger.warn('pg-boss non disponible : job export.xlsx non enfile');
-      return '';
-    }
-
-    const id = await this.boss.send(QUEUE_EXPORT_XLSX, donnees, {
-      retryLimit: 3,
-      retryBackoff: true,
-      expireInSeconds: 3600,
-    });
-    this.logger.log(`Job export.xlsx enfile : ${id} (export ${donnees.exportId})`);
-    return id as string;
+    return this.enfilerExport('xlsx', donnees);
   }
 
   /** Enfile un job d'export PDF. */
@@ -80,18 +82,7 @@ export class ExportQueueService implements OnModuleInit {
     versionId: string;
     utilisateurId?: string;
   }): Promise<string> {
-    if (!this.boss) {
-      this.logger.warn('pg-boss non disponible : job export.pdf non enfile');
-      return '';
-    }
-
-    const id = await this.boss.send(QUEUE_EXPORT_PDF, donnees, {
-      retryLimit: 3,
-      retryBackoff: true,
-      expireInSeconds: 3600,
-    });
-    this.logger.log(`Job export.pdf enfile : ${id} (export ${donnees.exportId})`);
-    return id as string;
+    return this.enfilerExport('pdf', donnees);
   }
 
   /** Enfile un job d'export ICS. */
@@ -100,21 +91,10 @@ export class ExportQueueService implements OnModuleInit {
     versionId: string;
     utilisateurId?: string;
   }): Promise<string> {
-    if (!this.boss) {
-      this.logger.warn('pg-boss non disponible : job export.ics non enfile');
-      return '';
-    }
-
-    const id = await this.boss.send(QUEUE_EXPORT_ICS, donnees, {
-      retryLimit: 3,
-      retryBackoff: true,
-      expireInSeconds: 3600,
-    });
-    this.logger.log(`Job export.ics enfile : ${id} (export ${donnees.exportId})`);
-    return id as string;
+    return this.enfilerExport('ics', donnees);
   }
 
   get estPret(): boolean {
-    return this.boss !== null;
+    return this.pgBoss.estPret;
   }
 }
