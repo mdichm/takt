@@ -38,10 +38,12 @@
     },
     {
       "id": "TAKT-L00-05",
-      "status": "En cours",
-      "commits": [],
-      "commit_evidence_level": "sans preuve de clôture",
-      "closure_report": null
+      "status": "Terminé",
+      "commits": [
+        "5e0a208affc24f210641d04eda6390d32414133c"
+      ],
+      "commit_evidence_level": "état du backlog",
+      "closure_report": "docs/closures/TAKT-L00-05.md"
     },
     {
       "id": "TAKT-L00-06",

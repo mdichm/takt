@@ -62,7 +62,7 @@ TICKETS: List[Ticket] = [
         lot="L00",
         titre="Constituer le registre de décision unifié",
         sp=2,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L00-01', 'TAKT-L00-02', 'TAKT-L00-03', 'TAKT-L00-04'],
         exigences=['DL-01 à DL-08', 'DL-TE-01 à DL-TE-08', 'DL-UI-01 à DL-UI-04', 'DL-FS-*'],
     ),
