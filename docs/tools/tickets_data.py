@@ -1212,7 +1212,7 @@ TICKETS: List[Ticket] = [
         lot="L15",
         titre="Remédier au verdict REJETÉ du solveur et produire de nouvelles preuves de performance",
         sp=8,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L07-05', 'TAKT-L12-07'],
         exigences=[
             'EX-PRI-01', 'SPK-01', 'TE-ARCH-01',

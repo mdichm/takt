@@ -102,6 +102,24 @@ class TestRatios:
             assert a["roomType"] in ("AMPHI", "TD", "TP", "INFO", "ANY")
             assert a["teachingType"] in ("CM", "TD", "TP", "PROJET")
 
+    def test_requested_session_volume_is_preserved(self) -> None:
+        """Le générateur ne doit pas réduire artificiellement le volume demandé."""
+        data = generate_instance(BenchmarkCase("t", 200, 1, 60, 1))
+        assert sum(a["weeklyVolume"] for a in data["activities"]) == 200
+
+    @pytest.mark.parametrize("sessions", [200, 1000, 4000])
+    def test_resource_capacity_covers_requested_load(self, sessions: int) -> None:
+        """La charge de chaque famille de ressource reste sous 80 % de capacité."""
+        from solver.benchmarks.generator import _compute_capacity
+
+        data = generate_instance(BenchmarkCase("t", sessions, 1, 60, 1))
+        capacity = _compute_capacity(
+            data["rooms"], data["teachers"], data["groups"], data["activities"]
+        )
+        assert capacity["room_ratio"] <= 0.8
+        assert capacity["teacher_load"] <= capacity["teacher_capacity"] * 0.8
+        assert capacity["group_load"] <= capacity["group_capacity"] * 0.8
+
 
 class TestFeasibility:
     def test_small_instance_is_solvable(self) -> None:
