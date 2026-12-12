@@ -1192,10 +1192,7 @@
       "id": "TAKT-L15-02",
       "status": "Terminé",
       "commits": [
-        "d5909373e2160a0f147638a2ba3edbe7004024f6",
-        "b3e98293ac74b9a9a3a956710df70347f7c9f353",
-        "0c1f587c3b97e1f5e0688ddf018424e381812e73",
-        "649a82859bc13cbb8dc2f2f2875a72fe19e70132"
+        "32dc7ec81a12d753b76f10a524007f3b88b4f451"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L15-02.md"
