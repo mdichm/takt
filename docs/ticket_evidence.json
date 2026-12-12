@@ -840,10 +840,12 @@
     },
     {
       "id": "TAKT-L11-05",
-      "status": "En cours",
-      "commits": [],
-      "commit_evidence_level": "sans preuve de clôture",
-      "closure_report": null
+      "status": "Terminé",
+      "commits": [
+        "5a5add1dc1cf386cea768feadc02d90d185f63a1"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/CLOTURE_TAKT-L11-05.md"
     },
     {
       "id": "TAKT-L11-06",
@@ -1183,10 +1185,13 @@
     },
     {
       "id": "TAKT-L15-01",
-      "status": "En cours",
-      "commits": [],
-      "commit_evidence_level": "sans preuve de clôture",
-      "closure_report": null
+      "status": "Terminé",
+      "commits": [
+        "259e576527394b3e67186b903e6aea35fffd6636",
+        "beb931733fb8cbcc429f2f8acd242110710d05ca"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L15-01.md"
     },
     {
       "id": "TAKT-L15-02",

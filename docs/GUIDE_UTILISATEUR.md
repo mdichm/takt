@@ -4,7 +4,7 @@
 **Version** : v0.1  
 **Date** : 01/12/2026  
 **Destinataire** : MOA (Maîtrise d'ouvrage)  
-**Statut** : À remettre après signature du PV (TAKT-L11-05)
+**Statut** : Remis à la MOA par attestation orale actée le 12/12/2026 (TAKT-L11-05)
 
 ---
 

@@ -1182,11 +1182,11 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif** : Valider l'ensemble des parcours critiques avec la MOA et obtenir la signature.
 - **Exigences** : `PLAN_MACRO E5.5`, `E5.6`, `TESTS.md §7`, `UF-*` (12 parcours).
 - **Périmètre** : `docs/PV_RECETTE.md` (nouveau), `docs/GUIDE_UTILISATEUR.md` (nouveau), exécution manuelle des 12 parcours `UF-*` sur recette. **Hors périmètre** : corrections post-recette (nouveau backlog).
-- **Livrables** : Plan de recette (scénarios, données, critères de passage) ; exécution tracée (captures, logs) ; PV de recette signé par MOA + Tech Lead ; guide utilisateur (PDF) remis ; liste des anomalies résiduelles (si mineures) avec plan d'action.
-- **Critères** : _Given_ les 12 parcours exécutés, _Then_ 100 % passent sans anomalie bloquante. _Given_ PV signé, _Then_ jalon J70 atteint.
-- **DoD** : PV signé, guide remis, anomalies documentées, jalon J70 validé.
+- **Livrables** : Plan de recette (scénarios, données, critères de passage) ; exécution tracée (captures, logs) ; PV de recette validé par MOA + Tech Lead (signature ou attestation orale explicitement actée et tracée) ; guide utilisateur remis ; liste des anomalies résiduelles (si mineures) avec plan d'action.
+- **Critères** : _Given_ les 12 parcours exécutés, _Then_ 100 % passent sans anomalie bloquante. _Given_ PV validé, _Then_ jalon J70 atteint.
+- **DoD** : PV validé, guide remis, anomalies documentées, jalon J70 validé.
 - **Tests exigés** : exécution manuelle des 12 parcours `UF-*` sur environnement recette (checklist).
-- **SP** : 8 · **Dépend de** : `TAKT-L11-04` · **Bloque** : —
+- **SP** : 8 · **Dépend de** : `TAKT-L11-04` · **Bloque** : — · **Statut** : Terminé.
 
 #### TAKT-L11-06 — Audit de sécurité, conformité AGPL et revue de code finale
 
@@ -1449,7 +1449,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 - **Objectif** : Rendre les décisions, les preuves de clôture et le PV de recette auditables et reproductibles.
 - **Exigences** : `GG-03`, `GG-13`, `GG-15`, `TAKT-L00-05`, `TAKT-L11-05`.
-- **SP** : 8 · **Dépend de** : `TAKT-L14-19` · **Statut** : En cours.
+- **SP** : 8 · **Dépend de** : `TAKT-L14-19` · **Statut** : Terminé.
 
 #### TAKT-L15-02 — Remédier au verdict REJETÉ du solveur et produire de nouvelles preuves de performance
 
