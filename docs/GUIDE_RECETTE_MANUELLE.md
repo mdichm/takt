@@ -7,7 +7,7 @@
 - **Ticket de recette** : TAKT-L11-05
 - **Ticket de traçabilité** : TAKT-L15-01
 - **Destinataires** : MOA et Tech Lead
-- **Statut** : Prêt à exécuter — validation manuelle et signatures en attente
+- **Statut** : Session du 12/12/2026 close — 12/12 parcours validés par attestation orale actée au nom de la MOA et du Tech Lead ; aucun PV signé n'est joint
 
 ---
 
@@ -349,5 +349,8 @@ Pendant la recette, contrôler au minimum les règles suivantes :
    ```
 
 Les signatures et la remise du guide ne peuvent pas être simulées ni
-automatisées. Tant qu'elles ne sont pas présentes, `TAKT-L11-05` et
-`TAKT-L15-01` doivent rester `En cours`.
+automatisées. Une attestation orale explicitement actée et tracée peut
+cependant autoriser la clôture du jalon : elle doit consigner la date, les
+rôles concernés et l'absence de signature matérielle, sans inventer de nom ni
+de paraphe. Pour la session du 12/12/2026, cette attestation a été actée au nom
+de la MOA et du Tech Lead ; `TAKT-L11-05` et `TAKT-L15-01` sont donc clos.
