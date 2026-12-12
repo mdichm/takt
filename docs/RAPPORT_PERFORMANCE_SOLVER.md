@@ -3,7 +3,7 @@
 **Tickets de référence :** TAKT-L07-05 — Valider la performance du solveur (spike SPK-01) ; TAKT-L12-07 — Conserver le rapport de performance du solveur ; TAKT-L15-02 — Remédier au verdict REJETÉ du solveur
 **Lot :** L15 — Remédiation solveur CP-SAT
 **Date :** 2026-12-12
-**Statut :** Remédiation en cours — mesures normatives à revalider
+**Statut :** Remédiation validée — verdict accepté après mesures normatives
 
 ---
 
@@ -68,10 +68,11 @@ entre les scénarios encore dus, de sorte que trois scénarios ne peuvent pas
 consommer trois fois le timeout. Le benchmark utilise un worker CP-SAT
 déterministe et s'arrête à la première solution de chaque appel.
 
-La couverture est calculée comme le nombre d'**occurrences placées** divisé par
-le volume hebdomadaire attendu, et non comme le nombre d'activités distinctes
-touchées. Le résultat est non conforme si moins de trois scénarios ne sont
-produits.
+La couverture de chaque scénario est calculée comme le nombre d'**occurrences
+placées** divisé par le volume hebdomadaire attendu, et non comme le nombre
+d'activités distinctes touchées. La couverture du cas est la moyenne
+arithmétique de ces ratios sur les scénarios produits. Le résultat est non
+conforme si moins de trois scénarios ne sont produits.
 
 Le code de sortie `--enforce` est non-nul si un cas ne respecte pas ses seuils
 (utilisé en CI avec `continue-on-error: true`).
@@ -167,7 +168,7 @@ dans les conditions du benchmark.
 3. **Mesure de production** : conserver le monitoring RSS et la couverture
    moyenne par scénario.
 
-### 7.4 Vérification des contraintes dures
+### 7.3 Vérification des contraintes dures
 
 La vérification post-solve contrôle désormais le volume exact, les conflits
 salle/enseignant/groupes, le type et la capacité de salle, les

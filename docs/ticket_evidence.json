@@ -1190,10 +1190,12 @@
     },
     {
       "id": "TAKT-L15-02",
-      "status": "À faire",
-      "commits": [],
-      "commit_evidence_level": "sans preuve de clôture",
-      "closure_report": null
+      "status": "Terminé",
+      "commits": [
+        "649a828"
+      ],
+      "commit_evidence_level": "mention explicite du ticket",
+      "closure_report": "docs/closures/TAKT-L15-02.md"
     }
   ]
 }
