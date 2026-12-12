@@ -733,6 +733,29 @@ export class GenerationProcessor {
 
 ## 7. Configuration du solver (OR-Tools CP-SAT — Python)
 
+Le modèle canonique est factorisé par **activité × jour × salle candidate** :
+la présence et le début sont partagés par activité et jour, tandis que la
+salle est affectée par une variable dédiée. Les contraintes `NoOverlap` sont
+toujours partitionnées par `(ressource, jour)`.
+
+Les salles candidates respectent strictement `activity.roomType` : une activité
+de type `ANY` accepte toutes les salles compatibles en type, capacité et
+équipement. Le `teachingType` ne peut pas élargir implicitement cette
+sélection.
+
+Le solveur peut recevoir un **hint déterministe** construit par répartition
+équilibrée des occurrences sur les jours puis placement glouton. Le hint est
+injecté uniquement après validation stricte des contraintes dures ; s'il est
+invalide ou impossible, il est ignoré et CP-SAT reste entièrement responsable de
+la résolution. Chaque scénario retourné est ensuite vérifié post-solve :
+volumes, type et capacité de salle, indisponibilités, verrous `TIMESLOT` et
+`ROOM`, conflits salle, enseignant et groupes.
+
+La couverture est calculée pour chaque scénario comme le nombre d'occurrences
+placées divisé par le volume hebdomadaire attendu. La couverture du benchmark
+est la moyenne arithmétique de ces ratios. La production normative exige
+**trois scénarios** ; moins de trois constitue un échec.
+
 ```python
 # solver/cp_sat_model.py
 from ortools.sat.python import cp_model

@@ -122,7 +122,10 @@ class TestRunCase:
         assert result.sessions == 200
         assert result.t_construction >= 0
         assert result.t_resolution >= 0
-        assert result.t_total >= result.t_construction + result.t_resolution
+        assert result.t_total == pytest.approx(
+            result.t_construction + result.t_resolution,
+            abs=1e-4,
+        )
         assert result.nb_variables == 500
         assert result.nb_scenarios == 1
         assert result.status == "FEASIBLE"
