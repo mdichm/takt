@@ -10,7 +10,7 @@
 
 ## Références de preuve
 
-- `f6e4315f70d41282f315f6dfd612f0ebca7e6531` — preuve de niveau **mention explicite du ticket**.
+- `b08c5bb2df6517ef4a2c3f8b8e78b018ef6d44dc` — commit de fusion sur `develop`, preuve de niveau **mention explicite du ticket**.
 
 ## Qualification
 

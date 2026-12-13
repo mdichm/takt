@@ -1323,7 +1323,7 @@
       "id": "TAKT-L16-01",
       "status": "Terminé",
       "commits": [
-        "f6e4315f70d41282f315f6dfd612f0ebca7e6531"
+        "b08c5bb2df6517ef4a2c3f8b8e78b018ef6d44dc"
       ],
       "commit_evidence_level": "mention explicite du ticket",
       "closure_report": "docs/closures/TAKT-L16-01.md"
