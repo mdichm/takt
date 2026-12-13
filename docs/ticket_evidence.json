@@ -1332,45 +1332,45 @@
       "id": "TAKT-L17-01",
       "status": "Terminé",
       "commits": [
-        "180ecd6730691a9e5d38e0b3f4e4af4db69e5aab"
+        "0ac58ee9169bdeba4e81efae6663ee8b4e7c46ac"
       ],
-      "commit_evidence_level": "mention explicite du ticket",
+      "commit_evidence_level": "état du backlog",
       "closure_report": "docs/closures/TAKT-L17-01.md"
     },
     {
       "id": "TAKT-L17-02",
       "status": "Terminé",
       "commits": [
-        "a0db02c29d51c8398fd6e5863f26d32d47fc5f41"
+        "0ac58ee9169bdeba4e81efae6663ee8b4e7c46ac"
       ],
-      "commit_evidence_level": "mention explicite du ticket",
+      "commit_evidence_level": "état du backlog",
       "closure_report": "docs/closures/TAKT-L17-02.md"
     },
     {
       "id": "TAKT-L17-03",
       "status": "Terminé",
       "commits": [
-        "71ae2219516d5ff03515727814e9aa648409babc"
+        "0ac58ee9169bdeba4e81efae6663ee8b4e7c46ac"
       ],
-      "commit_evidence_level": "mention explicite du ticket",
+      "commit_evidence_level": "état du backlog",
       "closure_report": "docs/closures/TAKT-L17-03.md"
     },
     {
       "id": "TAKT-L17-04",
       "status": "Terminé",
       "commits": [
-        "12f297719433f200d641647e9a7372065867e479"
+        "0ac58ee9169bdeba4e81efae6663ee8b4e7c46ac"
       ],
-      "commit_evidence_level": "mention explicite du ticket",
+      "commit_evidence_level": "état du backlog",
       "closure_report": "docs/closures/TAKT-L17-04.md"
     },
     {
       "id": "TAKT-L17-05",
       "status": "Terminé",
       "commits": [
-        "a4dc2ba9e5802d78a7a7f1c454a2f2acdb754d55"
+        "0ac58ee9169bdeba4e81efae6663ee8b4e7c46ac"
       ],
-      "commit_evidence_level": "mention explicite du ticket",
+      "commit_evidence_level": "état du backlog",
       "closure_report": "docs/closures/TAKT-L17-05.md"
     }
   ]
