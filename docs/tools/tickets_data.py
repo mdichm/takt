@@ -1270,7 +1270,7 @@ TICKETS: List[Ticket] = [
         lot="L17",
         titre="Afficher le libellé du département sur les écrans de répartition pédagogique",
         sp=5,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L17-01'],
         exigences=[
             'GG-03', 'GG-04', 'GG-05', 'GG-13', 'GG-16',

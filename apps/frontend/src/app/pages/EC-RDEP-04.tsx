@@ -30,6 +30,7 @@ function EC_RDEP_04(): JSX.Element {
     versionId = '',
     semestreId = '',
     departementId = '',
+    libelleDepartement = dictRdep.libelleDepartementIndisponible,
     etatVersion = '',
   } = contexteRepartition ?? {};
 
@@ -108,7 +109,7 @@ function EC_RDEP_04(): JSX.Element {
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-s)' }}>
         <div>
           <h1 style={{ fontSize: 'var(--font-size-h1)', fontWeight: 600, margin: 0, color: 'var(--color-text-primary)' }}>
-            {dictRdep.titreRevalidation} — {departementId}
+            {dictRdep.titreRevalidation} — {libelleDepartement}
           </h1>
           <p style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', margin: 'var(--space-xxs) 0 0 0' }}>
             Version {versionId} · Semestre {semestreId} · État : {etatVersion}

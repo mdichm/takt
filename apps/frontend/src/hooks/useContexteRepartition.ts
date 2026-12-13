@@ -7,8 +7,10 @@ import { zVersionListeItem, type VersionItem, type VersionListeItem } from '@tak
 import { api } from '@/lib/api';
 import { normaliserListe, zReponseListeFlexible } from '@/lib/listes-paginees';
 import { versionsApi } from '@/lib/versions.api';
+import { repartitionApi } from '@/lib/repartition.api';
 import { userStore } from '@/stores/userStore';
 import { versionStore } from '@/stores/versionStore';
+import { DICTIONNAIRE_FR } from '@/i18n/fr';
 
 /** Clé de cache de la liste des versions candidates. */
 export const cleVersionsRdep = ['versions', 'rdep', 'contexte'] as const;
@@ -17,6 +19,7 @@ export const cleVersionsRdep = ['versions', 'rdep', 'contexte'] as const;
 export interface ContexteRdep {
   version: VersionItem;
   departementId: string;
+  libelleDepartement: string;
 }
 
 /**
@@ -63,13 +66,28 @@ export function useContexteRepartition(): {
     enabled: estAutorise && !!versionSelectionnee,
   });
 
+  const departementsQuery = useQuery({
+    queryKey: ['referentiels', 'departements'],
+    queryFn: () => repartitionApi.listerDepartements(),
+    enabled: estAutorise,
+    staleTime: 5 * 60 * 1000,
+  });
+
   const version = versionQuery.data ?? null;
   const contexte = useMemo<ContexteRdep | null>(() => {
     if (!version || !departementId || !version.semestreId || !version.anneeId || !version.etat) {
       return null;
     }
-    return { version, departementId };
-  }, [version, departementId]);
+    const departement = departementsQuery.data?.items.find(
+      (element) => element.id === departementId,
+    );
+    return {
+      version,
+      departementId,
+      libelleDepartement:
+        departement?.libelle ?? DICTIONNAIRE_FR.rdep.libelleDepartementIndisponible,
+    };
+  }, [version, departementId, departementsQuery.data]);
 
   useEffect(() => {
     if (!estAutorise) {
@@ -84,17 +102,19 @@ export function useContexteRepartition(): {
       semestreId: contexte.version.semestreId,
       anneeId: contexte.version.anneeId,
       departementId: contexte.departementId,
+      libelleDepartement: contexte.libelleDepartement,
       etatVersion: contexte.version.etat,
     });
   }, [contexte, estAutorise]);
 
   return {
     contexte,
-    estChargement: listeQuery.isLoading || versionQuery.isLoading,
-    erreur: (listeQuery.error ?? versionQuery.error) as Error | null,
+    estChargement: listeQuery.isLoading || versionQuery.isLoading || departementsQuery.isLoading,
+    erreur: (listeQuery.error ?? versionQuery.error ?? departementsQuery.error) as Error | null,
     recharger: () => {
       void listeQuery.refetch();
       void versionQuery.refetch();
+      void departementsQuery.refetch();
     },
   };
 }

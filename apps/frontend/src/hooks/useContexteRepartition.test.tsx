@@ -6,6 +6,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
 import { api } from '@/lib/api';
+import { repartitionApi } from '@/lib/repartition.api';
 import { userStore } from '@/stores/userStore';
 import { versionStore } from '@/stores/versionStore';
 import { useContexteRepartition } from './useContexteRepartition';
@@ -14,13 +15,21 @@ vi.mock('@/lib/api', () => ({
   api: { get: vi.fn() },
 }));
 
+vi.mock('@/lib/repartition.api', () => ({
+  repartitionApi: {
+    listerDepartements: vi.fn(),
+  },
+}));
+
+const departementRdepId = '22222222-2222-4222-8222-222222222222';
+
 const sessionRdep = {
   id: '11111111-1111-4111-8111-111111111111',
   email: 'rdep@takt.test',
   nom: 'Responsable',
   prenom: 'Département',
   role: 'rdep' as const,
-  departementIds: ['22222222-2222-4222-8222-222222222222'],
+  departementIds: [departementRdepId],
 };
 
 const version = {
@@ -57,6 +66,33 @@ describe('useContexteRepartition', () => {
     expect(versionStore.getState().contexteRepartition).toBeNull();
   });
 
+  it('garde un libellé lisible si la résolution du département échoue', async () => {
+    vi.mocked(api.get)
+      .mockResolvedValueOnce({
+        data: { items: [version], meta: { page: 1, pageSize: 50, total: 1 } },
+        meta: { requestId: 'r', timestamp: 't' },
+      })
+      .mockResolvedValueOnce({
+        data: version,
+        meta: { requestId: 'r2', timestamp: 't2' },
+      });
+    vi.mocked(repartitionApi.listerDepartements).mockRejectedValue(
+      new Error('référentiel indisponible'),
+    );
+    userStore.setState({
+      etatSession: 'authentifie',
+      estAuthentifie: true,
+      session: sessionRdep,
+    });
+    versionStore.getState().reinitialiser();
+
+    const { result } = renderHook(() => useContexteRepartition(), { wrapper });
+
+    await waitFor(() => expect(result.current.contexte).not.toBeNull());
+    expect(result.current.contexte?.libelleDepartement).toBe('Département de portée');
+    expect(result.current.contexte?.libelleDepartement).not.toContain(departementRdepId);
+  });
+
   it('publie un contexte complet depuis une version initiale', async () => {
     vi.mocked(api.get)
       .mockResolvedValueOnce({
@@ -67,6 +103,17 @@ describe('useContexteRepartition', () => {
         data: version,
         meta: { requestId: 'r2', timestamp: 't2' },
       });
+    vi.mocked(repartitionApi.listerDepartements).mockResolvedValue({
+      items: [
+        {
+          id: departementRdepId,
+          code: 'INFO',
+          libelle: 'Informatique',
+          etablissementId: '66666666-6666-4666-8666-666666666666',
+        },
+      ],
+      meta: { page: 1, pageSize: 50, total: 1 },
+    });
     userStore.setState({
       etatSession: 'authentifie',
       estAuthentifie: true,
@@ -82,6 +129,7 @@ describe('useContexteRepartition', () => {
       semestreId: version.semestreId,
       anneeId: version.anneeId,
       departementId: sessionRdep.departementIds[0],
+      libelleDepartement: 'Informatique',
       etatVersion: 'initial',
     });
   });

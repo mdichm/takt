@@ -71,10 +71,10 @@ docker run --rm -v "$PWD/deploy/takt-demo/nginx.frontend.conf:/etc/nginx/conf.d/
 
 **Fichiers :** `apps/frontend/src/hooks/useContexteRepartition.ts`, `apps/frontend/src/stores/versionStore.ts`, `apps/frontend/src/app/pages/EC-RDEP-01.tsx` à `EC-RDEP-04.tsx`, tests associés.
 
-- [ ] Écrire un test rouge prouvant que le contexte reçoit le libellé du département de portée.
-- [ ] Écrire un test rouge prouvant que les quatre titres affichent le libellé et jamais l’UUID.
-- [ ] Réutiliser `repartitionApi.listerDepartements()` et le contrat partagé `zDepartement`, sans évolution API/Prisma.
-- [ ] Rendre l’enrichissement non bloquant : l’échec de résolution du libellé ne bloque pas le métier et ne substitue jamais l’UUID.
+- [x] Écrire un test rouge prouvant que le contexte reçoit le libellé du département de portée.
+- [x] Écrire un test rouge prouvant que les quatre titres affichent le libellé et jamais l’UUID.
+- [x] Réutiliser `repartitionApi.listerDepartements()` et le contrat partagé `zDepartement`, sans évolution API/Prisma.
+- [x] Rendre l’enrichissement non bloquant : l’échec de résolution du libellé ne bloque pas le métier et ne substitue jamais l’UUID.
 
 **Vérification :**
 

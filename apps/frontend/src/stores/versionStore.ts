@@ -21,6 +21,8 @@ export interface ContexteRepartition {
   anneeId: string;
   /** Identifiant du département en cours de saisie (périmètre rdep). */
   departementId: string;
+  /** Libellé lisible du département ; l'UUID reste le repli. */
+  libelleDepartement?: string;
   /** État de workflow de la version (initial, rep_pedag, brouillon, …). */
   etatVersion: EtatVersion;
 }

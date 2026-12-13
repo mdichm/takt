@@ -149,6 +149,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
         semestreId: 's-test',
         anneeId: 'a-test',
         departementId: 'd-test',
+        libelleDepartement: 'Informatique',
         etatVersion: 'rep_pedag',
       },
     });
@@ -165,6 +166,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Informatique');
     cleanup();
   });
 
@@ -173,6 +175,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Informatique');
     cleanup();
   });
 
@@ -265,6 +268,7 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
         semestreId: 's-test',
         anneeId: 'a-test',
         departementId: 'd-test',
+        libelleDepartement: 'Informatique',
         etatVersion: 'valid_pedag',
       },
     });
@@ -284,6 +288,7 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Informatique');
     cleanup();
   });
 
@@ -332,6 +337,7 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Informatique');
     cleanup();
   });
 
