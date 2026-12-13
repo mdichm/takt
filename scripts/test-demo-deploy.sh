@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Contrôle de contrat du déploiement de démonstration TAKT sur Dockge.
+# Le test est volontairement autonome : il ne démarre aucun conteneur et ne
+# contacte aucun service externe.
+set -euo pipefail
+
+RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$RACINE"
+
+COMPOSE="deploy/takt-demo/docker-compose.demo.yml"
+NGINX="deploy/takt-demo/nginx.frontend.conf"
+INIT_SECRETS="scripts/init-demo-secrets.sh"
+WORKFLOW=".github/workflows/deploy-demo-develop.yml"
+
+for fichier in "$COMPOSE" "$NGINX" "$INIT_SECRETS" "$WORKFLOW"; do
+  if [[ ! -f "$fichier" ]]; then
+    echo "Livrable de déploiement absent : $fichier" >&2
+    exit 1
+  fi
+done
+
+export IMAGE_TAG=develop
+export JWT_ACTIVE_KEY_ID=active
+export JWT_PREVIOUS_KEY_IDS=""
+export JWT_ISSUER=takt-demo
+export JWT_AUDIENCE=takt-api
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+docker compose -f "$COMPOSE" config --format json > "$TMP/compose.json"
+
+python3 - "$COMPOSE" "$NGINX" "$WORKFLOW" "$TMP/compose.json" <<'PY'
+import json
+import pathlib
+import re
+import sys
+
+compose_path = pathlib.Path(sys.argv[1])
+nginx_path = pathlib.Path(sys.argv[2])
+workflow_path = pathlib.Path(sys.argv[3])
+config = json.loads(pathlib.Path(sys.argv[4]).read_text(encoding="utf-8"))
+
+services = config["services"]
+attendus = {"frontend", "backend", "postgres", "mock-smtp", "watchtower"}
+if set(services) != attendus:
+    raise SystemExit(f"Services inattendus : {sorted(services)} (attendu {sorted(attendus)})")
+
+for nom, service in services.items():
+    if service.get("ports"):
+        raise SystemExit(f"Le service {nom} expose des ports hôte : {service['ports']}")
+
+images_attendues = {
+    "frontend": "ghcr.io/mdichm/takt-frontend:develop",
+    "backend": "ghcr.io/mdichm/takt-backend:develop",
+}
+for nom, image in images_attendues.items():
+    if services[nom].get("image") != image:
+        raise SystemExit(f"Image {nom} inattendue : {services[nom].get('image')}")
+
+if set(services["frontend"].get("networks", [])) != {"takt-internal", "proxy-net"}:
+    raise SystemExit("Le frontend doit rejoindre takt-internal et proxy-net")
+for nom in ("backend", "postgres", "mock-smtp"):
+    if set(services[nom].get("networks", [])) != {"takt-internal"}:
+        raise SystemExit(f"Le service {nom} doit rester sur takt-internal")
+if set(services["watchtower"].get("networks", [])) != {"watchtower-egress"}:
+    raise SystemExit("Watchtower doit utiliser uniquement son réseau de sortie")
+
+for nom in ("frontend", "backend", "postgres"):
+    if not services[nom].get("healthcheck"):
+        raise SystemExit(f"Le healthcheck du service {nom} est absent")
+if services["watchtower"].get("healthcheck"):
+    raise SystemExit("Watchtower ne doit pas exposer de healthcheck applicatif")
+
+labels = {
+    nom: service.get("labels", {})
+    for nom, service in services.items()
+}
+for nom in ("frontend", "backend"):
+    if labels[nom].get("com.centurylinklabs.watchtower.enable") != "true":
+        raise SystemExit(f"Le label Watchtower de {nom} est absent")
+for nom in ("postgres", "mock-smtp", "watchtower"):
+    if "com.centurylinklabs.watchtower.enable" in labels[nom]:
+        raise SystemExit(f"Le label Watchtower de {nom} ne doit pas être défini")
+
+commande_backend = " ".join(services["backend"].get("command", []))
+if "prisma migrate deploy" not in commande_backend:
+    raise SystemExit("Le backend doit appliquer les migrations avant son démarrage")
+if "seed.ts" in commande_backend or "db seed" in commande_backend:
+    raise SystemExit("Le seed ne doit jamais être exécuté automatiquement")
+
+compose_brut = compose_path.read_text(encoding="utf-8")
+for ligne in compose_brut.splitlines():
+    correspondance = re.match(r"\s+-\s+([^:]+):", ligne)
+    if correspondance and not correspondance.group(1).startswith("./"):
+        if correspondance.group(1) != "/var/run/docker.sock":
+            raise SystemExit(f"Volume non relatif dans le compose : {correspondance.group(1)}")
+for ligne in compose_brut.splitlines():
+    correspondance = re.match(r"\s+file:\s+(\S+)", ligne)
+    if correspondance and not correspondance.group(1).startswith("./"):
+        raise SystemExit(f"Secret non relatif : {correspondance.group(1)}")
+
+nginx = nginx_path.read_text(encoding="utf-8")
+if "listen 8080;" not in nginx:
+    raise SystemExit("Le frontend de démonstration doit écouter sur le port 8080")
+if "http://backend:3000" not in nginx:
+    raise SystemExit("Le frontend de démonstration ne proxifie pas vers le backend")
+
+workflow = workflow_path.read_text(encoding="utf-8")
+for attendu in (
+    "branches: ['develop']",
+    "packages: write",
+    "ghcr.io/mdichm/takt-frontend",
+    "ghcr.io/mdichm/takt-backend",
+    "sha-${{ github.sha }}",
+    "docker/login-action",
+    "docker/build-push-action",
+):
+    if attendu not in workflow:
+        raise SystemExit(f"Contrat GHCR absent du workflow : {attendu}")
+for interdit in ("appleboy/ssh-action", "RECETTE_HOST", ":latest"):
+    if interdit in workflow:
+        raise SystemExit(f"Le workflow contient une construction interdite : {interdit}")
+PY
+
+# ------------------------------------------------------------
+# Idempotence et permissions du script d'initialisation.
+# ------------------------------------------------------------
+bash "$INIT_SECRETS" "$TMP/secrets" >/dev/null
+PREMIERE_SOMME="$(find "$TMP/secrets" -type f -print0 | sort -z | xargs -0 sha256sum)"
+bash "$INIT_SECRETS" "$TMP/secrets" >/dev/null
+SECONDE_SOMME="$(find "$TMP/secrets" -type f -print0 | sort -z | xargs -0 sha256sum)"
+if [[ "$PREMIERE_SOMME" != "$SECONDE_SOMME" ]]; then
+  echo "L'initialisation des secrets n'est pas idempotente." >&2
+  exit 1
+fi
+while IFS= read -r -d '' fichier; do
+  permissions="$(stat -c '%a' "$fichier")"
+  if [[ "$permissions" != "600" ]]; then
+    echo "Permissions trop larges pour $fichier : $permissions" >&2
+    exit 1
+  fi
+done < <(find "$TMP/secrets" -type f -print0)
+
+echo "Contrôle du déploiement de démonstration TAKT : OK"

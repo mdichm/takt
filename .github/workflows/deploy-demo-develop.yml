@@ -1,0 +1,94 @@
+# Copyright (C) 2026 TAKT
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Publication des images publiques de la démonstration TAKT.
+# Le serveur de démo les récupère via Watchtower ; aucun accès SSH n'est utilisé.
+
+name: Déploiement démo TAKT — develop
+
+on:
+  push:
+    branches: ['develop']
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-demo-develop
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    name: Valider et publier les images de démo
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      POSTGRES_USER: takt
+      POSTGRES_DB: takt_demo
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Générer les secrets temporaires de validation
+        shell: bash
+        run: |
+          umask 077
+          mkdir -p secrets/jwt
+          postgres_password="$(openssl rand -hex 32)"
+          printf '%s' "${postgres_password}" > secrets/postgres_password.txt
+          printf '%s' "postgresql://${POSTGRES_USER}:${postgres_password}@postgres:5432/${POSTGRES_DB}" > secrets/database_url.txt
+          printf '%s' "$(openssl rand -hex 32)" > secrets/smtp_password.txt
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out secrets/jwt/active.private.pem 2>/dev/null
+          openssl pkey -in secrets/jwt/active.private.pem -pubout -out secrets/jwt/active.public.pem 2>/dev/null
+
+      - name: Construire la stack éphémère
+        run: docker compose -f docker-compose.recette.yml build
+
+      - name: Démarrer la stack éphémère
+        run: docker compose -f docker-compose.recette.yml up -d --wait --wait-timeout 180
+
+      - name: Vérifier la stack éphémère
+        run: |
+          curl --fail --silent --show-error http://localhost:3000/health
+          curl --fail --silent --show-error http://localhost:8080/health
+
+      - name: Nettoyer la stack éphémère
+        if: always()
+        run: docker compose -f docker-compose.recette.yml down -v --remove-orphans
+
+      - name: Préparer Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publier l'image frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/frontend/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/mdichm/takt-frontend:develop
+            ghcr.io/mdichm/takt-frontend:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Publier l'image backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/backend/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/mdichm/takt-backend:develop
+            ghcr.io/mdichm/takt-backend:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
