@@ -107,6 +107,14 @@ if "listen 8080;" not in nginx:
     raise SystemExit("Le frontend de démonstration doit écouter sur le port 8080")
 if "http://backend:3000" not in nginx:
     raise SystemExit("Le frontend de démonstration ne proxifie pas vers le backend")
+if 'map $http_x_forwarded_proto $takt_forwarded_proto' not in nginx:
+    raise SystemExit("Le frontend de démonstration ne restitue pas le protocole HTTP upstream")
+if 'add_header Strict-Transport-Security $takt_hsts' not in nginx:
+    raise SystemExit("Le frontend de démonstration ne publie pas HSTS")
+if 'max-age=31536000' not in nginx:
+    raise SystemExit("La durée HSTS doit être de 31536000 secondes")
+if 'includeSubDomains' in nginx or 'preload' in nginx:
+    raise SystemExit("HSTS ne doit pas includer les sous-domaines ni preload sans validation")
 
 workflow = workflow_path.read_text(encoding="utf-8")
 for attendu in (

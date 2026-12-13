@@ -56,9 +56,9 @@ pnpm --filter @takt/frontend test:e2e -- connexion.spec.ts
 
 **Fichiers :** `deploy/takt-demo/nginx.frontend.conf`, `scripts/test-demo-deploy.sh`.
 
-- [ ] Écrire une assertion rouge exigeant `Strict-Transport-Security: max-age=31536000` sur les réponses HTTPS.
-- [ ] Ajouter HSTS conditionné par le protocole HTTPS transmis au proxy.
-- [ ] Vérifier la syntaxe Nginx et l’héritage des en-têtes dans les blocs `location`.
+- [x] Écrire une assertion rouge exigeant `Strict-Transport-Security: max-age=31536000` sur les réponses HTTPS.
+- [x] Ajouter HSTS conditionné par le protocole HTTPS transmis au proxy.
+- [x] Vérifier la syntaxe Nginx et l’héritage des en-têtes dans les blocs `location`.
 
 **Vérification :**
 

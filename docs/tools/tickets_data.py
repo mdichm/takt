@@ -1258,7 +1258,7 @@ TICKETS: List[Ticket] = [
         lot="L17",
         titre="Publier l’en-tête HSTS sur la démonstration HTTPS",
         sp=3,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L17-01'],
         exigences=[
             'GG-03', 'GG-13', 'GG-15',
