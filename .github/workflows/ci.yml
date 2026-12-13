@@ -667,6 +667,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Run deploy recette contract check
         run: ./scripts/check-deploy-recette.sh
+      - name: Run démo deploy contract check
+        run: ./scripts/test-demo-deploy.sh
 
   # ------------------------------------------------------------
   # COHÉRENCE BACKLOG (doc-check)

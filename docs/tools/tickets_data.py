@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
 Source de vérité unique du backlog TAKT.
-Contient la liste complète des 128 tickets avec leurs métadonnées (L00: 6, L01: 7, L02: 6, L03: 7, L04: 8, L05: 6, L06: 11, L07: 7, L08: 7, L09: 13, L10: 7, L11: 7, L12: 12, L13: 3, L14: 19, L15: 2).
+Contient la liste complète des 129 tickets avec leurs métadonnées (L00: 6, L01: 7, L02: 6, L03: 7, L04: 8, L05: 6, L06: 11, L07: 7, L08: 7, L09: 13, L10: 7, L11: 7, L12: 12, L13: 3, L14: 19, L15: 2, L16: 1).
 Ne pas éditer les fichiers générés dans dist/ – modifier uniquement ce fichier.
 """
 from dataclasses import dataclass, asdict
@@ -1218,6 +1218,21 @@ TICKETS: List[Ticket] = [
         exigences=[
             'EX-PRI-01', 'SPK-01', 'TE-ARCH-01',
             'docs/RAPPORT_PERFORMANCE_SOLVER.md', 'solver/benchmarks/run.py',
+        ],
+    ),
+    # === Lot L16 — Démonstration persistante sur Docker/Dockge ===
+    Ticket(
+        id="TAKT-L16-01",
+        lot="L16",
+        titre="Déployer la démonstration TAKT persistante sur Docker/Dockge avec publication GHCR",
+        sp=8,
+        status="Terminé",
+        deps=['TAKT-L15-01'],
+        exigences=[
+            'GG-03', 'GG-11', 'GG-12', 'GG-13', 'GG-16', 'TE-TEST-05',
+            'deploy/takt-demo/docker-compose.demo.yml',
+            'scripts/init-demo-secrets.sh', 'scripts/test-demo-deploy.sh',
+            '.github/workflows/deploy-demo-develop.yml', 'docs/DEMO_SERVEUR.md',
         ],
     ),
 ]

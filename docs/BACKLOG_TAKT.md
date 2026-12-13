@@ -108,7 +108,8 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 | **L13** | Écrans gest manquants et cohérence documentaire     | 3       | 12      | P5    | J70     | L11           |
 | **L14** | Recette des 29 écrans et corrections d'anomalies     | 19      | 60      | P5    | J70     | L12, L13      |
 | **L15** | Assainissement de l'audit et remédiation solveur     | 2       | 16      | P5    | J70     | L14           |
-|         | **TOTAL**                                           | **128** | **674** |       |         |               |
+| | **L16** | Démonstration persistante Docker/Dockge               | 1       | 8       | P5    | J70     | L15           |
+|         | **TOTAL**                                           | **129** | **682** |       |         |               |
 
 ### 2.1 Répartition de la charge
 
@@ -1467,6 +1468,19 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif** : Traiter séparément le verdict `REJETÉ` du solveur et produire de nouvelles mesures de performance.
 - **Exigences** : `EX-PRI-01`, `SPK-01`, `TE-ARCH-01`.
 - **SP** : 8 · **Dépend de** : `TAKT-L07-05`, `TAKT-L12-07` · **Statut** : Terminé.
+
+### Lot L16 — Démonstration persistante sur Docker/Dockge (1 tickets · 8 SP)
+
+#### TAKT-L16-01 — Déployer la démonstration TAKT persistante sur Docker/Dockge avec publication GHCR
+
+- **Objectif** : Rendre TAKT accessible en HTTPS par NPM sur un serveur Ubuntu, avec PostgreSQL persistant, publication automatisée des images `develop` sur GHCR et mise à jour Watchtower.
+- **Exigences** : `GG-03`, `GG-11`, `GG-12`, `GG-13`, `GG-16`, `TE-TEST-05`.
+- **Périmètre** : `deploy/takt-demo/`, `scripts/init-demo-secrets.sh`, `scripts/test-demo-deploy.sh`, `.github/workflows/deploy-demo-develop.yml`, `docs/DEMO_SERVEUR.md`. **Hors périmètre** : les stacks existantes `ai-stack`, `cloud-stack`, `dockge` et `n8n`.
+- **Livrables** : stack Compose sans port hôte, réseau interne et `proxy-net`, frontend interne sur `8080`, secrets Docker idempotents, images GHCR publiques `develop` et `sha-*`, runbook NPM/Watchtower/sauvegarde/rollback.
+- **Critères** : _Given_ la stack résolue, _When_ le contrat de déploiement est exécuté, _Then_ aucun service ne publie de port et les migrations précèdent le backend sans seed automatique. _Given_ des secrets existants, _When_ l'initialisation est rejouée, _Then_ aucune valeur n'est remplacée.
+- **DoD** : contrôle de contrat vert dans la CI ; workflow GHCR déclenché uniquement par `develop` ; runbook d'exploitation complet ; données PostgreSQL persistantes ; aucune commande SSH dans GitHub Actions.
+- **Tests exigés** : `./scripts/test-demo-deploy.sh` et `docker compose -f deploy/takt-demo/docker-compose.demo.yml config`.
+- **SP** : 8 · **Dépend de** : `TAKT-L15-01` · **Statut** : Terminé.
 
 ---
 
