@@ -214,7 +214,13 @@ export default function DashboardPage(): JSX.Element {
         )}
       </div>
 
-      <Paginator page={page} total={totalPages} totalItems={total} onChange={gererChangementPage} />
+      <Paginator
+        libelle="Pagination des versions"
+        page={page}
+        total={totalPages}
+        totalItems={total}
+        onChange={gererChangementPage}
+      />
 
       <section style={{ marginTop: 'var(--space-l)', padding: 'var(--space-m)', borderTop: `var(--border-width) solid var(--color-border)` }}>
         <h2 style={{ fontSize: 'var(--font-size-h3)', margin: '0 0 var(--space-s) 0' }}>{t('versions')}</h2>

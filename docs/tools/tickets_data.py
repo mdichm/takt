@@ -1284,7 +1284,7 @@ TICKETS: List[Ticket] = [
         lot="L17",
         titre="Corriger la hiérarchie de titres du profil et l’unicité des landmarks de pagination",
         sp=5,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L17-01'],
         exigences=[
             'GG-01', 'GG-03', 'GG-04', 'GG-13', 'GG-15',

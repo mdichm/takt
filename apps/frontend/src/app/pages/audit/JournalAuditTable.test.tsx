@@ -32,6 +32,10 @@ describe('JournalAuditTable', () => {
     );
     expect(screen.getByRole('grid')).toBeInTheDocument();
     expect(screen.getByText('CREATION')).toBeInTheDocument();
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+    expect(
+      screen.getByRole('navigation', { name: 'Pagination du journal d’audit' }),
+    ).toBeInTheDocument();
   });
 
   it('affiche l’état vide sans squelette', () => {

@@ -35,15 +35,15 @@ export function ThemeSelector(): JSX.Element {
         background: 'var(--color-surface)',
       }}
     >
-      <h3
+      <h2
         style={{
-          fontSize: 'var(--font-size-h3)',
+          fontSize: 'var(--font-size-h2)',
           margin: 0,
           color: 'var(--color-text-primary)',
         }}
       >
         {t('theme.titre')}
-      </h3>
+      </h2>
       <p style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', margin: 0 }}>
         {t('theme.description')}
       </p>

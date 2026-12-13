@@ -456,6 +456,15 @@ describe('page EC-COM-03 (réelle, lot L09-03)', () => {
     cleanup();
   });
 
+  it('EC-COM-03 expose une hiérarchie de titres continue à partir du h1', async () => {
+    renderWithQuery(<EC_COM_03 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4);
+    cleanup();
+  });
+
   it('EC-COM-03 ne rend pas de landmark main imbriqué', async () => {
     renderWithQuery(<EC_COM_03 />);
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());

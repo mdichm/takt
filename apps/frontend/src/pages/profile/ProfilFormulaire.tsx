@@ -119,9 +119,9 @@ export function ProfilFormulaire({
         }
       }
     >
-      <h3 style={{ fontSize: 'var(--font-size-h3)', margin: 0, color: 'var(--color-text-primary)' }}>
+      <h2 style={{ fontSize: 'var(--font-size-h2)', margin: 0, color: 'var(--color-text-primary)' }}>
         {t('informations.titre')}
-      </h3>
+      </h2>
 
       {succes && (
         <Alerte variante="succès" titre={dictAlerte.succès} message={t('profilModifie')} />

@@ -252,7 +252,7 @@ export function ShowcaseDesignSystem(): JSX.Element {
               background: 'var(--color-surface)',
             }}
           >
-            <Paginator page={1} total={5} onChange={() => {}} />
+            <Paginator libelle="Pagination de démonstration" page={1} total={5} onChange={() => {}} />
           </div>
           <div
             style={{

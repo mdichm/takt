@@ -88,11 +88,11 @@ pnpm --filter @takt/frontend typecheck
 
 **Fichiers :** composants du profil, `Paginator.tsx`, `DataTable.tsx`, pages admin, `apps/frontend/e2e/accessibilite.spec.ts`.
 
-- [ ] Écrire des tests rouges prouvant `h1 → h2` sur le profil et un seul landmark de pagination par tableau.
-- [ ] Corriger les niveaux de titre sans modifier les composants d’état génériques réutilisables.
-- [ ] Supprimer le landmark imbriqué de `DataTable` et paramétrer le libellé du `Paginator`.
-- [ ] Fournir des libellés distincts aux paginations coexistantes.
-- [ ] Ajouter les assertions axe ciblées sans neutraliser de règle.
+- [x] Écrire des tests rouges prouvant `h1 → h2` sur le profil et un seul landmark de pagination par tableau.
+- [x] Corriger les niveaux de titre sans modifier les composants d’état génériques réutilisables.
+- [x] Supprimer le landmark imbriqué de `DataTable` et paramétrer le libellé du `Paginator`.
+- [x] Fournir des libellés distincts aux paginations coexistantes.
+- [x] Ajouter les assertions axe ciblées sans neutraliser de règle.
 
 **Vérification :**
 

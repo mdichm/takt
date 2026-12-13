@@ -28,6 +28,8 @@ export interface DataTableProps<T> extends PropsBase {
   readonly libelleVide?: string;
   readonly filtrerLocalement?: boolean;
   readonly ariaLabel?: string;
+  /** Libellé accessible distinct de la pagination de ce tableau. */
+  readonly libellePagination?: string;
 }
 
 function lireValeur<T>(item: T, colonne: ColonneDataTable<T>): string | number {
@@ -63,6 +65,7 @@ export function DataTable<T>({
   id,
   className,
   ariaLabel,
+  libellePagination,
 }: DataTableProps<T>): JSX.Element {
   const [tri, setTri] = useState<TriDataTable | null>(null);
   const [recherche, setRecherche] = useState(valeurRecherche ?? '');
@@ -272,17 +275,15 @@ export function DataTable<T>({
         </tbody>
       </table>
       {meta && (
-        <nav
-          aria-label="Pagination"
-          style={{ marginTop: 'var(--space-xs)', display: 'flex', justifyContent: 'flex-end' }}
-        >
+        <div style={{ marginTop: 'var(--space-xs)', display: 'flex', justifyContent: 'flex-end' }}>
           <Paginator
+            libelle={libellePagination ?? 'Pagination de la liste des éléments'}
             page={meta.page}
             total={totalPages}
             totalItems={meta.total}
             onChange={(page) => surChangementPage?.(page)}
           />
-        </nav>
+        </div>
       )}
     </section>
   );

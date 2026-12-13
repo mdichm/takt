@@ -111,9 +111,19 @@ describe('DataTable', () => {
     expect(surChangementPage).toHaveBeenCalledWith(2);
   });
 
-  it('affiche la pagination avec le total des elements', () => {
-    render(<Renderer meta={{ page: 1, pageSize: 20, total: 45 }} />);
+  it('affiche une pagination unique nommée d’après le tableau', () => {
+    render(
+      <Renderer
+        ariaLabel="Liste des utilisateurs"
+        libellePagination="Pagination de la liste des utilisateurs"
+        meta={{ page: 1, pageSize: 20, total: 45 }}
+      />,
+    );
     expect(screen.getByText(/Page 1 sur 3 \(45 éléments\)/)).toBeInTheDocument();
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+    expect(
+      screen.getByRole('navigation', { name: 'Pagination de la liste des utilisateurs' }),
+    ).toBeInTheDocument();
   });
 
   it('filtre localement quand filtrerLocalement est active', () => {

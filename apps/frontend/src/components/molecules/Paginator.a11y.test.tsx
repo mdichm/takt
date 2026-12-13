@@ -8,7 +8,9 @@ import { Paginator } from './Paginator';
 
 describe('Paginator — accessibilité', () => {
   it('ne produit aucune violation axe', async () => {
-    const { container } = render(<Paginator page={1} total={5} onChange={() => {}} />);
+    const { container } = render(
+      <Paginator libelle="Pagination de démonstration" page={1} total={5} onChange={() => {}} />,
+    );
     await expectAccessible(container.firstElementChild as HTMLElement | null);
   });
 });
