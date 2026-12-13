@@ -60,6 +60,18 @@ for nom, image in images_attendues.items():
     if services[nom].get("image") != image:
         raise SystemExit(f"Image {nom} inattendue : {services[nom].get('image')}")
 
+watchtower = services["watchtower"]
+if watchtower.get("image") != "nickfedor/watchtower:latest":
+    raise SystemExit(f"Image Watchtower inattendue : {watchtower.get('image')}")
+commande_watchtower = watchtower.get("command", [])
+if commande_watchtower[:2] != ["--interval", "60"]:
+    raise SystemExit(f"Intervalle Watchtower inattendu : {commande_watchtower}")
+for option in ("--cleanup", "--label-enable"):
+    if option not in commande_watchtower:
+        raise SystemExit(f"Option Watchtower requise absente : {option}")
+if str(watchtower.get("environment", {}).get("WATCHTOWER_CLEANUP", "")).lower() == "false":
+    raise SystemExit("WATCHTOWER_CLEANUP ne doit pas contredire l'option --cleanup")
+
 if set(services["frontend"].get("networks", [])) != {"takt-internal", "proxy-net"}:
     raise SystemExit("Le frontend doit rejoindre takt-internal et proxy-net")
 for nom in ("backend", "postgres", "mock-smtp"):
@@ -107,6 +119,29 @@ if "listen 8080;" not in nginx:
     raise SystemExit("Le frontend de démonstration doit écouter sur le port 8080")
 if "http://backend:3000" not in nginx:
     raise SystemExit("Le frontend de démonstration ne proxifie pas vers le backend")
+if 'map $http_x_forwarded_proto $takt_forwarded_proto' not in nginx:
+    raise SystemExit("Le frontend de démonstration ne restitue pas le protocole HTTP upstream")
+if 'add_header Strict-Transport-Security $takt_hsts' not in nginx:
+    raise SystemExit("Le frontend de démonstration ne publie pas HSTS")
+if 'max-age=31536000' not in nginx:
+    raise SystemExit("La durée HSTS doit être de 31536000 secondes")
+if 'includeSubDomains' in nginx or 'preload' in nginx:
+    raise SystemExit("HSTS ne doit pas includer les sous-domaines ni preload sans validation")
+
+csp_match = re.search(r'Content-Security-Policy\s+"([^"]+)"', nginx)
+if not csp_match:
+    raise SystemExit("La Content-Security-Policy de démonstration est absente")
+directives_csp = {}
+for directive in csp_match.group(1).split(";"):
+    elements = directive.strip().split()
+    if elements:
+        directives_csp[elements[0]] = elements[1:]
+script_src = directives_csp.get("script-src", [])
+if script_src != ["'self'"]:
+    raise SystemExit(f"script-src doit être limité à 'self' : {script_src}")
+style_src = directives_csp.get("style-src", [])
+if style_src != ["'self'", "'unsafe-inline'"]:
+    raise SystemExit(f"style-src doit conserver 'self' et 'unsafe-inline' temporairement : {style_src}")
 
 workflow = workflow_path.read_text(encoding="utf-8")
 for attendu in (

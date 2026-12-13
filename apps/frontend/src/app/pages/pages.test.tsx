@@ -149,6 +149,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
         semestreId: 's-test',
         anneeId: 'a-test',
         departementId: 'd-test',
+        libelleDepartement: 'Informatique',
         etatVersion: 'rep_pedag',
       },
     });
@@ -165,6 +166,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Informatique');
     cleanup();
   });
 
@@ -173,6 +175,7 @@ describe('pages EC-RDEP-01 / EC-RDEP-02 (réelles, lot L05-06)', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Informatique');
     cleanup();
   });
 
@@ -265,6 +268,7 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
         semestreId: 's-test',
         anneeId: 'a-test',
         departementId: 'd-test',
+        libelleDepartement: 'Informatique',
         etatVersion: 'valid_pedag',
       },
     });
@@ -284,6 +288,7 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Informatique');
     cleanup();
   });
 
@@ -332,6 +337,7 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Informatique');
     cleanup();
   });
 
@@ -450,10 +456,35 @@ describe('page EC-COM-03 (réelle, lot L09-03)', () => {
     cleanup();
   });
 
+  it('EC-COM-03 expose une hiérarchie de titres continue à partir du h1', async () => {
+    renderWithQuery(<EC_COM_03 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4);
+    cleanup();
+  });
+
   it('EC-COM-03 ne rend pas de landmark main imbriqué', async () => {
     renderWithQuery(<EC_COM_03 />);
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
     expect(screen.queryAllByRole('main')).toHaveLength(0);
+    cleanup();
+  });
+
+  it('EC-COM-03 révoque la session serveur lors de la déconnexion', async () => {
+    renderWithQuery(<EC_COM_03 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: /déconnexion/i }));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith('/auth/logout', {}, { sansRefresh: true });
+    });
+    await waitFor(() => {
+      expect(userStore.getState().estAuthentifie).toBe(false);
+      expect(userStore.getState().session).toBeNull();
+    });
     cleanup();
   });
 });

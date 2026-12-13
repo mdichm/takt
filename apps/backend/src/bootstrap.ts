@@ -55,9 +55,11 @@ export async function createApplication(): Promise<INestApplication> {
     exclude: ['health', 'metrics'],
   });
 
-  // Documentation OpenAPI (GG-02 : la spécification committée fait foi).
-  const document = construireDocumentOpenApi(app);
-  SwaggerModule.setup('api/docs', app, document);
+  // Documentation OpenAPI hors production (GG-02 : la spécification committée fait foi).
+  if (config.get<string>('NODE_ENV') !== 'production') {
+    const document = construireDocumentOpenApi(app);
+    SwaggerModule.setup('api/docs', app, document);
+  }
 
   return app;
 }

@@ -209,6 +209,7 @@ export const DICTIONNAIRE_FR = {
     matieresManquantes:
       'matière(s) du plan d’études n’ont pas d’affectation. La validation sera bloquée.',
     contexteManquant: 'Contexte manquant',
+    libelleDepartementIndisponible: 'Département de portée',
     contexteManquantDetaille:
       'Aucun contexte de répartition n’est défini. Veuillez sélectionner une version et un département.',
     charger: 'Chargement de la répartition…',

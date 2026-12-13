@@ -162,6 +162,18 @@ for (const theme of THEMES) {
               page.getByRole('heading', { level: 1 }).or(page.getByRole('alert')).first(),
             ).toBeVisible({ timeout: 15_000 });
 
+            if (ecran.code === 'EC-COM-03') {
+              await expect(page.getByRole('heading', { level: 2 })).toHaveCount(4);
+              await expect(page.getByRole('heading', { level: 3 })).toHaveCount(0);
+            }
+
+            if (ecran.code === 'EC-ADM-04') {
+              const paginationsAudit = page.getByRole('navigation', {
+                name: 'Pagination du journal d’audit',
+              });
+              expect(await paginationsAudit.count()).toBeLessThanOrEqual(1);
+            }
+
             const graves = violationsGraves(await auditer(page));
             expect(graves, JSON.stringify(graves, null, 2)).toEqual([]);
           });

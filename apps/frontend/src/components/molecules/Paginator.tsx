@@ -5,6 +5,8 @@ import { PropsBase } from '../types';
 import { Bouton } from '../atoms/Bouton';
 
 interface PaginatorProps extends PropsBase {
+  /** Libellé accessible distinct pour identifier la pagination dans la page. */
+  readonly libelle: string;
   /** Page courante (base 1). */
   readonly page: number;
   /** Nombre total de pages. */
@@ -17,6 +19,7 @@ interface PaginatorProps extends PropsBase {
 
 /** Pagination accessible (aria-label, boutons prev/next, numéros de page). */
 export function Paginator({
+  libelle,
   page,
   total,
   totalItems,
@@ -29,7 +32,7 @@ export function Paginator({
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={libelle}
       style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}
       className={className}
     >

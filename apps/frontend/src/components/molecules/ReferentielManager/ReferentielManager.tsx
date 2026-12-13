@@ -370,6 +370,7 @@ export function ReferentielManager<T>({ configuration }: ReferentielManagerProps
         libelleVide={(configuration.messageVide ?? dictReferentiel.vide) as string | undefined}
         {...(messageSuccesProp ? { messageSucces: messageSuccesProp } : {})}
         ariaLabel={`Liste des ${configuration.libelle.toLowerCase()}` as string | undefined}
+        libellePagination={`Pagination de la liste des ${configuration.libelle.toLowerCase()}`}
       />
 
       {modaleOuverte && configuration.composantFormulaire ? (

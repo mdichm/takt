@@ -1,9 +1,11 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { userStore } from '@/stores/userStore';
 import { themeStore } from '@/app/theme/themeStore';
+import { deconnecterSession } from '@/lib/deconnexion';
 
 interface UtilisateurAffiche {
   prenom: string;
@@ -15,19 +17,23 @@ interface UtilisateurAffiche {
  * et déconnexion (purge le cache TanStack Query, GG-17).
  */
 export function Header(): JSX.Element {
-  const { session, estAuthentifie, deconnecter } = userStore((state) => ({
+  const { session, estAuthentifie } = userStore((state) => ({
     session: state.session,
     estAuthentifie: state.estAuthentifie,
-    deconnecter: state.deconnecter,
   }));
   const { theme, setTheme } = themeStore((state) => ({
     theme: state.theme,
     setTheme: state.setTheme,
   }));
   const navigate = useNavigate();
+  const [deconnexionEnCours, setDeconnexionEnCours] = useState(false);
 
-  const gererDeconnexion = (): void => {
-    deconnecter();
+  const gererDeconnexion = async (): Promise<void> => {
+    if (deconnexionEnCours) {
+      return;
+    }
+    setDeconnexionEnCours(true);
+    await deconnecterSession();
     navigate('/login', { replace: true });
   };
 
@@ -45,7 +51,12 @@ export function Header(): JSX.Element {
         Passer en {theme === 'normal' ? 'Ramadan' : 'Normal'}
       </button>
       {estAuthentifie ? (
-        <button data-testid="deconnexion" onClick={gererDeconnexion}>
+        <button
+          data-testid="deconnexion"
+          onClick={() => void gererDeconnexion()}
+          disabled={deconnexionEnCours}
+          aria-busy={deconnexionEnCours || undefined}
+        >
           Déconnexion
         </button>
       ) : null}

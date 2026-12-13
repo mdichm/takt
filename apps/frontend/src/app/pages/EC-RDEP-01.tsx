@@ -61,6 +61,7 @@ function EC_RDEP_01(): JSX.Element {
     semestreId = '',
     anneeId = '',
     departementId = '',
+    libelleDepartement = dictRdep.libelleDepartementIndisponible,
     etatVersion = '',
   } = contexteRepartition ?? {};
   const peutValider = etatVersion === 'rep_pedag';
@@ -347,7 +348,7 @@ function EC_RDEP_01(): JSX.Element {
               color: 'var(--color-text-primary)',
             }}
           >
-            {dictRdep.titreSaisie} — {departementId}
+            {dictRdep.titreSaisie} — {libelleDepartement}
           </h1>
           <p
             style={{

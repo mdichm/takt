@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
 Source de vérité unique du backlog TAKT.
-Contient la liste complète des 129 tickets avec leurs métadonnées (L00: 6, L01: 7, L02: 6, L03: 7, L04: 8, L05: 6, L06: 11, L07: 7, L08: 7, L09: 13, L10: 7, L11: 7, L12: 12, L13: 3, L14: 19, L15: 2, L16: 1).
+Contient la liste complète des 134 tickets avec leurs métadonnées (L00: 6, L01: 7, L02: 6, L03: 7, L04: 8, L05: 6, L06: 11, L07: 7, L08: 7, L09: 13, L10: 7, L11: 7, L12: 12, L13: 3, L14: 19, L15: 2, L16: 1, L17: 5).
 Ne pas éditer les fichiers générés dans dist/ – modifier uniquement ce fichier.
 """
 from dataclasses import dataclass, asdict
@@ -1233,6 +1233,79 @@ TICKETS: List[Ticket] = [
             'deploy/takt-demo/docker-compose.demo.yml',
             'scripts/init-demo-secrets.sh', 'scripts/test-demo-deploy.sh',
             '.github/workflows/deploy-demo-develop.yml', 'docs/DEMO_SERVEUR.md',
+        ],
+    ),
+    # === Lot L17 — Corrections de l’audit de la démonstration ===
+    Ticket(
+        id="TAKT-L17-01",
+        lot="L17",
+        titre="Révoquer réellement la famille de refresh tokens lors de la déconnexion frontend",
+        sp=5,
+        status="Terminé",
+        deps=['TAKT-L16-01'],
+        exigences=[
+            'GG-03', 'GG-04', 'GG-05', 'GG-06', 'GG-11', 'GG-13', 'GG-17',
+            'EX-SEC-01', 'TE-API-01', 'TE-API-02', 'TE-API-05', 'TE-TEST-05',
+            'EC-COM-02', 'EC-COM-03',
+            'apps/frontend/src/lib/deconnexion.ts',
+            'apps/frontend/src/components/templates/Header/Header.tsx',
+            'apps/frontend/src/pages/profile/ProfilePage.tsx',
+            'apps/backend/src/modules/auth/auth.integration.test.ts',
+        ],
+    ),
+    Ticket(
+        id="TAKT-L17-02",
+        lot="L17",
+        titre="Publier l’en-tête HSTS sur la démonstration HTTPS",
+        sp=3,
+        status="Terminé",
+        deps=['TAKT-L17-01'],
+        exigences=[
+            'GG-03', 'GG-13', 'GG-15',
+            'deploy/takt-demo/nginx.frontend.conf', 'scripts/test-demo-deploy.sh',
+        ],
+    ),
+    Ticket(
+        id="TAKT-L17-03",
+        lot="L17",
+        titre="Afficher le libellé du département sur les écrans de répartition pédagogique",
+        sp=5,
+        status="Terminé",
+        deps=['TAKT-L17-01'],
+        exigences=[
+            'GG-03', 'GG-04', 'GG-05', 'GG-13', 'GG-16',
+            'EC-RDEP-01', 'EC-RDEP-02', 'EC-RDEP-03', 'EC-RDEP-04',
+            'apps/frontend/src/hooks/useContexteRepartition.ts',
+            'apps/frontend/src/stores/versionStore.ts',
+        ],
+    ),
+    Ticket(
+        id="TAKT-L17-04",
+        lot="L17",
+        titre="Corriger la hiérarchie de titres du profil et l’unicité des landmarks de pagination",
+        sp=5,
+        status="Terminé",
+        deps=['TAKT-L17-01'],
+        exigences=[
+            'GG-01', 'GG-03', 'GG-04', 'GG-13', 'GG-15',
+            'EC-COM-03', 'EC-ADM-01', 'EC-ADM-02', 'EC-ADM-04',
+            'apps/frontend/src/components/molecules/Paginator.tsx',
+            'apps/frontend/src/components/molecules/DataTable/DataTable.tsx',
+            'apps/frontend/e2e/accessibilite.spec.ts',
+        ],
+    ),
+    Ticket(
+        id="TAKT-L17-05",
+        lot="L17",
+        titre="Restreindre Swagger en production et durcir la.Content Security Policy de la démonstration",
+        sp=5,
+        status="Terminé",
+        deps=['TAKT-L17-02'],
+        exigences=[
+            'GG-03', 'GG-04', 'GG-06', 'GG-13', 'GG-15',
+            'TE-API-06', 'GG-02',
+            'apps/backend/src/bootstrap.ts',
+            'deploy/takt-demo/nginx.frontend.conf', 'scripts/test-demo-deploy.sh',
         ],
     ),
 ]

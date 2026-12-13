@@ -109,7 +109,8 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 | **L14** | Recette des 29 écrans et corrections d'anomalies     | 19      | 60      | P5    | J70     | L12, L13      |
 | **L15** | Assainissement de l'audit et remédiation solveur     | 2       | 16      | P5    | J70     | L14           |
 | | **L16** | Démonstration persistante Docker/Dockge               | 1       | 8       | P5    | J70     | L15           |
-|         | **TOTAL**                                           | **129** | **682** |       |         |               |
+| **L17** | Corrections de l'audit de la démonstration           | 5       | 23      | P5    | J70     | L16           |
+|         | **TOTAL**                                           | **134** | **705** |       |         |               |
 
 ### 2.1 Répartition de la charge
 
@@ -1482,6 +1483,38 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Tests exigés** : `./scripts/test-demo-deploy.sh` et `docker compose -f deploy/takt-demo/docker-compose.demo.yml config`.
 - **SP** : 8 · **Dépend de** : `TAKT-L15-01` · **Statut** : Terminé.
 
+### Lot L17 — Corrections de l'audit de la démonstration (5 tickets · 23 SP)
+
+#### TAKT-L17-01 — Révoquer réellement la famille de refresh tokens lors de la déconnexion frontend
+
+- **Objectif** : Révoquer la session côté serveur lors de la déconnexion, sans tentative implicite de refresh, tout en purgeant toujours la session locale.
+- **Exigences** : `GG-03`, `GG-04`, `GG-05`, `GG-06`, `GG-11`, `GG-13`, `GG-17`, `EX-SEC-01`, `TE-API-01`, `TE-API-02`, `TE-API-05`, `TE-TEST-05`, `EC-COM-02`, `EC-COM-03`.
+- **SP** : 5 · **Dépend de** : — · **Statut** : Terminé.
+
+#### TAKT-L17-02 — Publier l'en-tête HSTS sur la démonstration HTTPS
+
+- **Objectif** : Publier HSTS pour la connexion HTTPS de la démonstration, sans includeSubDomains ni preload.
+- **Exigences** : `GG-03`, `GG-13`, `GG-15`, `EX-SEC-01`, `TE-SEC-02`, `TE-TEST-05`.
+- **SP** : 3 · **Dépend de** : `TAKT-L17-01` · **Statut** : Terminé.
+
+#### TAKT-L17-03 — Afficher le libellé du département sur les écrans de répartition pédagogique
+
+- **Objectif** : Afficher le libellé départemental résolu sur les écrans RDEP, avec un repli localisé non bloquant en cas d'échec.
+- **Exigences** : `GG-03`, `GG-04`, `GG-05`, `GG-13`, `GG-16`, `EX-REF-03`, `EC-RDEP-01`…`EC-RDEP-04`.
+- **SP** : 5 · **Dépend de** : `TAKT-L17-01` · **Statut** : Terminé.
+
+#### TAKT-L17-04 — Corriger la hiérarchie de titres du profil et l'unicité des landmarks de pagination
+
+- **Objectif** : Rétablir la hiérarchie `h1 → h2` du profil et garantir un unique landmark accessible par pagination.
+- **Exigences** : `GG-01`, `GG-03`, `GG-04`, `GG-13`, `GG-15`, `EC-COM-03`, `EC-ADM-01`, `EC-ADM-02`, `EC-ADM-04`.
+- **SP** : 5 · **Dépend de** : `TAKT-L17-01` · **Statut** : Terminé.
+
+#### TAKT-L17-05 — Restreindre Swagger en production et durcir la Content Security Policy de la démonstration
+
+- **Objectif** : Ne pas monter Swagger en production et limiter `script-src` à `'self'` dans la démonstration.
+- **Exigences** : `GG-02`, `GG-03`, `GG-04`, `GG-06`, `GG-13`, `GG-15`, `TE-API-06`.
+- **SP** : 5 · **Dépend de** : `TAKT-L17-02` · **Statut** : Terminé.
+
 ---
 
 ## §5. Registre des risques projet et plan de mitigation
@@ -1514,4 +1547,4 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 ---
 
-_Fin du BACKLOG_TAKT.md — 128 tickets, 674 SP, prêt pour exécution en flux continu._
+_Fin du BACKLOG_TAKT.md — 134 tickets, 705 SP, prêt pour exécution en flux continu._

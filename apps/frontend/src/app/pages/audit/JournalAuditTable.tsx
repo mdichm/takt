@@ -4,7 +4,6 @@
 import { DataTable } from '@/components/molecules/DataTable/DataTable';
 import { ColonneDataTable } from '@/components/molecules/DataTable/DataTable.types';
 import type { EtatDonnees } from '@/components/types';
-import { Paginator } from '@/components/molecules/Paginator';
 
 import { traduction, DICTIONNAIRE_FR } from '@/i18n/fr';
 import type { AuditEntree } from '@takt/contracts';
@@ -61,15 +60,8 @@ export function JournalAuditTable({
         surReessayer={surReessayer}
         libelleVide={dictAudit.etat.vide}
         ariaLabel="Journal d’audit"
+        libellePagination="Pagination du journal d’audit"
       />
-      <nav style={{ marginTop: 'var(--space-xs)', display: 'flex', justifyContent: 'flex-end' }}>
-        <Paginator
-          page={meta.page}
-          total={Math.max(1, Math.ceil(meta.total / meta.pageSize))}
-          totalItems={meta.total}
-          onChange={surChangementPage}
-        />
-      </nav>
     </section>
   );
 }
