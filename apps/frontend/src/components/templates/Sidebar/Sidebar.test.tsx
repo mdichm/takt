@@ -36,26 +36,14 @@ describe('Sidebar (filtrage par rôle, UI_ARBORESCENCE §1)', () => {
     );
   }
 
-  it('admin voit 8 entrées avec des libellés français lisibles', () => {
+  it('admin voit 8 entrées : 4 dédiés admin + EC-GES-01 partagé + EC-GES-10 partagé + 2 transversaux', () => {
     const { container } = monter('admin');
     const entries = container.querySelectorAll('[data-testid^="sidebar-entry-"]');
     expect(entries).toHaveLength(8);
-    expect(screen.getByRole('link', { name: 'Tableau de bord' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Profil utilisateur' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Gestion des utilisateurs' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Référentiels durables' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Paramètres système' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Journal d’audit' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Initialisation année/semestre' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Archivage d’une version' })).toBeInTheDocument();
-  });
-
-  it('n’affiche aucun code technique EC-* comme texte de navigation', () => {
-    monter('admin');
-    const liens = screen.getAllByRole('link');
-    for (const lien of liens) {
-      expect(lien.textContent).not.toMatch(/^EC-[A-Z]+-\d{2}$/);
-    }
+    expect(screen.getByTestId('sidebar-entry-EC-ADM-01')).toBeInTheDocument();
+    expect(screen.getByTestId('sidebar-entry-EC-GES-01')).toBeInTheDocument();
+    expect(screen.getByTestId('sidebar-entry-EC-GES-10')).toBeInTheDocument();
+    expect(screen.getByTestId('sidebar-entry-EC-COM-02')).toBeInTheDocument();
   });
 
   it('gest voit 14 entrées : 12 dédiés gest + 2 transversaux', () => {

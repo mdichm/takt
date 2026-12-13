@@ -4,7 +4,6 @@
 import { NavLink } from 'react-router-dom';
 import { userStore } from '@/stores/userStore';
 import { ROUTES } from '@/app/routes';
-import { DICTIONNAIRE_FR } from '@/i18n/fr';
 
 /**
  * Barre latérale de navigation filtrée par rôle de l utilisateur connecté.
@@ -26,19 +25,10 @@ export function Sidebar(): JSX.Element | null {
   );
 
   return (
-    <nav
-      className="sidebar__navigation"
-      data-testid="sidebar"
-      aria-label={DICTIONNAIRE_FR.navigation.principale}
-    >
+    <nav data-testid="sidebar" aria-label="Navigation principale">
       {entrees.map((route) => (
-        <NavLink
-          key={route.code}
-          className="sidebar__link"
-          to={route.chemin}
-          data-testid={`sidebar-entry-${route.code}`}
-        >
-          {DICTIONNAIRE_FR.navigation.ecrans[route.code]}
+        <NavLink key={route.code} to={route.chemin} data-testid={`sidebar-entry-${route.code}`}>
+          {route.code}
         </NavLink>
       ))}
     </nav>
