@@ -62,7 +62,7 @@ export default function ProfilePage(): JSX.Element {
   }
 
   return (
-    <main style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-l)', padding: 'var(--space-l)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-l)', padding: 'var(--space-l)' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-m)' }}>
         <div>
           <h1 style={{ fontSize: 'var(--font-size-h1)', margin: 0, color: 'var(--color-text-primary)' }}>
@@ -108,6 +108,6 @@ export default function ProfilePage(): JSX.Element {
       >
         {t('role')} {session?.email}
       </footer>
-    </main>
+    </div>
   );
 }

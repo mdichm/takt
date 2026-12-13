@@ -173,6 +173,8 @@ describe('Design Tokens - Contraste WCAG AA', () => {
 });
 ```
 
+> Les seuils s'appliquent aux valeurs implémentées et validées dans `packages/design-tokens/src/tokens.ts`. En particulier, `DT-COLOR-22` utilise `#B91C1C` en thème Normal et `#7F1D1D` en thème Ramadan afin de conserver un contraste d'au moins 4,5:1 sur `DT-COLOR-05`.
+
 ---
 
 ## 6. Tests E2E accessibilité (Playwright)

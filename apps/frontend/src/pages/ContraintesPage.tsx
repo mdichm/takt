@@ -81,9 +81,8 @@ export function ContraintesPage(): JSX.Element {
   }
 
   return (
-    <main style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <header style={{ padding: 'var(--space-m)', borderBottom: 'var(--border-width) solid var(--color-border)' }}>
-        <span style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)' }}>EC-GES-03</span>
         <h1 style={{ fontSize: 'var(--font-size-h1)', margin: 0 }}>{t('titre')}</h1>
       </header>
 
@@ -163,6 +162,6 @@ export function ContraintesPage(): JSX.Element {
       <footer style={{ marginTop: 'var(--space-l)', textAlign: 'right', padding: 'var(--space-m)' }}>
         <Bouton variante="contour" libelle={t('fermer')} onClick={() => navigate('/dashboard')} taille="petite" />
       </footer>
-    </main>
+    </div>
   );
 }

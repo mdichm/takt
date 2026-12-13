@@ -56,12 +56,14 @@
 
 | Code          | Nom               | Valeur Normal | Valeur Ramadan | Usage              |
 | ------------- | ----------------- | ------------- | -------------- | ------------------ |
-| `DT-COLOR-20` | Success           | #10B981       | #059669        | Succès, validation |
-| `DT-COLOR-21` | Warning           | #F59E0B       | #D97706        | Alerte, attention  |
-| `DT-COLOR-22` | Error             | #EF4444       | #DC2626        | Erreur, conflit    |
-| `DT-COLOR-23` | Info              | #3B82F6       | #2563EB        | Information        |
-| `DT-COLOR-24` | Lock              | #94A3B8       | #64748B        | Verrou de séance   |
+| `DT-COLOR-20` | Success           | #047857       | #047857        | Succès, validation |
+| `DT-COLOR-21` | Warning           | #B45309       | #B45309        | Alerte, attention  |
+| `DT-COLOR-22` | Error             | #B91C1C       | #7F1D1D        | Erreur, conflit    |
+| `DT-COLOR-23` | Info              | #1D4ED8       | #1D4ED8        | Information        |
+| `DT-COLOR-24` | Lock              | #64748B       | #475569        | Verrou de séance   |
 | `DT-COLOR-25` | Lock incompatible | #EF4444       | #DC2626        | Verrou bloquant    |
+
+> Ces valeurs correspondent aux jetons implémentés dans `packages/design-tokens/src/tokens.ts`. Les variantes sombres ont été retenues pour satisfaire le contraste WCAG AA avec les surfaces de fond.
 
 ### Thème Ramadan (spécifique)
 
@@ -69,7 +71,7 @@
 | ------------- | --------------- | ------------- | -------------- | ----------------------------------- |
 | `DT-COLOR-30` | Primary Ramadan | #2563EB       | #7C3AED        | Couleur principale en thème Ramadan |
 | `DT-COLOR-31` | Surface Ramadan | #FFFFFF       | #FAF5FF        | Fond des cartes Ramadan             |
-| `DT-COLOR-32` | Accent Ramadan  | #F59E0B       | #FBBF24        | Couleur d'accentuation Ramadan      |
+| `DT-COLOR-32` | Accent Ramadan  | #F59E0B       | #B45309        | Couleur d'accentuation Ramadan      |
 
 ---
 
@@ -116,7 +118,7 @@
 | `DT-BORDER-07` | Shadow MD    | 0 4px 6px rgba(0,0,0,0.07)  | Ombre standard                |
 | `DT-BORDER-08` | Shadow LG    | 0 10px 15px rgba(0,0,0,0.1) | Ombre forte (modals)          |
 
-**Police principale :** Inter (fallback : police système sans-serif)
+**Police principale :** Inter Variable, auto-hébergée dans `apps/frontend/public/fonts/inter/` (fallback : police système sans-serif). La police est chargée via `var(--font-family-base)` ; aucune ressource typographique externe n’est demandée au navigateur.
 
 ---
 

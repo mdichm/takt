@@ -139,9 +139,6 @@ export default function ECGes01Page(): JSX.Element {
   const contenu = (
     <section style={{ maxWidth: '720px', margin: '0 auto', padding: 'var(--space-m)' }}>
       <header style={{ marginBottom: 'var(--space-l)' }}>
-        <h1 style={{ fontSize: 'var(--font-size-h2)', margin: '0 0 var(--space-xs) 0', color: 'var(--color-text-primary)' }}>
-          {t('titre')}
-        </h1>
         <p style={{ fontSize: 'var(--font-size-body)', color: 'var(--color-text-secondary)', margin: 0 }}>
           {t('sousTitre')}
         </p>
@@ -284,11 +281,13 @@ export default function ECGes01Page(): JSX.Element {
   }
 
   return (
-    <main style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <header style={{ padding: 'var(--space-m)', borderBottom: `var(--border-width) solid var(--color-border)` }}>
-        <span style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)' }}>EC-GES-01</span>
+        <h1 style={{ fontSize: 'var(--font-size-h1)', margin: 0 }}>
+          {t('titre')}
+        </h1>
       </header>
       <section style={{ flex: 1 }}>{contenu}</section>
-    </main>
+    </div>
   );
 }

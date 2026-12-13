@@ -5,10 +5,19 @@
 @import url('@takt/design-tokens/tokens-normal.css');
 @import url('@takt/design-tokens/tokens-ramadan.css');
 
+/* Inter est distribuée avec l'application : aucune requête vers un CDN externe. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter/InterVariable.woff2') format('woff2');
+}
+
 :root {
   color: var(--color-text-primary);
   background: var(--color-surface-background);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-family-base);
 }
 
 body {

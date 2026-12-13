@@ -122,9 +122,9 @@ function EC_RDEP_04(): JSX.Element {
 
       {requise && motifDirection && (
         <div style={{ padding: 'var(--space-m)', border: 'var(--border-width) solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-variant)' }}>
-          <h3 style={{ fontSize: 'var(--font-size-h3)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
+          <h2 style={{ fontSize: 'var(--font-size-h2)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
             {dictRdep.revalidationDemandeeParDirection}
-          </h3>
+          </h2>
           <div style={{ fontSize: 'var(--font-size-body)', color: 'var(--color-text-primary)', marginBottom: 'var(--space-s)' }}>
             <span style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               {dictRdep.motifRejetDirection}
