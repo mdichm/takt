@@ -27,3 +27,6 @@ vercel.env
 __pycache__/
 *.pyc
 secrets/
+/start_stack
+/stop_stack
+/.seed_demo_password.txt
