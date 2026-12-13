@@ -1,0 +1,41 @@
+<!-- Copyright (C) 2026 TAKT -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+
+# Rapport de clôture — TAKT-L16-01
+
+- **Ticket** : TAKT-L16-01 — Déployer la démonstration TAKT persistante sur Docker/Dockge avec publication GHCR
+- **Statut** : Terminé
+- **SP** : 8
+- **Exigences** : GG-03, GG-11, GG-12, GG-13, GG-16, TE-TEST-05, deploy/takt-demo/docker-compose.demo.yml, scripts/init-demo-secrets.sh, scripts/test-demo-deploy.sh, .github/workflows/deploy-demo-develop.yml, docs/DEMO_SERVEUR.md
+
+## Références de preuve
+
+- `f6e4315f70d41282f315f6dfd612f0ebca7e6531` — preuve de niveau **mention explicite du ticket**.
+
+## Qualification
+
+Ce rapport est généré par `docs/tools/build_ticket_evidence.py`. Un commit de
+niveau **mention explicite du ticket** prouve que le ticket est cité dans
+l'historique, sans prétendre que ce commit implémente à lui seul toutes les
+exigences. Un commit de niveau **état du backlog** prouve seulement
+l'enregistrement du statut. Les preuves fonctionnelles sont conservées dans
+les rapports spécifiques et les artefacts CI associés.
+
+## Vérification
+
+Le présent fichier est contrôlé par `verifier_preuves_tickets()` à partir de
+`docs/ticket_evidence.json` et de `docs/tools/tickets_data.py`.
+
+## Preuves de vérification exécutées
+
+- `./scripts/test-demo-deploy.sh` → `Contrôle du déploiement de démonstration TAKT : OK`.
+- `docker compose -f deploy/takt-demo/docker-compose.demo.yml config --quiet` → code de sortie 0 ; services résolus : `postgres`, `backend`, `frontend`, `mock-smtp`, `watchtower`.
+- `nginx -t` sur l'image `nginx:alpine` avec `deploy/takt-demo/nginx.frontend.conf` → `syntax is ok` et `test is successful`.
+- Parsing PyYAML de `deploy-demo-develop.yml`, `ci.yml` et `docker-compose.demo.yml` → `YAML valide : 3 fichiers`.
+- `./scripts/license-check.sh` → `LICENSE-CHECK : VALIDE (0 fichier sans en-tête AGPL)`.
+- `python3 -m unittest -v docs/tools/test_verifier_coherence.py` → 12 tests réussis.
+- `python3 docs/tools/verifier_coherence.py` → `✓ Cohérence backlog validée`.
+- `pnpm lint && pnpm typecheck && pnpm test` → 14 tâches réussies ; frontend : 111 fichiers de test et 512 tests réussis.
+
+La publication effective des images sur GHCR est produite par le workflow `deploy-demo-develop.yml` après fusion sur `develop` ; le passage des deux packages en visibility publique est une action manuelle documentée dans `docs/DEMO_SERVEUR.md`.
+
