@@ -60,6 +60,18 @@ for nom, image in images_attendues.items():
     if services[nom].get("image") != image:
         raise SystemExit(f"Image {nom} inattendue : {services[nom].get('image')}")
 
+watchtower = services["watchtower"]
+if watchtower.get("image") != "nickfedor/watchtower:latest":
+    raise SystemExit(f"Image Watchtower inattendue : {watchtower.get('image')}")
+commande_watchtower = watchtower.get("command", [])
+if commande_watchtower[:2] != ["--interval", "60"]:
+    raise SystemExit(f"Intervalle Watchtower inattendu : {commande_watchtower}")
+for option in ("--cleanup", "--label-enable"):
+    if option not in commande_watchtower:
+        raise SystemExit(f"Option Watchtower requise absente : {option}")
+if str(watchtower.get("environment", {}).get("WATCHTOWER_CLEANUP", "")).lower() == "false":
+    raise SystemExit("WATCHTOWER_CLEANUP ne doit pas contredire l'option --cleanup")
+
 if set(services["frontend"].get("networks", [])) != {"takt-internal", "proxy-net"}:
     raise SystemExit("Le frontend doit rejoindre takt-internal et proxy-net")
 for nom in ("backend", "postgres", "mock-smtp"):
