@@ -1,9 +1,10 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { userStore } from '@/stores/userStore';
+import { deconnecterSession } from '@/lib/deconnexion';
 import { Bouton } from '@/components/atoms/Bouton';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { EtatErreur } from '@/components/molecules/EtatErreur';
@@ -38,11 +39,16 @@ export default function ProfilePage(): JSX.Element {
   const { profil, estChargement, erreur, recharger } = useProfil();
 
   const optionsDepartement = useMemo(() => DEPARTEMENTS_DEMO, []);
+  const [deconnexionEnCours, setDeconnexionEnCours] = useState(false);
 
-  const gererDeconnexion = useCallback((): void => {
-    userStore.getState().deconnecter();
-    navigate('/login');
-  }, [navigate]);
+  const gererDeconnexion = useCallback(async (): Promise<void> => {
+    if (deconnexionEnCours) {
+      return;
+    }
+    setDeconnexionEnCours(true);
+    await deconnecterSession();
+    navigate('/login', { replace: true });
+  }, [deconnexionEnCours, navigate]);
 
   if (estChargement) {
     return <EtatChargement libelle={t('chargement')} />;
@@ -76,7 +82,8 @@ export default function ProfilePage(): JSX.Element {
           libelle={t('bouton.deconnexion')}
           variante="danger"
           taille="petite"
-          onClick={gererDeconnexion}
+          onClick={() => void gererDeconnexion()}
+          chargement={deconnexionEnCours}
         />
       </header>
 

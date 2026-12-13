@@ -257,6 +257,35 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
     expect(reponse.body.error.code).toBe('UNAUTHORIZED');
   });
 
+  it('révoque la famille par cookie seul, efface le cookie et refuse le refresh ultérieur', async () => {
+    const refreshToken = await obtenirRefreshToken();
+
+    const reponseLogout = await agent
+      .post('/api/v1/auth/logout')
+      .set('Cookie', `refreshToken=${refreshToken}`)
+      .send({})
+      .expect(200);
+
+    const setCookie = reponseLogout.headers['set-cookie'];
+    const cookies = Array.isArray(setCookie) ? setCookie : [setCookie];
+    const cookieEfface = cookies.find((cookie) => cookie.startsWith('refreshToken='));
+    expect(cookieEfface).toBeDefined();
+    expect(cookieEfface).toMatch(/refreshToken=;/);
+
+    const journal = await prisma.journalAudit.findFirst({
+      where: { action: 'LOGOUT', utilisateurId: idGestionnaire },
+    });
+    expect(journal).toBeDefined();
+
+    const reponseRefresh = await agent
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', `refreshToken=${refreshToken}`)
+      .send({})
+      .expect(401);
+
+    expect(reponseRefresh.body.error.code).toBe('UNAUTHORIZED');
+  });
+
   it('rejette un refresh token invalide (401)', async () => {
     const reponse = await agent
       .post('/api/v1/auth/refresh')

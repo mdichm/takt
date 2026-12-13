@@ -456,6 +456,22 @@ describe('page EC-COM-03 (réelle, lot L09-03)', () => {
     expect(screen.queryAllByRole('main')).toHaveLength(0);
     cleanup();
   });
+
+  it('EC-COM-03 révoque la session serveur lors de la déconnexion', async () => {
+    renderWithQuery(<EC_COM_03 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: /déconnexion/i }));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith('/auth/logout', {}, { sansRefresh: true });
+    });
+    await waitFor(() => {
+      expect(userStore.getState().estAuthentifie).toBe(false);
+      expect(userStore.getState().session).toBeNull();
+    });
+    cleanup();
+  });
 });
 
 /** EC-GES-01 est une page réelle (lot L13-01) qui intègre le formulaire d'initialisation et l'assistant d'import. */
