@@ -130,9 +130,9 @@ function EC_DIR_04(): JSX.Element {
       </section>
 
       <div style={{ padding: 'var(--space-m)', border: 'var(--border-width) solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-variant)' }}>
-        <h3 style={{ fontSize: 'var(--font-size-h3)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
+        <h2 style={{ fontSize: 'var(--font-size-h2)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
           {t('versionsArchivables')}
-        </h3>
+        </h2>
         {versionsArchivables.length === 0 && (
           <p style={{ fontSize: 'var(--font-size-body)', color: 'var(--color-text-secondary)', margin: 0 }}>
             {t('aucuneVersionArchivable')}

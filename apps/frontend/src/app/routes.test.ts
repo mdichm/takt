@@ -3,6 +3,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { ROUTES, REDIRECTION_PAR_DEFAUT } from './routes';
+import { DICTIONNAIRE_FR } from '@/i18n/fr';
 
 const ROLES = ['admin', 'gest', 'rdep', 'dir'] as const;
 
@@ -21,6 +22,18 @@ describe('table de routes (UI_FRONTEND_SPECS §5)', () => {
     expect(new Set(codes).size).toBe(29);
     for (const code of codes) {
       expect(/^EC-[A-Z]+-\d{2}$/.test(code)).toBe(true);
+    }
+  });
+
+  it('chaque route possède un libellé de navigation français unique', () => {
+    const libelles = DICTIONNAIRE_FR.navigation.ecrans;
+    const codes = ROUTES.map((route) => route.code);
+
+    expect(Object.keys(libelles).sort()).toEqual([...codes].sort());
+    expect(new Set(Object.values(libelles)).size).toBe(codes.length);
+    for (const libelle of Object.values(libelles)) {
+      expect(libelle.trim()).not.toHaveLength(0);
+      expect(libelle).not.toMatch(/^EC-[A-Z]+-\d{2}$/);
     }
   });
 

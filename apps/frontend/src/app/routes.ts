@@ -3,11 +3,12 @@
 
 import { lazy } from 'react';
 import type { RoleCode } from '@takt/contracts';
+import type { CodeEcran } from '@/i18n/fr';
 
 /** Définition d une route de l application (UI_FRONTEND_SPECS §5). */
 export interface RouteDef {
   /** Code stable de l écran EC-*. */
-  code: string;
+  code: CodeEcran;
   /** Chemin URL de la route. */
   chemin: string;
   /** Rôle(s) autorisé(s) à accéder à la route. */

@@ -64,6 +64,38 @@ export const DICTIONNAIRE_FR = {
     fermerLeMenu: 'Fermer le menu',
     filDariane: "Fil d'ariane",
     onglet: 'Onglet',
+    principale: 'Navigation principale',
+    ecrans: {
+      'EC-COM-01': 'Connexion',
+      'EC-COM-02': 'Tableau de bord',
+      'EC-COM-03': 'Profil utilisateur',
+      'EC-ADM-01': 'Gestion des utilisateurs',
+      'EC-ADM-02': 'Référentiels durables',
+      'EC-ADM-03': 'Paramètres système',
+      'EC-ADM-04': 'Journal d’audit',
+      'EC-GES-01': 'Initialisation année/semestre',
+      'EC-GES-02': 'Préparation des plans d’études',
+      'EC-GES-03': 'Tableau de préparation (contraintes)',
+      'EC-GES-04': 'Lancement et suivi des générations',
+      'EC-GES-05': 'Comparaison de scénarios',
+      'EC-GES-06': 'Grille EDT drag&drop',
+      'EC-GES-07': 'Simulation et résolution de conflits',
+      'EC-GES-08': 'Soumission pour validation Département',
+      'EC-GES-09': 'Publication de la version',
+      'EC-GES-10': 'Archivage d’une version',
+      'EC-GES-11': 'Exports (XLSX, PDF, .ics)',
+      'EC-GES-12': 'Gestion des verrous de séance',
+      'EC-RDEP-01': 'Répartition pédagogique',
+      'EC-RDEP-02': 'Suivi des charges horaires',
+      'EC-RDEP-03': 'Validation de son périmètre',
+      'EC-RDEP-04': 'Revalidation ciblée',
+      'EC-RDEP-05': 'Consultation des départements',
+      'EC-DIR-01': 'Consultation du scénario final',
+      'EC-DIR-02': 'Validation ou rejet de la version finale',
+      'EC-DIR-03': 'Rejet avec motif',
+      'EC-DIR-04': 'Archivage sans publication',
+      'EC-DIR-05': 'Export officiel des versions publiées',
+    },
   },
   // Focus / clavier
   focus: {
@@ -857,6 +889,7 @@ export const DICTIONNAIRE_FR = {
   },
 } as const;
 
+export type CodeEcran = keyof typeof DICTIONNAIRE_FR.navigation.ecrans;
 export type CleDictionnaire = keyof typeof DICTIONNAIRE_FR;
 
 export function traduction(cle: CleDictionnaire): (typeof DICTIONNAIRE_FR)[CleDictionnaire] {

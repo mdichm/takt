@@ -287,6 +287,19 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
     cleanup();
   });
 
+  it('EC-RDEP-03 expose une hiérarchie de titres continue', async () => {
+    vi.mocked(repartitionApi.listerStatutsValidation).mockResolvedValue([
+      { departementId: 'd-test', etat: 'VALIDE', revision: 1 },
+    ]);
+    renderWithQuery(<EC_RDEP_03 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+    const niveaux = screen
+      .getAllByRole('heading')
+      .map((titre) => Number(titre.getAttribute('aria-level') ?? titre.tagName.substring(1)));
+    expect(niveaux).toEqual([1, 2, 2, 3]);
+    cleanup();
+  });
+
   it('EC-RDEP-03 : bouton Valider désactivé si département non validé', async () => {
     vi.mocked(repartitionApi.listerStatutsValidation).mockResolvedValue([
       { departementId: 'd-test', etat: 'EN_COURS', revision: 1 },
@@ -319,6 +332,19 @@ describe('pages EC-RDEP-03 / EC-RDEP-04 / EC-RDEP-05 (réelles, lot L09-12)', ()
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    cleanup();
+  });
+
+  it('EC-RDEP-04 expose une hiérarchie de titres continue', async () => {
+    vi.mocked(repartitionApi.listerStatutsValidation).mockResolvedValue([
+      { departementId: 'd-test', etat: 'REVALIDATION_REQUISE', revision: 1, motif: 'Rejet pédagogique' },
+    ]);
+    renderWithQuery(<EC_RDEP_04 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+    const niveaux = screen
+      .getAllByRole('heading')
+      .map((titre) => Number(titre.getAttribute('aria-level') ?? titre.tagName.substring(1)));
+    expect(niveaux).toEqual([1, 2, 2]);
     cleanup();
   });
 
@@ -423,6 +449,13 @@ describe('page EC-COM-03 (réelle, lot L09-03)', () => {
     expect(screen.getByText(/Profil utilisateur/i)).toBeInTheDocument();
     cleanup();
   });
+
+  it('EC-COM-03 ne rend pas de landmark main imbriqué', async () => {
+    renderWithQuery(<EC_COM_03 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+    expect(screen.queryAllByRole('main')).toHaveLength(0);
+    cleanup();
+  });
 });
 
 /** EC-GES-01 est une page réelle (lot L13-01) qui intègre le formulaire d'initialisation et l'assistant d'import. */
@@ -444,6 +477,14 @@ describe('page EC-GES-01 (réelle, lot L13-01)', () => {
   it('EC-GES-01 rend lassistant dimport (section import du wireframe)', async () => {
     renderWithQuery(<EC_GES_01 />);
     expect(screen.getByText(/Import CSV des référentiels/i)).toBeInTheDocument();
+    cleanup();
+  });
+
+  it('EC-GES-01 ne rend ni code technique ni landmark main imbriqué', async () => {
+    renderWithQuery(<EC_GES_01 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+    expect(screen.queryByText('EC-GES-01')).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('main')).toHaveLength(0);
     cleanup();
   });
 });
@@ -565,6 +606,14 @@ describe('page EC-GES-02 (réelle, lot L09-06)', () => {
     expect(screen.getAllByText(/Plan d.études/i).length).toBeGreaterThan(0);
     cleanup();
   });
+
+  it('EC-GES-02 ne rend ni code technique ni landmark main imbriqué', async () => {
+    renderWithQuery(<EC_GES_02 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+    expect(screen.queryByText('EC-GES-02')).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('main')).toHaveLength(0);
+    cleanup();
+  });
 });
 
 /** EC-GES-03 est une page réelle (lot L09-06) qui délègue à ContraintesPage. */
@@ -590,6 +639,14 @@ describe('page EC-GES-03 (réelle, lot L09-06)', () => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
     expect(screen.getAllByText(/Contraintes/i).length).toBeGreaterThan(0);
+    cleanup();
+  });
+
+  it('EC-GES-03 ne rend ni code technique ni landmark main imbriqué', async () => {
+    renderWithQuery(<EC_GES_03 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+    expect(screen.queryByText('EC-GES-03')).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('main')).toHaveLength(0);
     cleanup();
   });
 });
@@ -746,6 +803,16 @@ describe('pages EC-DIR-01 à EC-DIR-05 (réelles, lot L09-13)', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(),
     );
+    cleanup();
+  });
+
+  it('EC-DIR-04 expose une hiérarchie de titres continue', async () => {
+    renderWithQuery(<EC_DIR_04 />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument());
+    const niveaux = screen
+      .getAllByRole('heading')
+      .map((titre) => Number(titre.getAttribute('aria-level') ?? titre.tagName.substring(1)));
+    expect(niveaux).toEqual([1, 2, 2]);
     cleanup();
   });
 
