@@ -116,6 +116,21 @@ if 'max-age=31536000' not in nginx:
 if 'includeSubDomains' in nginx or 'preload' in nginx:
     raise SystemExit("HSTS ne doit pas includer les sous-domaines ni preload sans validation")
 
+csp_match = re.search(r'Content-Security-Policy\s+"([^"]+)"', nginx)
+if not csp_match:
+    raise SystemExit("La Content-Security-Policy de démonstration est absente")
+directives_csp = {}
+for directive in csp_match.group(1).split(";"):
+    elements = directive.strip().split()
+    if elements:
+        directives_csp[elements[0]] = elements[1:]
+script_src = directives_csp.get("script-src", [])
+if script_src != ["'self'"]:
+    raise SystemExit(f"script-src doit être limité à 'self' : {script_src}")
+style_src = directives_csp.get("style-src", [])
+if style_src != ["'self'", "'unsafe-inline'"]:
+    raise SystemExit(f"style-src doit conserver 'self' et 'unsafe-inline' temporairement : {style_src}")
+
 workflow = workflow_path.read_text(encoding="utf-8")
 for attendu in (
     "branches: ['develop']",

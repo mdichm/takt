@@ -105,11 +105,11 @@ pnpm --filter @takt/frontend test:e2e -- accessibilite.spec.ts
 
 **Fichiers :** `apps/backend/src/bootstrap.ts`, tests backend, `deploy/takt-demo/nginx.frontend.conf`, `scripts/test-demo-deploy.sh`.
 
-- [ ] Écrire un test rouge prouvant que Swagger n’est pas monté en production et reste disponible en test.
-- [ ] Monter Swagger seulement hors production, sans nouvelle dépendance ni nouvelle variable obligatoire.
-- [ ] Écrire une assertion rouge exigeant `script-src 'self'` et l’absence de `unsafe-eval`/`unsafe-inline` dans `script-src`.
-- [ ] Durcir `script-src`; conserver temporairement `style-src 'self' 'unsafe-inline'` car les styles inline React sont encore utilisés.
-- [ ] Vérifier le contrat OpenAPI généré.
+- [x] Écrire un test rouge prouvant que Swagger n’est pas monté en production et reste disponible en test.
+- [x] Monter Swagger seulement hors production, sans nouvelle dépendance ni nouvelle variable obligatoire.
+- [x] Écrire une assertion rouge exigeant `script-src 'self'` et l’absence de `unsafe-eval`/`unsafe-inline` dans `script-src`.
+- [x] Durcir `script-src`; conserver temporairement `style-src 'self' 'unsafe-inline'` car les styles inline React sont encore utilisés.
+- [x] Vérifier le contrat OpenAPI généré.
 
 **Vérification :**
 

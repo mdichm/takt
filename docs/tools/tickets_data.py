@@ -1299,7 +1299,7 @@ TICKETS: List[Ticket] = [
         lot="L17",
         titre="Restreindre Swagger en production et durcir la.Content Security Policy de la démonstration",
         sp=5,
-        status="À faire",
+        status="Terminé",
         deps=['TAKT-L17-02'],
         exigences=[
             'GG-03', 'GG-04', 'GG-06', 'GG-13', 'GG-15',
