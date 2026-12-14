@@ -221,6 +221,7 @@
       "id": "TAKT-L03-03",
       "status": "Terminé",
       "commits": [
+        "408c6fcf199eef3655423ba2cf1d8ecccea28601",
         "efc3eb83cc82fe9c00c0868e5be4cb346def5fac",
         "0c550c3fcf06d8e1dc463436bff8874ad370e64a",
         "1d11bb2db434a1cf7655a4c4a47b69b8529c07a7"
