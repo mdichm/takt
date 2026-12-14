@@ -67,15 +67,15 @@ describe('contrats d’authentification', () => {
     expect(zRefreshTokenClaims.safeParse({ ...claims, typ: 'access' }).success).toBe(false);
   });
 
-  it('exige un jeton de rafraîchissement non vide', () => {
-    expect(zRefresh.safeParse({ refreshToken: 'jeton' }).success).toBe(true);
-    expect(zRefresh.safeParse({ refreshToken: '' }).success).toBe(false);
+  it('refuse un refresh token dans le contrat JSON historique', () => {
+    expect(zRefresh.safeParse({ refreshToken: 'jeton' }).success).toBe(false);
   });
 
   it('accepte le renouvellement par cookie sans corps explicite', () => {
     expect(zRefreshCookie.safeParse({}).success).toBe(true);
-    expect(zRefreshCookie.safeParse({ refreshToken: undefined }).success).toBe(true);
-    expect(zRefreshCookie.safeParse({ refreshToken: 'jeton' }).success).toBe(true);
-    expect(zRefreshCookie.safeParse({ refreshToken: '' }).success).toBe(false);
+  });
+
+  it('refuse un refresh token dans le corps JSON', () => {
+    expect(zRefreshCookie.safeParse({ refreshToken: 'jeton' }).success).toBe(false);
   });
 });

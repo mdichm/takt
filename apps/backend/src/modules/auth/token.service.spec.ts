@@ -18,6 +18,7 @@ describe('TokenService', () => {
   let dossier: string;
   let config: AuthConfig;
   let service: TokenService;
+  let store: InMemoryRevokedRefreshTokenStore;
 
   beforeEach(() => {
     dossier = mkdtempSync(join(tmpdir(), 'takt-jwt-'));
@@ -50,8 +51,24 @@ describe('TokenService', () => {
       JWT_ACCESS_TTL: '15m',
       JWT_REFRESH_TTL: '7d',
     });
-    service = new TokenService(config, new InMemoryRevokedRefreshTokenStore());
+    store = new InMemoryRevokedRefreshTokenStore();
+    service = new TokenService(config, store);
   });
+
+  /**
+   * Simule la connexion : le refresh token émis est enregistré comme session
+   * active de sa famille avant toute rotation.
+   */
+  async function emettreRefreshActif(utilisateurId = UTILISATEUR_ID) {
+    const refresh = service.signRefreshToken(utilisateurId);
+    await store.creerSession(
+      refresh.claims.jti,
+      refresh.claims.familyId,
+      utilisateurId,
+      new Date(refresh.claims.exp * 1000),
+    );
+    return refresh;
+  }
 
   afterEach(() => {
     rmSync(dossier, { recursive: true, force: true });
@@ -131,7 +148,7 @@ describe('TokenService', () => {
   });
 
   it('refuse un refresh token déjà consommé et révoque sa famille', async () => {
-    const refresh = service.signRefreshToken(UTILISATEUR_ID);
+    const refresh = await emettreRefreshActif();
 
     const rotation = await service.rotateRefreshToken(refresh.token);
     expect(rotation.claims.familyId).toBe(refresh.claims.familyId);
@@ -139,8 +156,33 @@ describe('TokenService', () => {
     await expect(service.rotateRefreshToken(refresh.token)).rejects.toThrow(
       'Refresh token déjà utilisé',
     );
-    await expect(service.verifyRefreshToken(rotation.token)).rejects.toThrow(
-      'Refresh token révoqué',
+    await expect(service.rotateRefreshToken(rotation.token)).rejects.toThrow(
+      'Refresh token déjà utilisé',
+    );
+  });
+
+  it('refuse un refresh token inconnu (jamais émis par la connexion)', async () => {
+    const refresh = service.signRefreshToken(UTILISATEUR_ID);
+
+    await expect(service.rotateRefreshToken(refresh.token)).rejects.toThrow(
+      'Refresh token déjà utilisé',
+    );
+  });
+
+  it('détecte le rejeu séquentiel du jeton successeur', async () => {
+    const refresh = await emettreRefreshActif();
+
+    const rotation = await service.rotateRefreshToken(refresh.token);
+    // Le successeur est enregistré : il est utilisable une fois.
+    const secondeRotation = await service.rotateRefreshToken(rotation.token);
+    expect(secondeRotation.claims.familyId).toBe(refresh.claims.familyId);
+
+    // Rejeu du même successeur : détecté, famille révoquée.
+    await expect(service.rotateRefreshToken(rotation.token)).rejects.toThrow(
+      'Refresh token déjà utilisé',
+    );
+    await expect(service.rotateRefreshToken(secondeRotation.token)).rejects.toThrow(
+      'Refresh token déjà utilisé',
     );
   });
 

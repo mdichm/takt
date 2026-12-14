@@ -31,13 +31,18 @@ describe('Document OpenAPI de l’application', () => {
     await application?.close();
   });
 
-  it('expose le schéma de sécurité bearerAuth', () => {
+  it('expose les schémas de sécurité bearerAuth et cookie refresh', () => {
     const document = construireDocumentOpenApi(application);
 
     expect(document.components?.securitySchemes?.bearerAuth).toMatchObject({
       type: 'http',
       scheme: 'bearer',
       bearerFormat: 'JWT',
+    });
+    expect(document.components?.securitySchemes?.refreshToken).toMatchObject({
+      type: 'apiKey',
+      in: 'cookie',
+      name: 'refreshToken',
     });
   });
 

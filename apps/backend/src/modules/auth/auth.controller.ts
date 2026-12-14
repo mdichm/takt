@@ -12,7 +12,7 @@ import {
   HttpStatus,
   UnauthorizedException,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiCookieAuth } from '@nestjs/swagger';
 import { zLogin, zRefreshCookie, LoginInput, RefreshCookieInput } from '@takt/contracts';
 import { ZodValidation } from '../common/pipes/zod-validation.decorator';
 import { AuthService } from './auth.service';
@@ -106,17 +106,22 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth(COOKIE_REFRESH_TOKEN)
   @ZodValidation({ body: zRefreshCookie })
-  @ApiOperation({ summary: 'Rafraîchit les jetons (rotation du refresh)' })
+  @ApiOperation({
+    summary: 'Rafraîchit les jetons (rotation du refresh)',
+    description:
+      'Le refresh token est lu uniquement dans le cookie HttpOnly `refreshToken`; le corps JSON est vide.',
+  })
   @ApiResponse({ status: 200, description: 'Jeton rafraîchi' })
   @ApiResponse({ status: 401, description: 'Refresh token invalide ou révoqué' })
   async refresh(
-    @Body() corps: RefreshCookieInput,
+    @Body() _corps: RefreshCookieInput,
     @Req() req: ExpressRequestHolder,
     @Res({ passthrough: true }) res: ExpressResponseHolder,
   ) {
     // any-justify: idem.
-    const refreshToken = extraireRefreshToken(req) ?? corps.refreshToken;
+    const refreshToken = extraireRefreshToken(req);
     if (!refreshToken) {
       throw new UnauthorizedException({ code: 'UNAUTHORIZED' });
     }
@@ -142,17 +147,22 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth(COOKIE_REFRESH_TOKEN)
   @ZodValidation({ body: zRefreshCookie })
-  @ApiOperation({ summary: 'Déconnexion (révoque la famille de rafraîchissement)' })
+  @ApiOperation({
+    summary: 'Déconnexion (révoque la famille de rafraîchissement)',
+    description:
+      'Le refresh token est lu uniquement dans le cookie HttpOnly `refreshToken`; le corps JSON est vide.',
+  })
   @ApiResponse({ status: 200, description: 'Déconnecté' })
   @ApiResponse({ status: 401, description: 'Refresh token invalide' })
   async logout(
-    @Body() corps: RefreshCookieInput,
+    @Body() _corps: RefreshCookieInput,
     @Req() req: ExpressRequestHolder,
     @Res({ passthrough: true }) res: ExpressResponseHolder,
   ) {
     // any-justify: idem.
-    const refreshToken = extraireRefreshToken(req) ?? corps.refreshToken;
+    const refreshToken = extraireRefreshToken(req);
     if (!refreshToken) {
       throw new UnauthorizedException({ code: 'UNAUTHORIZED' });
     }

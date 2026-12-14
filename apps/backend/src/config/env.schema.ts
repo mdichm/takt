@@ -40,6 +40,9 @@ export const EnvSchema = z.object({
   // -- CORS (origines autorisées, séparées par des virgules) ----------------
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:8080'),
 
+  // -- Proxies (chaîne explicite, 0 = aucun proxy de confiance) --------------
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
+
   // -- Fichiers --------------------------------------------------------------
   DERIVED_DIR: z.string().min(1).default('/tmp/derived'),
   SCENARIOS_DIR: z.string().min(1).default('/tmp/scenarios'),

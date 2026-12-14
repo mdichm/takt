@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { Injectable } from '@nestjs/common';
-import { createSign, randomUUID } from 'node:crypto';
+import { createHmac, createSign, randomUUID } from 'node:crypto';
 import { zAccessTokenClaims, zRefreshTokenClaims } from '@takt/contracts';
 import { AuthConfig, lireClePem } from '../../config/auth.config';
 import { ErreurJwt, JwtStrategy } from './jwt-strategy';
@@ -78,24 +78,21 @@ export class TokenService {
     return this.strategy.verifyAccessToken(token);
   }
 
-  /** Vérifie un refresh token et l'état de sa famille. */
-  async verifyRefreshToken(token: string): Promise<ReturnType<typeof zRefreshTokenClaims.parse>> {
-    const claims = this.strategy.verifyRefreshToken(token);
-    if (await this.revokedStore.isRevoked(claims.jti, claims.familyId)) {
-      throw new ErreurJwt('Refresh token révoqué');
-    }
-    return claims;
+  /** Vérifie cryptographiquement un refresh token. */
+  verifyRefreshToken(token: string): ReturnType<typeof zRefreshTokenClaims.parse> {
+    return this.strategy.verifyRefreshToken(token);
   }
 
-  /** Consomme un refresh token et en émet un nouveau de même famille. */
+  /**
+   * Consomme atomiquement un refresh token et en émet un nouveau de même famille.
+   *
+   * La transaction de persistance est déclenchée par le store : le successeur
+   * n'est créé que si l'ancien jti a été consommé par cette transaction.
+   */
   async rotateRefreshToken(
     token: string,
   ): Promise<JetonSigne<ReturnType<typeof zRefreshTokenClaims.parse>>> {
     const claims = this.strategy.verifyRefreshToken(token);
-    if (!(await this.revokedStore.consume(claims.jti, claims.familyId))) {
-      await this.revokedStore.revokeFamily(claims.familyId);
-      throw new ErreurJwt('Refresh token déjà utilisé');
-    }
     const maintenant = Math.floor(Date.now() / 1000);
     const nouveau = zRefreshTokenClaims.parse({
       ...claims,
@@ -104,7 +101,24 @@ export class TokenService {
       nbf: maintenant,
       exp: maintenant + this.config.refreshTtlSeconds,
     });
+    const rotationReussie = await this.revokedStore.rotationner(
+      claims.jti,
+      nouveau.jti,
+      claims.familyId,
+      claims.sub,
+      new Date(nouveau.exp * 1000),
+    );
+    if (!rotationReussie) {
+      throw new ErreurJwt('Refresh token déjà utilisé');
+    }
     return { token: this.signer(nouveau), claims: nouveau };
+  }
+
+  /** Hache une valeur de rate limiting avec la clé privée active (HMAC-SHA256). */
+  hacherPourRateLimit(valeur: string): string {
+    return createHmac('sha256', lireClePem(this.config, this.config.activeKeyId, 'private'))
+      .update(valeur)
+      .digest('hex');
   }
 
   /** Signe une charge utile JWT avec la clé privée active. */

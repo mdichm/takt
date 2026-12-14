@@ -312,16 +312,27 @@ export class UsersService {
       }
     }
 
-    const miseAJour = await this.prisma.utilisateur.update({
-      where: { id },
-      data: {
-        ...(donnees.nom !== undefined ? { nom: donnees.nom } : {}),
-        ...(donnees.prenom !== undefined ? { prenom: donnees.prenom } : {}),
-        ...(donnees.roleId !== undefined ? { roleId: donnees.roleId } : {}),
-        ...(donnees.departementId !== undefined ? { departementId: donnees.departementId } : {}),
-        ...(donnees.estActif !== undefined ? { estActif: donnees.estActif } : {}),
-      },
-      include: { role: { select: { code: true } }, departement: true },
+    const miseAJour = await this.prisma.$transaction(async (tx) => {
+      const utilisateurMisAJour = await tx.utilisateur.update({
+        where: { id },
+        data: {
+          ...(donnees.nom !== undefined ? { nom: donnees.nom } : {}),
+          ...(donnees.prenom !== undefined ? { prenom: donnees.prenom } : {}),
+          ...(donnees.roleId !== undefined ? { roleId: donnees.roleId } : {}),
+          ...(donnees.departementId !== undefined
+            ? { departementId: donnees.departementId }
+            : {}),
+          ...(donnees.estActif !== undefined ? { estActif: donnees.estActif } : {}),
+        },
+        include: { role: { select: { code: true } }, departement: true },
+      });
+      if (donnees.estActif === false) {
+        await tx.sessionRefresh.updateMany({
+          where: { utilisateurId: id },
+          data: { estRevoque: true },
+        });
+      }
+      return utilisateurMisAJour;
     });
 
     await this.auditService.record({
@@ -391,10 +402,19 @@ export class UsersService {
       }
     }
 
-    const desactive = await this.prisma.utilisateur.update({
-      where: { id },
-      data: { estActif: false },
-      include: { role: { select: { code: true } }, departement: true },
+    // La désactivation est atomique avec la révocation des sessions : aucune
+    // fenêtre ne permet à un refresh token déjà émis de renouveler l'accès.
+    const desactive = await this.prisma.$transaction(async (tx) => {
+      const utilisateurDesactive = await tx.utilisateur.update({
+        where: { id },
+        data: { estActif: false },
+        include: { role: { select: { code: true } }, departement: true },
+      });
+      await tx.sessionRefresh.updateMany({
+        where: { utilisateurId: id },
+        data: { estRevoque: true },
+      });
+      return utilisateurDesactive;
     });
 
     await this.auditService.record({
@@ -692,16 +712,17 @@ export class UsersService {
       );
     }
     const hash = await this.passwordService.hash(nouveauMotDePasse);
-    await this.prisma.utilisateur.update({
-      where: { id: utilisateurId },
-      data: { motDePasseHash: hash },
-    });
-
-    // Révoque toutes les sessions de rafraîchissement de l'utilisateur
-    // (tous les appareils) après un changement de mot de passe.
-    await this.prisma.sessionRefresh.updateMany({
-      where: { utilisateurId },
-      data: { estRevoque: true },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.utilisateur.update({
+        where: { id: utilisateurId },
+        data: { motDePasseHash: hash },
+      });
+      // Révoque toutes les sessions de rafraîchissement (tous les appareils)
+      // atomiquement avec le changement de mot de passe.
+      await tx.sessionRefresh.updateMany({
+        where: { utilisateurId },
+        data: { estRevoque: true },
+      });
     });
 
     await this.auditService.record({

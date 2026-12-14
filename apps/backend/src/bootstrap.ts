@@ -50,6 +50,12 @@ export async function createApplication(): Promise<INestApplication> {
     methods: METHODES_CORS,
   });
 
+  // Nombre de proxies de confiance explicitement configuré. Une valeur nulle
+  // interdit d'utiliser X-Forwarded-For comme adresse client.
+  const trustProxyHops = Number(config.get<string | number>('TRUST_PROXY_HOPS') ?? 0);
+  const instanceExpress = app.getHttpAdapter().getInstance() as { set: (nom: string, valeur: number) => void };
+  instanceExpress.set('trust proxy', trustProxyHops);
+
   // Préfixe global de l'API ; `/health` reste un endpoint opérationnel.
   app.setGlobalPrefix(config.get<string>('API_PREFIX') ?? 'api/v1', {
     exclude: ['health', 'metrics'],
