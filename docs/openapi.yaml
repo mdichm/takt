@@ -591,11 +591,8 @@ components:
           type: string
       type: object
     RefreshRequest:
-      properties:
-        refreshToken:
-          type: string
-      required:
-        - refreshToken
+      description: Corps vide ; le refresh token est transporté uniquement par le cookie HttpOnly refreshToken.
+      properties: {}
       type: object
     Role:
       properties:
@@ -833,12 +830,8 @@ components:
         accessToken:
           description: JWT d'accès (durée 15 min)
           type: string
-        refreshToken:
-          description: JWT de refresh rotatif (durée 7 j)
-          type: string
       required:
         - accessToken
-        - refreshToken
       type: object
     TransitionRequest:
       properties:
@@ -1025,6 +1018,11 @@ components:
       bearerFormat: JWT
       scheme: bearer
       type: http
+    refreshToken:
+      description: Refresh token rotatif transporté uniquement par le cookie HttpOnly.
+      in: cookie
+      name: refreshToken
+      type: apiKey
 info:
   contact: {}
   description: API de planification et gestion des emplois du temps pédagogiques
@@ -1216,6 +1214,7 @@ paths:
         - auth
   /api/v1/auth/logout:
     post:
+      description: Le refresh token est lu uniquement dans le cookie HttpOnly `refreshToken`; le corps JSON est vide.
       operationId: AuthController_logout
       parameters: []
       responses:
@@ -1224,12 +1223,13 @@ paths:
         '401':
           description: Refresh token invalide
       security:
-        - bearerAuth: []
+        - refreshToken: []
       summary: Déconnexion (révoque la famille de rafraîchissement)
       tags:
         - auth
   /api/v1/auth/refresh:
     post:
+      description: Le refresh token est lu uniquement dans le cookie HttpOnly `refreshToken`; le corps JSON est vide.
       operationId: AuthController_refresh
       parameters: []
       responses:
@@ -1238,7 +1238,7 @@ paths:
         '401':
           description: Refresh token invalide ou révoqué
       security:
-        - bearerAuth: []
+        - refreshToken: []
       summary: Rafraîchit les jetons (rotation du refresh)
       tags:
         - auth
@@ -4504,7 +4504,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RefreshRequest'
-        required: true
+        required: false
       responses:
         '200':
           content:
@@ -4519,7 +4519,7 @@ paths:
                 $ref: '#/components/schemas/ErreurRFC9457'
           description: Non authentifié
       security:
-        - bearerAuth: []
+        - refreshToken: []
       summary: Déconnexion
       tags:
         - Auth
@@ -4532,7 +4532,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RefreshRequest'
-        required: true
+        required: false
       responses:
         '200':
           content:
@@ -4557,7 +4557,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurRFC9457'
           description: Refresh token invalide ou expiré
-      security: []
+      security:
+        - refreshToken: []
       summary: Renouvellement du token d'accès
       tags:
         - Auth

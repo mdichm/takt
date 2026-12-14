@@ -6,7 +6,6 @@ import {
   zEnvelope,
   zLogin,
   zPaginationMeta,
-  zRefresh,
   type CodeErreurApi,
   type MetaApi,
 } from '@takt/contracts';
@@ -54,7 +53,7 @@ export function zReponseListe(items: ZodTypeAny) {
 }
 
 /** Réexport des schémas partagés pour usage dans les stores et composants. */
-export { zLogin, zRefresh, zPaginationMeta };
+export { zLogin, zPaginationMeta };
 
 export type ReponseLogin = z.infer<typeof zReponseLogin>;
 /**

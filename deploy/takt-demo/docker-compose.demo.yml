@@ -52,6 +52,7 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-takt-api}
       JWT_ACCESS_TTL: 15m
       JWT_REFRESH_TTL: 7d
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-2}
       CORS_ORIGINS: https://takt.mdichm.opik.net
       SMTP_HOST: mock-smtp
       SMTP_PORT: '1025'

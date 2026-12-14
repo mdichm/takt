@@ -608,7 +608,24 @@ model SessionRefresh {
 }
 
 // ----------------------------------------------------------------------------
-// 17. TypeEnseignement — Type d'enseignement (CM, TD, TP, PROJET)
+// 17. AuthRateLimitBucket — Compteur de limitation partagé entre instances
+// ----------------------------------------------------------------------------
+model AuthRateLimitBucket {
+  id            String   @id @default(uuid()) @db.Uuid
+  cle           String   @unique // HMAC de la catégorie et de la valeur
+  categorie     String   // IP ou UTILISATEUR
+  compteur      Int      @default(0)
+  fenetreDebut  DateTime
+  expireLe      DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([expireLe])
+  @@index([categorie, fenetreDebut])
+}
+
+// ----------------------------------------------------------------------------
+// 18. TypeEnseignement — Type d'enseignement (CM, TD, TP, PROJET)
 // ----------------------------------------------------------------------------
 model TypeEnseignement {
   id          String   @id @default(uuid()) @db.Uuid

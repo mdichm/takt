@@ -82,6 +82,23 @@ describe('validateEnv', () => {
     expect(config.JWT_AUDIENCE).toBe('takt-api');
   });
 
+  it('ne fait confiance à aucun proxy par défaut', () => {
+    expect(validateEnv(ENV_VALIDE).TRUST_PROXY_HOPS).toBe(0);
+  });
+
+  it('accepte un nombre explicite de proxies de confiance', () => {
+    expect(validateEnv({ ...ENV_VALIDE, TRUST_PROXY_HOPS: '2' }).TRUST_PROXY_HOPS).toBe(2);
+  });
+
+  it('refuse un nombre négatif ou invalide de proxies de confiance', () => {
+    expect(() => validateEnv({ ...ENV_VALIDE, TRUST_PROXY_HOPS: '-1' })).toThrowError(
+      /TRUST_PROXY_HOPS/,
+    );
+    expect(() => validateEnv({ ...ENV_VALIDE, TRUST_PROXY_HOPS: 'beaucoup' })).toThrowError(
+      /TRUST_PROXY_HOPS/,
+    );
+  });
+
   it('refuse un identifiant de clé JWT vide', () => {
     expect(() => validateEnv({ ...ENV_VALIDE, JWT_ACTIVE_KEY_ID: '' })).toThrowError(
       /JWT_ACTIVE_KEY_ID/,

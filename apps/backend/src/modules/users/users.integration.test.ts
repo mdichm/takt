@@ -118,6 +118,57 @@ describe('UsersService - profil (integration, TAKT-L09-03)', () => {
     });
   });
 
+  describe('désactivation', () => {
+    it('révoque atomiquement les sessions de rafraîchissement', async () => {
+      const roleAdmin = await prisma.role.create({
+        data: { code: 'admin', libelle: 'Administration' },
+      });
+      const admin = await prisma.utilisateur.create({
+        data: {
+          email: 'admin@academie.test',
+          nom: 'ADMIN',
+          prenom: 'Test',
+          roleId: roleAdmin.id,
+          motDePasseHash: 'hash-fictif',
+          estActif: true,
+        },
+      });
+      await prisma.sessionRefresh.create({
+        data: {
+          jti: '33333333-3333-4333-8333-333333333333',
+          familyId: '44444444-4444-4444-8444-444444444444',
+          utilisateurId,
+          estRevoque: false,
+          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        },
+      });
+
+      await service.disableUser(utilisateurId, admin.id);
+      const utilisateurDesactive = await prisma.utilisateur.findUnique({
+        where: { id: utilisateurId },
+        select: { estActif: true },
+      });
+      expect(utilisateurDesactive?.estActif).toBe(false);
+
+      const session = await prisma.sessionRefresh.findUnique({
+        where: { jti: '33333333-3333-4333-8333-333333333333' },
+      });
+      expect(session?.estRevoque).toBe(true);
+
+      await prisma.utilisateur.update({
+        where: { id: utilisateurId },
+        data: { estActif: true },
+      });
+      await prisma.sessionRefresh.deleteMany({
+        where: { utilisateurId },
+      });
+      await prisma.utilisateur.deleteMany({ where: { id: admin.id } });
+      await prisma.utilisateur.deleteMany({ where: { email: 'autre@academie.test' } });
+      await prisma.role.deleteMany({ where: { id: roleAdmin.id } });
+      await prisma.role.deleteMany({ where: { code: 'dir' } });
+    });
+  });
+
   describe('changePassword', () => {
     it('refuse un mot de passe actuel incorrect (400)', async () => {
       await expect(

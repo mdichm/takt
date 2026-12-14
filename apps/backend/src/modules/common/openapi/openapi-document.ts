@@ -55,7 +55,7 @@ const CODE_METIER_PAR_STATUT: Readonly<Record<(typeof CODE_ERREURS_DOCUMENTES)[n
 };
 
 /** Opérations publiques au sens de TE-API-01. */
-const OPERATIONS_PUBLIES = new Set(['post /auth/login', 'post /auth/refresh', 'get /health']);
+const OPERATIONS_PUBLIES = new Set(['post /auth/login', 'get /health']);
 
 type ObjetOperation = {
   security?: Array<Record<string, string[]>>;
@@ -81,7 +81,18 @@ function appliquerSecuriteOperations(paths: OpenAPIObject['paths']): OpenAPIObje
             return [methode, operation];
           }
           const publique = OPERATIONS_PUBLIES.has(`${methode} ${chemin}`);
-          return [methode, { ...operation, security: publique ? [] : [{ bearerAuth: [] }] }];
+          const cookieOnly =
+            methode === 'post' &&
+            ['/auth/refresh', '/api/v1/auth/refresh', '/auth/logout', '/api/v1/auth/logout'].includes(
+              chemin,
+            );
+          return [
+            methode,
+            {
+              ...operation,
+              security: publique ? [] : cookieOnly ? [{ refreshToken: [] }] : [{ bearerAuth: [] }],
+            },
+          ];
         }),
       );
 
@@ -212,6 +223,12 @@ export function validerDocumentOpenApi(document: OpenAPIObject): OpenAPIObject {
           type: 'http',
           scheme: 'bearer',
           bearerFormat: 'JWT',
+        },
+        refreshToken: {
+          type: 'apiKey',
+          in: 'cookie',
+          name: 'refreshToken',
+          description: 'Refresh token rotatif transporté uniquement par le cookie HttpOnly.',
         },
       },
       schemas,

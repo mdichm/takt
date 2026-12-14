@@ -58,6 +58,10 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
       .compile();
     application = moduleRef.createNestApplication();
     application.setGlobalPrefix('api/v1');
+    const instanceExpress = application.getHttpAdapter().getInstance() as {
+      set: (nom: string, valeur: number) => void;
+    };
+    instanceExpress.set('trust proxy', 1);
     await application.init();
 
     prisma = creerPrismaClient(process.env.DATABASE_URL!);
@@ -120,9 +124,18 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
     return undefined;
   }
 
+  async function extractRefreshClaims(refreshToken: string): Promise<{ familyId: string }> {
+    const charge = JSON.parse(
+      Buffer.from(refreshToken.split('.')[1] ?? '', 'base64url').toString('utf8'),
+    ) as { familyId?: string };
+    expect(charge.familyId).toBeTypeOf('string');
+    return { familyId: charge.familyId! };
+  }
+
   async function obtenirRefreshToken(): Promise<string> {
     const reponse = await agent
       .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', '192.0.2.10')
       .send({ email: emailGestionnaire, motDePasse: MOT_DE_PASSE })
       .expect(200);
     const token = extraireRefreshToken(reponse);
@@ -133,6 +146,7 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
   it('connecte un utilisateur, émet access + refresh dans un cookie HttpOnly (pas de refreshToken dans le corps)', async () => {
     const reponse = await agent
       .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', '192.0.2.11')
       .send({ email: emailGestionnaire, motDePasse: MOT_DE_PASSE })
       .expect(200);
 
@@ -155,6 +169,7 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
   it('rejette des identifiants invalides (401, sans distinction de cause)', async () => {
     const reponse = await agent
       .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', '192.0.2.13')
       .send({ email: 'inconnu@takt.test', motDePasse: MOT_DE_PASSE })
       .expect(401);
 
@@ -179,23 +194,45 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
 
     const reponse = await agent
       .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', '192.0.2.12')
       .send({ email: emailInactif, motDePasse: MOT_DE_PASSE })
       .expect(401);
 
     expect(reponse.body.error.code).toBe('UNAUTHORIZED');
   });
 
-  it('applique le rate limiting (429 au-delà de 5 échecs sur 15 min)', async () => {
+  it('applique le rate limiting par utilisateur après 5 échecs sur 15 min', async () => {
     const emailRate = `rate-${Date.now()}@takt.test`;
+    const ipRate = `198.51.100.${Math.floor(Math.random() * 200) + 1}`;
     for (let i = 0; i < 5; i++) {
       await agent
         .post('/api/v1/auth/login')
+        .set('X-Forwarded-For', ipRate)
         .send({ email: emailRate, motDePasse: 'faux' })
         .expect(401);
     }
     const reponse = await agent
       .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', ipRate)
       .send({ email: emailRate, motDePasse: 'faux' })
+      .expect(429);
+
+    expect(reponse.body.error.code).toBe('RATE_LIMITED');
+  });
+
+  it('applique le rate limiting par IP après 10 échecs sur 15 min', async () => {
+    const ipRate = '203.0.113.42';
+    for (let i = 0; i < 10; i++) {
+      await agent
+        .post('/api/v1/auth/login')
+        .set('X-Forwarded-For', ipRate)
+        .send({ email: `rate-ip-${Date.now()}-${i}@takt.test`, motDePasse: 'faux' })
+        .expect(401);
+    }
+    const reponse = await agent
+      .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', ipRate)
+      .send({ email: `rate-ip-${Date.now()}-final@takt.test`, motDePasse: 'faux' })
       .expect(429);
 
     expect(reponse.body.error.code).toBe('RATE_LIMITED');
@@ -203,7 +240,11 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
   it('rafraîchit les jetons (rotation du refresh) : nouveau accessToken, nouveau cookie, pas de refreshToken dans le corps', async () => {
     const refreshToken = await obtenirRefreshToken();
 
-    const reponse = await agent.post('/api/v1/auth/refresh').send({ refreshToken }).expect(200);
+    const reponse = await agent
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', `refreshToken=${refreshToken}`)
+      .send({})
+      .expect(200);
 
     expect(reponse.body.error).toBeNull();
     expect(reponse.body.data.accessToken).toBeTypeOf('string');
@@ -232,27 +273,130 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
     expect(reponse.body.data.accessToken).toBeTypeOf('string');
   });
 
-  it('rejette un refresh token déjà consommé (rejeu après rotation)', async () => {
+  it('rejette un refresh token déjà consommé et révoque toute la famille', async () => {
     const refreshToken = await obtenirRefreshToken();
 
-    await agent.post('/api/v1/auth/refresh').send({ refreshToken }).expect(200);
+    const rotation = await agent
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', `refreshToken=${refreshToken}`)
+      .send({})
+      .expect(200);
+    const nouveauRefreshToken = extraireRefreshToken(rotation);
+    expect(nouveauRefreshToken).toBeDefined();
 
-    const reponse = await agent.post('/api/v1/auth/refresh').send({ refreshToken }).expect(401);
+    const reponse = await agent
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', `refreshToken=${refreshToken}`)
+      .send({})
+      .expect(401);
 
     expect(reponse.body.error.code).toBe('UNAUTHORIZED');
+
+    const reponseNouveau = await agent
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', `refreshToken=${nouveauRefreshToken}`)
+      .send({})
+      .expect(401);
+    expect(reponseNouveau.body.error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('n’autorise qu’un seul renouvellement concurrent et révoque la famille au rejeu', async () => {
+    const refreshToken = await obtenirRefreshToken();
+
+    const [premier, second] = await Promise.all([
+      agent
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', `refreshToken=${refreshToken}`)
+        .send({}),
+      agent
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', `refreshToken=${refreshToken}`)
+        .send({}),
+    ]);
+
+    const statuts = [premier.status, second.status].sort();
+    expect(statuts).toEqual([200, 401]);
+
+    const sessions = await prisma.sessionRefresh.findMany({
+      where: { familyId: (await extractRefreshClaims(refreshToken)).familyId },
+    });
+    expect(sessions.length).toBeGreaterThan(0);
+    expect(sessions.every((session) => session.estRevoque)).toBe(true);
+  });
+
+  it('refuse un refresh token transmis uniquement dans le corps JSON', async () => {
+    const refreshToken = await obtenirRefreshToken();
+
+    const reponse = await agent
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken })
+      .expect(401);
+
+    expect(reponse.body.error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('refuse le renouvellement après désactivation du compte et révoque ses sessions', async () => {
+    const emailDesactive = emailUnique();
+    const roleGest = await prisma.role.findUnique({ where: { code: 'gest' } });
+    const passwordService = application.get(PasswordService);
+    const utilisateur = await prisma.utilisateur.create({
+      data: {
+        email: emailDesactive,
+        nom: 'Désactivé',
+        prenom: 'Test',
+        roleId: roleGest!.id,
+        motDePasseHash: await passwordService.hash(MOT_DE_PASSE),
+        estActif: true,
+      },
+    });
+    idsACleaner.push(utilisateur.id);
+
+    const reponseLogin = await agent
+      .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', '192.0.2.77')
+      .send({ email: emailDesactive, motDePasse: MOT_DE_PASSE })
+      .expect(200);
+    const refreshToken = extraireRefreshToken(reponseLogin);
+    expect(refreshToken).toBeDefined();
+
+    await prisma.utilisateur.update({
+      where: { id: utilisateur.id },
+      data: { estActif: false },
+    });
+
+    const reponse = await agent
+      .post('/api/v1/auth/refresh')
+      .set('X-Forwarded-For', '192.0.2.77')
+      .set('Cookie', `refreshToken=${refreshToken}`)
+      .send({})
+      .expect(401);
+
+    expect(reponse.body.error.code).toBe('UNAUTHORIZED');
+    const sessions = await prisma.sessionRefresh.findMany({
+      where: { utilisateurId: utilisateur.id },
+    });
+    expect(sessions.every((session) => session.estRevoque)).toBe(true);
   });
 
   it('révoque la famille au logout et refuse tout refresh ultérieur', async () => {
     const refreshToken = await obtenirRefreshToken();
 
-    await agent.post('/api/v1/auth/logout').send({ refreshToken }).expect(200);
+    await agent
+      .post('/api/v1/auth/logout')
+      .set('Cookie', `refreshToken=${refreshToken}`)
+      .send({})
+      .expect(200);
 
     const journal = await prisma.journalAudit.findFirst({
       where: { action: 'LOGOUT', utilisateurId: idGestionnaire },
     });
     expect(journal).toBeDefined();
 
-    const reponse = await agent.post('/api/v1/auth/refresh').send({ refreshToken }).expect(401);
+    const reponse = await agent
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', `refreshToken=${refreshToken}`)
+      .send({})
+      .expect(401);
 
     expect(reponse.body.error.code).toBe('UNAUTHORIZED');
   });
@@ -289,7 +433,8 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
   it('rejette un refresh token invalide (401)', async () => {
     const reponse = await agent
       .post('/api/v1/auth/refresh')
-      .send({ refreshToken: 'jeton.invalide' })
+      .set('Cookie', 'refreshToken=jeton.invalide')
+      .send({})
       .expect(401);
 
     expect(reponse.body.error.code).toBe('UNAUTHORIZED');

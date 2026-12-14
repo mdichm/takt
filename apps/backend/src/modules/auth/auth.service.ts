@@ -7,6 +7,7 @@ import { PrismaClient } from '@takt/db';
 import { PasswordService } from './password.service';
 import { TokenService, IdentiteAccessToken } from './token.service';
 import { SessionRefreshStore } from './session-refresh.store';
+import { RateLimitStore } from './rate-limit.store';
 import { ApiError, CODES_ERREUR_API } from '../common/http/api-error';
 import { AuditService } from '../audit/audit.service';
 import { SECURITY_EVENT } from '../common/di/security-event.token';
@@ -26,17 +27,12 @@ const MESSAGE_ECHEC_AUTH = 'Identifiants invalides';
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
-  // Rate limiting en mémoire : clé = `${ip}:${email}`, fenêtre glissante 15 min,
-  // maximum 5 échecs. Réinitialisé à chaque succès.
-  private readonly echecsParCle = new Map<string, number[]>();
-  private readonly MAX_ECHECS = 5;
-  private readonly FENETRE_MS = 15 * 60 * 1000;
-
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(PasswordService) private readonly passwordService: PasswordService,
     @Inject(TokenService) private readonly tokenService: TokenService,
     @Inject(SessionRefreshStore) private readonly sessionStore: SessionRefreshStore,
+    @Inject(RateLimitStore) private readonly rateLimitStore: RateLimitStore,
     @Inject(AuditService) private readonly auditService: AuditService,
     @Inject(SECURITY_EVENT)
     private readonly securityEvent: ISecurityEventEmitter,
@@ -61,14 +57,8 @@ export class AuthService {
     accessToken: string;
     refreshToken: string;
   }> {
-    const cle = `${ip}:${email}`;
-    const maintenant = Date.now();
-
-    // Rate limiting : rejet préventif si trop d'échecs récents sur cette clé.
-    const horodatages = (this.echecsParCle.get(cle) ?? []).filter(
-      (t) => maintenant - t < this.FENETRE_MS,
-    );
-    if (horodatages.length >= this.MAX_ECHECS) {
+    const reservation = await this.rateLimitStore.reserver(ip, email);
+    if (reservation.limiteAtteinte) {
       throw new ApiError(
         CODES_ERREUR_API.TOO_MANY_REQUESTS,
         429,
@@ -87,22 +77,27 @@ export class AuthService {
       (await this.passwordService.verify(utilisateur.motDePasseHash, motDePasse));
 
     const compteActif = !!utilisateur?.estActif;
+    const roleValide =
+      utilisateur?.role?.code === 'admin' ||
+      utilisateur?.role?.code === 'gest' ||
+      utilisateur?.role?.code === 'rdep' ||
+      utilisateur?.role?.code === 'dir';
 
-    if (!motDePasseValide || !compteActif) {
+    if (!motDePasseValide || !compteActif || !roleValide) {
       // Un même message quelle que soit la cause : pas d'énumération de comptes.
-      this.echecsParCle.set(cle, [...horodatages, maintenant]);
       this.logger.warn(`Tentative de connexion échouée pour ${email} depuis ${ip}`);
       await this.securityEvent.enregistrer('LOGIN_FAILED', { ip, userAgent });
       throw new ApiError(CODES_ERREUR_API.UNAUTHORIZED, 401, MESSAGE_ECHEC_AUTH);
     }
 
-    // Succès : réinitialise le compteur d'échecs.
-    this.echecsParCle.delete(cle);
+    // Succès : seule la réservation courante est annulée. Les échecs IP
+    // antérieurs restent comptés ; le compteur utilisateur est remis à zéro.
+    await this.rateLimitStore.confirmerReussite(ip, email);
 
     const maintenantSec = Math.floor(Date.now() / 1000);
     const identite: IdentiteAccessToken = {
       sub: utilisateur.id,
-      role: (utilisateur.role?.code ?? 'gest') as IdentiteAccessToken['role'],
+      role: utilisateur.role.code as IdentiteAccessToken['role'],
       departementIds: utilisateur.departementId ? [utilisateur.departementId] : [],
     };
 
@@ -155,36 +150,36 @@ export class AuthService {
     refreshToken: string;
   }> {
     const claims = await this.tokenService.verifyRefreshToken(refreshToken);
-    const rotation = await this.tokenService.rotateRefreshToken(refreshToken);
-
-    const maintenantSec = Math.floor(Date.now() / 1000);
-    const expiresAt = new Date(maintenantSec + this.tokenService.refreshTtlSeconds * 1000);
-
-    // Remplace l'ancien jti par le nouveau dans la même famille.
-    await this.sessionStore.creerSession(
-      rotation.claims.jti,
-      rotation.claims.familyId,
-      claims.sub,
-      expiresAt,
-    );
-
-    // Reconstruit l'identité d'accès depuis l'utilisateur en base.
     const utilisateur = await this.prisma.utilisateur.findUnique({
       where: { id: claims.sub },
-      select: { id: true, role: { select: { code: true } }, departementId: true },
+      select: {
+        id: true,
+        estActif: true,
+        role: { select: { code: true } },
+        departementId: true,
+      },
     });
+    if (!utilisateur || !utilisateur.estActif) {
+      // Compte absent, supprimé ou désactivé : toutes les sessions de
+      // l'utilisateur sont révoquées avant le refus.
+      await this.sessionStore.revokeAllForUser(claims.sub);
+      throw new ApiError(CODES_ERREUR_API.UNAUTHORIZED, 401, MESSAGE_ECHEC_AUTH);
+    }
+
+    const rotation = await this.tokenService.rotateRefreshToken(refreshToken);
+
     const identite: IdentiteAccessToken = {
-      sub: claims.sub,
-      role: (utilisateur?.role?.code ?? 'gest') as IdentiteAccessToken['role'],
-      departementIds: utilisateur?.departementId ? [utilisateur.departementId] : [],
+      sub: utilisateur.id,
+      role: utilisateur.role.code as IdentiteAccessToken['role'],
+      departementIds: utilisateur.departementId ? [utilisateur.departementId] : [],
     };
     const access = this.tokenService.signAccessToken(identite);
 
     await this.auditService.record({
       action: 'REFRESH',
-      utilisateurId: claims.sub,
+      utilisateurId: rotation.claims.sub,
       entite: 'Utilisateur',
-      entiteId: claims.sub,
+      entiteId: rotation.claims.sub,
       metadonnees: {
         jti: rotation.claims.jti,
         familyId: rotation.claims.familyId,

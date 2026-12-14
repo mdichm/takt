@@ -23,20 +23,48 @@ import { RevokedRefreshTokenStore } from './revoked-refresh-token.store';
 export class SessionRefreshStore implements RevokedRefreshTokenStore {
   constructor(@Inject(PRISMA) private readonly prisma: PrismaClient) {}
 
-  /** Marque un jti comme consommé (suppression) et autorise la rotation. */
-  async consume(jti: string, familyId: string): Promise<boolean> {
-    const session = await this.prisma.sessionRefresh.findUnique({
-      where: { jti },
+  /**
+   * Consomme atomiquement l'ancien jeton et crée son successeur.
+   *
+   * La suppression conditionnelle PostgreSQL constitue le point de contention :
+   * une seule transaction concurrente peut supprimer le jti. Les autres
+   * transactions observent zéro ligne supprimée, considèrent cela comme un rejeu
+   * et révoquent
+   * la famille entière.
+   */
+  async rotationner(
+    ancienJti: string,
+    nouveauJti: string,
+    familyId: string,
+    utilisateurId: string,
+    expiresAt: Date,
+  ): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const consomme = await tx.sessionRefresh.deleteMany({
+        where: { jti: ancienJti, familyId, estRevoque: false },
+      });
+
+      if (consomme.count !== 1) {
+        await tx.sessionRefresh.updateMany({
+          where: { familyId },
+          data: { estRevoque: true },
+        });
+        return false;
+      }
+
+      await tx.sessionRefresh.create({
+        data: { jti: nouveauJti, familyId, utilisateurId, expiresAt },
+      });
+      return true;
     });
+  }
 
-    if (!session || session.estRevoque || session.familyId !== familyId) {
-      await this.revokeFamily(familyId);
-      return false;
-    }
-
-    // Consommation : le jti ne peut plus être représenté.
-    await this.prisma.sessionRefresh.delete({ where: { jti } });
-    return true;
+  /** Révoque toutes les sessions persistées d'un utilisateur. */
+  async revokeAllForUser(utilisateurId: string): Promise<void> {
+    await this.prisma.sessionRefresh.updateMany({
+      where: { utilisateurId, estRevoque: false },
+      data: { estRevoque: true },
+    });
   }
 
   /** Révoque toute une famille de jetons (ex: logout, rejet de rejeu). */

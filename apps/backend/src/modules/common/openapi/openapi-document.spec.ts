@@ -92,6 +92,7 @@ describe('Document OpenAPI TAKT', () => {
       paths: {
         '/versions': BASE.paths?.['/versions'] as NonNullable<OpenAPIObject['paths']>['/versions'],
         '/auth/login': { post: { responses: { '200': { description: 'OK' } } } },
+        '/auth/refresh': { post: { responses: { '200': { description: 'OK' } } } },
         '/health': { get: { responses: { '200': { description: 'OK' } } } },
       },
     };
@@ -101,6 +102,7 @@ describe('Document OpenAPI TAKT', () => {
 
     expect(document.paths?.['/versions']?.get?.security).toEqual([{ bearerAuth: [] }]);
     expect(document.paths?.['/auth/login']?.post?.security).toEqual([]);
+    expect(document.paths?.['/auth/refresh']?.post?.security).toEqual([{ refreshToken: [] }]);
     expect(document.paths?.['/health']?.get?.security).toEqual([]);
   });
 

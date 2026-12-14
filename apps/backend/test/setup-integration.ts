@@ -31,6 +31,7 @@ const TABLES = [
   'Snapshot',
   'JournalAudit',
   'SessionRefresh',
+  'AuthRateLimitBucket',
   'Notification',
   'Utilisateur',
   'Role',
