@@ -48,8 +48,12 @@ function monter() {
 }
 
 describe('Header', () => {
-  it('affiche l utilisateur, le switch de thème et la déconnexion', () => {
+  it('affiche le logo, l’utilisateur, le switch de thème et la déconnexion', () => {
     monter();
+    expect(screen.getByRole('img', { name: 'TAKT' })).toHaveAttribute(
+      'src',
+      '/brand/TAKT_logo_compact.svg',
+    );
     expect(screen.getByTestId('header-utilisateur')).toHaveTextContent('Jean Dupont');
     expect(screen.getByTestId('theme-switch')).toBeInTheDocument();
     expect(screen.getByTestId('deconnexion')).toBeInTheDocument();

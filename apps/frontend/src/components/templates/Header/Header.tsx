@@ -39,6 +39,13 @@ export function Header(): JSX.Element {
 
   return (
     <header data-testid="header">
+      <img
+        src="/brand/TAKT_logo_compact.svg"
+        alt="TAKT"
+        width={751}
+        height={210}
+        style={{ display: 'block', width: 'min(10rem, 100%)', height: 'auto' }}
+      />
       {estAuthentifie && session ? (
         <span data-testid="header-utilisateur" className="utilisateur">
           {(session as UtilisateurAffiche).prenom} {(session as UtilisateurAffiche).nom}
