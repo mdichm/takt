@@ -134,6 +134,17 @@ Après la première publication, rendre les deux packages **Publics** dans les p
 
 Watchtower surveille le tag `develop` toutes les 60 secondes. Seuls le frontend et le backend portent le label d'activation ; PostgreSQL, MailHog et Watchtower ne sont jamais mis à jour automatiquement. Une image backend applique les migrations Prisma avant de démarrer NestJS.
 
+### 7.1 Moteur Prisma hors-ligne
+
+Le réseau `takt-internal` est isolé : le backend ne peut pas joindre `binaries.prisma.sh`. Le moteur `schema-engine` est donc **pré-téléchargé et embarqué dans l'image** au moment du build :
+
+- l'installation impose la cible `debian-openssl-3.0.x` (`PRISMA_CLI_BINARY_TARGETS`), correspondant à la Debian 12 de l'image ;
+- le binaire est copié vers `/opt/prisma/schema-engine` et son exécution est vérifiée (`--version`) : **le build échoue** si le moteur est absent ou non exécutable ;
+- `PRISMA_SCHEMA_ENGINE_BINARY=/opt/prisma/schema-engine` est exportée dans l'image, ce qui empêche le CLI de résoudre un nom de binaire dépendant de la détection OpenSSL et de partir à la recherche d'un téléchargement ;
+- `libssl3` est installé explicitement dans l'image, car le binaire OpenSSL 3.0 en est lié dynamiquement.
+
+Conséquence : `prisma migrate deploy` s'exécute **sans accès à Internet**. Si les migrations échouent, le conteneur backend s'arrête (code de sortie non nul) au lieu de démarrer sur un schéma incomplet : le healthcheck reste alors `unhealthy` et l'anomalie est visible dans `docker compose logs backend`.
+
 Le succès du workflow GHCR signifie que l'image est disponible, pas que le serveur l'a déjà déployée. Vérifier le déploiement effectif dans Dockge ou avec :
 
 ```bash

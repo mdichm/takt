@@ -14,8 +14,9 @@ COMPOSE="deploy/takt-demo/docker-compose.demo.yml"
 NGINX="deploy/takt-demo/nginx.frontend.conf"
 INIT_SECRETS="scripts/init-demo-secrets.sh"
 WORKFLOW=".github/workflows/deploy-demo-develop.yml"
+DOCKERFILE_BACKEND="apps/backend/Dockerfile"
 
-for fichier in "$COMPOSE" "$NGINX" "$INIT_SECRETS" "$WORKFLOW"; do
+for fichier in "$COMPOSE" "$NGINX" "$INIT_SECRETS" "$WORKFLOW" "$DOCKERFILE_BACKEND"; do
   if [[ ! -f "$fichier" ]]; then
     echo "Livrable de déploiement absent : $fichier" >&2
     exit 1
@@ -32,7 +33,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 docker compose -f "$COMPOSE" config --format json > "$TMP/compose.json"
 
-python3 - "$COMPOSE" "$NGINX" "$WORKFLOW" "$TMP/compose.json" <<'PY'
+python3 - "$COMPOSE" "$NGINX" "$WORKFLOW" "$TMP/compose.json" "$DOCKERFILE_BACKEND" <<'PY'
 import json
 import pathlib
 import re
@@ -42,6 +43,7 @@ compose_path = pathlib.Path(sys.argv[1])
 nginx_path = pathlib.Path(sys.argv[2])
 workflow_path = pathlib.Path(sys.argv[3])
 config = json.loads(pathlib.Path(sys.argv[4]).read_text(encoding="utf-8"))
+dockerfile_path = pathlib.Path(sys.argv[5])
 
 services = config["services"]
 attendus = {"frontend", "backend", "postgres", "mock-smtp", "watchtower"}
@@ -102,6 +104,30 @@ if "prisma migrate deploy" not in commande_backend:
     raise SystemExit("Le backend doit appliquer les migrations avant son démarrage")
 if "seed.ts" in commande_backend or "db seed" in commande_backend:
     raise SystemExit("Le seed ne doit jamais être exécuté automatiquement")
+
+# Les migrations doivent etre bloquantes : si `prisma migrate deploy` echoue,
+# le backend ne doit pas demarrer avec un schema incomplet.
+if "set -e" not in commande_backend and "&&" not in commande_backend:
+    raise SystemExit(
+        "Le demarrage du backend doit s'interrompre si `prisma migrate deploy` echoue "
+        "(`set -e` ou chaînage `&&` requis)"
+    )
+
+# Moteur Prisma hors-ligne : le réseau de demonstration est isole, le binaire
+# `schema-engine` doit donc etre embarque dans l'image et reference par une
+# variable d'environnement (aucun telechargement depuis binaries.prisma.sh).
+dockerfile = dockerfile_path.read_text(encoding="utf-8")
+if "PRISMA_SCHEMA_ENGINE_BINARY=/opt/prisma/schema-engine" not in dockerfile:
+    raise SystemExit(
+        "Le Dockerfile backend doit exporter PRISMA_SCHEMA_ENGINE_BINARY vers le moteur embarque"
+    )
+if "/opt/prisma/schema-engine" not in dockerfile:
+    raise SystemExit("Le Dockerfile backend doit copier le moteur Prisma vers /opt/prisma/schema-engine")
+if "--version" not in dockerfile:
+    raise SystemExit(
+        "Le Dockerfile backend doit verifier l'execution du moteur Prisma (`--version`) "
+        "pour echouer au build si le binaire est absent ou non executable"
+    )
 
 compose_brut = compose_path.read_text(encoding="utf-8")
 for ligne in compose_brut.splitlines():

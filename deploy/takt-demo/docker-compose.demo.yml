@@ -34,6 +34,7 @@ services:
       - sh
       - -c
       - |
+        set -eu
         export DATABASE_URL="$(cat /run/secrets/database_url)"
         export PGBOSS_DATABASE_URL="$${DATABASE_URL}"
         cd /app/packages/db
