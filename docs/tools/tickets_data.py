@@ -1203,7 +1203,7 @@ TICKETS: List[Ticket] = [
         exigences=[
             'GG-03', 'GG-13', 'GG-15',
             'TAKT-L00-05', 'TAKT-L11-05',
-            'docs/DECISIONS.md', 'docs/ticket_evidence.json',
+            'docs/DECISIONS.md', 'dist/ticket_evidence.json',
             'docs/tools/verifier_coherence.py', 'docs/PV_RECETTE.md',
             'docs/GUIDE_RECETTE_MANUELLE.md',
         ],

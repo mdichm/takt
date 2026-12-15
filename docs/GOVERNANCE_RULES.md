@@ -35,6 +35,11 @@ Toute modification suit un processus **PR doc‑only** avec **2 approbations** (
 
 - Job CI `doc-check` exécute `verifier_coherence.py` → valide que le backlog couvre toutes les exigences.
 - Rapport `dist/TRACABILITE_TAKT.md` joint en artefact CI pour revue humaine.
+- Manifeste des preuves `dist/ticket_evidence.json` : artefact **non versionné**
+  (dépend des SHA de l'historique, réécrit par chaque squash-merge), régénéré à
+  chaque exécution et joint en artefact CI. Les rapports de clôture versionnés
+  (`docs/closures/`, `docs/CLOTURE_TAKT-*.md`) restent, eux, contrôlés comme
+  fichiers canoniques reproductibles.
 
 ---
 

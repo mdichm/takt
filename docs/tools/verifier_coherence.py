@@ -587,9 +587,25 @@ def main() -> int:
     errors.extend(decision_errors)
     warnings.extend(decision_warnings)
 
-    # 7. Manifeste de preuves contrôlé pour chaque ticket
+    # 7. Manifeste de preuves contrôlé pour chaque ticket.
+    # Le manifeste est un artefact volatile dépendant de l'historique Git
+    # courant : il est généré dans dist/ (ignoré par Git) et n'est jamais
+    # versionné, afin qu'un squash-merge ne puisse pas casser la CI.
+    manifeste_preuves = DIST / "ticket_evidence.json"
+    try:
+        from build_ticket_evidence import generer_manifeste
+    except ImportError as erreur:  # pragma: no cover - garde-fou d'import
+        if not manifeste_preuves.exists():
+            errors.append(
+                "Manifeste de preuves absent et génération impossible : "
+                f"{erreur}"
+            )
+    else:
+        # Le manifeste dépend de l'historique Git courant : il est régénéré à
+        # chaque exécution pour ne jamais contrôler un état périmé.
+        generer_manifeste()
     evidence_errors, evidence_warnings = verifier_preuves_tickets(
-        RACINE / "docs/ticket_evidence.json",
+        manifeste_preuves,
         RACINE,
     )
     errors.extend(evidence_errors)

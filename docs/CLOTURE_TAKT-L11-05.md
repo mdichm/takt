@@ -71,4 +71,4 @@ Cette attestation est la seule preuve de validation humaine jointe à la clôtur
 
 ## 6. Qualification
 
-Ce rapport est contrôlé par `verifier_preuves_tickets()` à partir de `docs/ticket_evidence.json` et `docs/tools/tickets_data.py`. Il qualifie la clôture sur la base de la validation orale actée et ne prétend pas détenir un PV signé.
+Ce rapport est contrôlé par `verifier_preuves_tickets()` à partir de `dist/ticket_evidence.json` et `docs/tools/tickets_data.py`. Il qualifie la clôture sur la base de la validation orale actée et ne prétend pas détenir un PV signé.

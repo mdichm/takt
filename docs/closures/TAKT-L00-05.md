@@ -23,4 +23,4 @@
 
 ## Qualification
 
-Ce rapport est contrôlé par `verifier_preuves_tickets()` à partir de `docs/ticket_evidence.json` et `docs/tools/tickets_data.py`. Il atteste de l'existence et de la complétude du registre, sans Présenter la consolidation documentaire comme une preuve d'implémentation applicative.
+Ce rapport est contrôlé par `verifier_preuves_tickets()` à partir de `dist/ticket_evidence.json` et `docs/tools/tickets_data.py`. Il atteste de l'existence et de la complétude du registre, sans Présenter la consolidation documentaire comme une preuve d'implémentation applicative.

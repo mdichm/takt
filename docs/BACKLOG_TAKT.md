@@ -1456,7 +1456,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 ### Lot L15 — Assainissement de l'audit et remédiation solveur (2 tickets · 16 SP)
 
-> Les preuves de clôture sont contrôlées depuis `docs/ticket_evidence.json` et le registre canonique des décisions est vérifié par `docs/tools/verifier_coherence.py`.
+> Les preuves de clôture sont contrôlées depuis `dist/ticket_evidence.json` et le registre canonique des décisions est vérifié par `docs/tools/verifier_coherence.py`.
 
 #### TAKT-L15-01 — Assainir le registre de décisions, les preuves de clôture et la traçabilité de la recette
 
