@@ -696,16 +696,34 @@ jobs:
         run: |
           python3 docs/tools/build_decisions.py
           python3 docs/tools/build_ticket_evidence.py
-          git diff --exit-code -- docs/DECISIONS.md docs/ticket_evidence.json docs/closures
+          # Le manifeste des preuves est volontairement hors versionnement :
+          # il dépend des SHA de l'historique courant, réécrit par un squash.
+          # Seuls les artefacts canoniques versionnés doivent être reproductibles.
+          git diff --exit-code -- docs/DECISIONS.md docs/closures
+          ecarts="$(git status --porcelain --untracked-files=all -- docs/DECISIONS.md docs/closures 'docs/CLOTURE_*.md')"
+          if [[ -n "$ecarts" ]]; then
+            echo "::error::Des artefacts documentaires générés ne sont pas versionnés."
+            echo "$ecarts"
+            exit 1
+          fi
 
       - name: Calculer la vélocité
         run: python3 docs/tools/velocity_tracker.py
 
       - name: Tester le contrôle de cohérence
-        run: python3 -m unittest -v docs/tools/test_verifier_coherence.py
+        run: python3 -m unittest -v docs/tools/test_verifier_coherence.py docs/tools/test_ticket_evidence.py
 
       - name: Vérifier la cohérence du backlog
         run: python3 docs/tools/verifier_coherence.py
+
+      - name: Publier les artefacts de preuves et de traçabilité
+        uses: actions/upload-artifact@v4
+        with:
+          name: backlog-preuves-tracabilite
+          path: |
+            dist/ticket_evidence.json
+            dist/TRACABILITE_TAKT.md
+          if-no-files-found: error
 
   # ------------------------------------------------------------
   # CHECK REQUIS POUR LA PROTECTION DE develop

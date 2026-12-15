@@ -24,7 +24,30 @@ git switch -c feat/TAKT-L01-01-initialiser-depot-git origin/develop
 4. Ouvrir une pull request draft vers `develop`.
 5. Après validation locale et CI verte, passer la pull request en revue.
 6. Fusionner par squash-merge (historique linéaire, pas de merge commits — le dépôt les refuse).
-7. Supprimer la branche de ticket locale et distante après fusion.
+7. Supprimer la branche de ticket locale et distante après fusion (`gh pr merge --squash --delete-branch`).
+
+Le dépôt active `delete_branch_on_merge` : les branches de ticket fusionnées sont
+supprimées automatiquement côté GitHub. Une branche de ticket encore présente
+après sa fusion signale une fusion manuelle ou un oubli : elle doit être
+supprimée explicitement (`git push origin --delete <branche>`) puis relayée par
+`git fetch --prune`.
+
+## Squash-merge et artefacts dépendants de l'historique
+
+Le squash-merge réécrit l'historique : les SHA des commits fusionnés changent.
+Tout artefact qui fige ces SHA **ne doit pas être versionné**, sinon la CI
+compare un fichier généré à un état antérieur et échoue après chaque fusion.
+
+C'est le cas du manifeste des preuves de clôture : il est généré dans
+`dist/ticket_evidence.json`, dossier ignoré par Git, et publié comme artefact
+CI. Seuls les fichiers canoniques réellement reproductibles restent versionnés :
+
+- `docs/DECISIONS.md` (registre des décisions) ;
+- `docs/closures/*.md` (rapports de clôture) ;
+- `docs/CLOTURE_TAKT-*.md` (rapports de clôture spécifiques).
+
+La CI vérifie que ces fichiers versionnés sont reproductibles **et** qu'aucun
+nouveau fichier généré n'a été laissé non suivi (`git status --porcelain`).
 
 ## Commits
 

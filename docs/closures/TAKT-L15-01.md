@@ -6,7 +6,7 @@
 - **Ticket** : TAKT-L15-01 — Assainir le registre de décisions, les preuves de clôture et la traçabilité de la recette
 - **Statut** : Terminé
 - **SP** : 8
-- **Exigences** : GG-03, GG-13, GG-15, TAKT-L00-05, TAKT-L11-05, docs/DECISIONS.md, docs/ticket_evidence.json, docs/tools/verifier_coherence.py, docs/PV_RECETTE.md, docs/GUIDE_RECETTE_MANUELLE.md
+- **Exigences** : GG-03, GG-13, GG-15, TAKT-L00-05, TAKT-L11-05, docs/DECISIONS.md, dist/ticket_evidence.json, docs/tools/verifier_coherence.py, docs/PV_RECETTE.md, docs/GUIDE_RECETTE_MANUELLE.md
 
 ## Références de preuve
 
@@ -17,7 +17,7 @@
 ## Livrables
 
 - Registre canonique `docs/DECISIONS.md` généré à partir des Decision Logs sources.
-- Manifeste `docs/ticket_evidence.json` généré et contrôlé à partir de `docs/tools/tickets_data.py`.
+- Manifeste `dist/ticket_evidence.json` généré et contrôlé à partir de `docs/tools/tickets_data.py`.
 - Rapports de clôture standardisés dans `docs/closures/`.
 - Contrôles de cohérence, d'unicité, de dépendances et de reproductibilité intégrés au job `Doc Check (backlog)`.
 - Procédure de recette manuelle et PV rendus auditables, avec distinction entre preuve automatisée et validation humaine.
@@ -35,4 +35,4 @@ La dépendance `TAKT-L11-05` est satisfaite : les 12 parcours UF-* ont été val
 
 ## Qualification
 
-Ce rapport est contrôlé par `verifier_preuves_tickets()` à partir de `docs/ticket_evidence.json` et `docs/tools/tickets_data.py`. Les preuves fonctionnelles sont conservées dans les rapports spécifiques et les artefacts CI associés.
+Ce rapport est contrôlé par `verifier_preuves_tickets()` à partir de `dist/ticket_evidence.json` et `docs/tools/tickets_data.py`. Les preuves fonctionnelles sont conservées dans les rapports spécifiques et les artefacts CI associés.

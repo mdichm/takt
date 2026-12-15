@@ -38,4 +38,4 @@ Les trois cas respectent les seuils de `SPEC_SOLVER_CPSAT` §8 : durée inférie
 
 ## Qualification
 
-Ce rapport est contrôlé par `verifier_preuves_tickets()` à partir de `docs/ticket_evidence.json` et de `docs/tools/tickets_data.py`. Les preuves fonctionnelles sont conservées dans `docs/RAPPORT_PERFORMANCE_SOLVER.md`, les tests du solveur et les artefacts du benchmark normatif.
+Ce rapport est contrôlé par `verifier_preuves_tickets()` à partir de `dist/ticket_evidence.json` et de `docs/tools/tickets_data.py`. Les preuves fonctionnelles sont conservées dans `docs/RAPPORT_PERFORMANCE_SOLVER.md`, les tests du solveur et les artefacts du benchmark normatif.

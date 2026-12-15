@@ -7,6 +7,12 @@ Les commits principaux sont recherchés dans les messages Git qui citent le
 ticket. À défaut, le commit qui a introduit l'identifiant dans
 ``tickets_data.py`` est conservé comme preuve d'état, explicitement qualifiée
 dans le rapport. Aucun SHA n'est inventé et chaque SHA est vérifié par Git.
+
+Le manifeste dépend de l'historique Git courant : un squash-merge réécrit cet
+historique et change les SHA cités. Il est donc écrit dans ``dist/``, dossier
+ignoré par Git, et **jamais versionné** : le conserver dans ``docs/`` rendait
+la CI rouge après chaque fusion. Les rapports de clôture restent versionnés
+dans ``docs/closures/`` et ne sont créés qu'une fois.
 """
 from __future__ import annotations
 
@@ -17,15 +23,16 @@ from pathlib import Path
 from tickets_data import TICKETS
 
 RACINE = Path(__file__).resolve().parents[2]
-MANIFESTE = RACINE / "docs/ticket_evidence.json"
+DIST = RACINE / "dist"
+MANIFESTE = DIST / "ticket_evidence.json"
 DOSSIER_RAPPORTS = RACINE / "docs/closures"
 SOURCE_STATUTS = "docs/tools/tickets_data.py"
 
 
-def _git(*arguments: str) -> str:
+def _git(racine: Path, *arguments: str) -> str:
     resultat = subprocess.run(
         ["git", *arguments],
-        cwd=RACINE,
+        cwd=racine,
         check=True,
         capture_output=True,
         text=True,
@@ -33,26 +40,29 @@ def _git(*arguments: str) -> str:
     return resultat.stdout.strip()
 
 
-def _commits_existants(candidats: list[str]) -> list[str]:
+def _commits_existants(racine: Path, candidats: list[str]) -> list[str]:
     uniques: list[str] = []
     for candidat in candidats:
         if not candidat or candidat in uniques:
             continue
         try:
-            _git("cat-file", "-e", f"{candidat}^{{commit}}")
+            _git(racine, "cat-file", "-e", f"{candidat}^{{commit}}")
         except subprocess.CalledProcessError:
             continue
         uniques.append(candidat)
     return uniques
 
 
-def _commits_mentionnant(ticket_id: str) -> list[str]:
-    sortie = _git("log", "HEAD", "--format=%H%x09%s", f"--grep={ticket_id}")
-    return _commits_existants([ligne.split("\t", 1)[0] for ligne in sortie.splitlines()])
+def _commits_mentionnant(racine: Path, ticket_id: str) -> list[str]:
+    sortie = _git(racine, "log", "HEAD", "--format=%H%x09%s", f"--grep={ticket_id}")
+    return _commits_existants(
+        racine, [ligne.split("\t", 1)[0] for ligne in sortie.splitlines()]
+    )
 
 
-def _commit_introduction(ticket_id: str) -> str | None:
+def _commit_introduction(racine: Path, ticket_id: str) -> str | None:
     sortie = _git(
+        racine,
         "log",
         "HEAD",
         "--reverse",
@@ -65,30 +75,32 @@ def _commit_introduction(ticket_id: str) -> str | None:
     return candidats[0] if candidats else None
 
 
-def _rapport_existant(ticket_id: str) -> Path | None:
-    candidat = RACINE / f"docs/CLOTURE_{ticket_id}.md"
+def _rapport_existant(racine: Path, ticket_id: str) -> Path | None:
+    candidat = racine / f"docs/CLOTURE_{ticket_id}.md"
     return candidat if candidat.is_file() else None
 
 
-def generer_ticket(ticket: object) -> dict[str, object]:
+def generer_ticket(ticket: object, racine: Path = RACINE) -> dict[str, object]:
     commits: list[str] = []
     niveau = "sans preuve de clôture"
     if ticket.status == "Terminé":
-        commits = _commits_mentionnant(ticket.id)
+        commits = _commits_mentionnant(racine, ticket.id)
         niveau = "mention explicite du ticket"
         if not commits:
-            introduction = _commit_introduction(ticket.id)
-            commits = _commits_existants([introduction] if introduction else [])
+            introduction = _commit_introduction(racine, ticket.id)
+            commits = _commits_existants(
+                racine, [introduction] if introduction else []
+            )
             niveau = "état du backlog"
 
-    rapport_existant = _rapport_existant(ticket.id)
-    rapport_standard = DOSSIER_RAPPORTS / f"{ticket.id}.md"
+    rapport_existant = _rapport_existant(racine, ticket.id)
+    rapport_standard = racine / "docs/closures" / f"{ticket.id}.md"
     if ticket.status != "Terminé":
         chemin_rapport = None
     elif rapport_existant:
-        chemin_rapport = rapport_existant.relative_to(RACINE).as_posix()
+        chemin_rapport = rapport_existant.relative_to(racine).as_posix()
     else:
-        chemin_rapport = rapport_standard.relative_to(RACINE).as_posix()
+        chemin_rapport = rapport_standard.relative_to(racine).as_posix()
 
     return {
         "id": ticket.id,
@@ -99,8 +111,10 @@ def generer_ticket(ticket: object) -> dict[str, object]:
     }
 
 
-def _ecrire_rapport(ticket: object, entree: dict[str, object]) -> None:
-    chemin = DOSSIER_RAPPORTS / f"{ticket.id}.md"
+def _ecrire_rapport(
+    ticket: object, entree: dict[str, object], racine: Path = RACINE
+) -> None:
+    chemin = racine / "docs/closures" / f"{ticket.id}.md"
     if chemin.exists():
         return
     commits = entree["commits"]
@@ -136,29 +150,39 @@ les rapports spécifiques et les artefacts CI associés.
 ## Vérification
 
 Le présent fichier est contrôlé par `verifier_preuves_tickets()` à partir de
-`docs/ticket_evidence.json` et de `docs/tools/tickets_data.py`.
+`dist/ticket_evidence.json` et de `docs/tools/tickets_data.py`.
 """,
         encoding="utf-8",
     )
 
 
+def generer_manifeste(
+    tickets: list[object] | None = None, racine: Path = RACINE
+) -> Path:
+    """Écrit le manifeste des preuves dans ``dist/`` et retourne son chemin."""
+    liste = TICKETS if tickets is None else tickets
+    entrees = [generer_ticket(ticket, racine) for ticket in liste]
+    chemin = racine / "dist" / MANIFESTE.name
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(
+        json.dumps({"tickets": entrees}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return chemin
+
+
 def main() -> None:
-    DOSSIER_RAPPORTS.mkdir(parents=True, exist_ok=True)
-    entrees = []
+    (RACINE / "docs/closures").mkdir(parents=True, exist_ok=True)
     for ticket in TICKETS:
         entree = generer_ticket(ticket)
         if ticket.status == "Terminé" and not entree["closure_report"]:
             raise RuntimeError(f"Rapport de clôture manquant pour {ticket.id}")
         if ticket.status == "Terminé" and not entree["commits"]:
             raise RuntimeError(f"Commit de preuve absent pour {ticket.id}")
-        if ticket.status == "Terminé" and not _rapport_existant(ticket.id):
+        if ticket.status == "Terminé" and not _rapport_existant(RACINE, ticket.id):
             _ecrire_rapport(ticket, entree)
-        entrees.append(entree)
-    MANIFESTE.write_text(
-        json.dumps({"tickets": entrees}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(f"✓ {MANIFESTE.relative_to(RACINE)} : {len(entrees)} entrées")
+    chemin = generer_manifeste()
+    print(f"✓ {chemin.relative_to(RACINE)} : {len(TICKETS)} entrées")
 
 
 if __name__ == "__main__":

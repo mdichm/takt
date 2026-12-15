@@ -25,7 +25,7 @@ les rapports spécifiques et les artefacts CI associés.
 ## Vérification
 
 Le présent fichier est contrôlé par `verifier_preuves_tickets()` à partir de
-`docs/ticket_evidence.json` et de `docs/tools/tickets_data.py`.
+`dist/ticket_evidence.json` et de `docs/tools/tickets_data.py`.
 
 ## Preuves de vérification exécutées
 
