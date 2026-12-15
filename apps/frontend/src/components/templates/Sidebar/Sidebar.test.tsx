@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { userStore } from '@/stores/userStore';
@@ -20,17 +20,26 @@ function sessionUtilisateur(role: SessionUtilisateur['role']): SessionUtilisateu
 }
 
 beforeEach(() => {
-  userStore.setState({ session: null, estAuthentifie: false });
+  act(() => {
+    userStore.setState({ session: null, estAuthentifie: false });
+  });
 });
 afterEach(() => {
-  userStore.setState({ session: null, estAuthentifie: false });
+  act(() => {
+    userStore.setState({ session: null, estAuthentifie: false });
+  });
 });
 
 describe('Sidebar (filtrage par rôle, UI_ARBORESCENCE §1)', () => {
-  function monter(role: SessionUtilisateur['role'] | null) {
-    userStore.setState({ session: role ? sessionUtilisateur(role) : null, estAuthentifie: !!role });
+  function monter(role: SessionUtilisateur['role'] | null, chemin = '/') {
+    act(() => {
+      userStore.setState({
+        session: role ? sessionUtilisateur(role) : null,
+        estAuthentifie: !!role,
+      });
+    });
     return render(
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={[chemin]}>
         <Sidebar />
       </MemoryRouter>,
     );
@@ -77,5 +86,38 @@ describe('Sidebar (filtrage par rôle, UI_ARBORESCENCE §1)', () => {
     const { container } = monter(null);
     const entries = container.querySelectorAll('[data-testid^="sidebar-entry-"]');
     expect(entries).toHaveLength(0);
+  });
+
+  it('affiche les libellés français des écrans plutôt que leurs codes techniques', () => {
+    monter('admin');
+
+    expect(screen.getByTestId('sidebar-entry-EC-COM-02')).toHaveTextContent('Tableau de bord');
+    expect(screen.getByTestId('sidebar-entry-EC-ADM-01')).toHaveTextContent('Gestion des utilisateurs');
+    expect(screen.getByTestId('sidebar-entry-EC-ADM-02')).toHaveTextContent('Référentiels durables');
+    expect(screen.getByTestId('sidebar-entry-EC-ADM-03')).toHaveTextContent('Paramètres système');
+    expect(screen.getByTestId('sidebar-entry-EC-ADM-04')).toHaveTextContent('Journal d’audit');
+    expect(screen.getByTestId('sidebar-entry-EC-GES-01')).toHaveTextContent('Initialisation année/semestre');
+    expect(screen.getByTestId('sidebar-entry-EC-GES-10')).toHaveTextContent('Archivage d’une version');
+    expect(screen.getByTestId('sidebar-entry-EC-COM-03')).toHaveTextContent('Profil utilisateur');
+
+    const codesAffiches = screen
+      .getAllByRole('link')
+      .map((lien) => lien.textContent ?? '')
+      .filter((texte) => texte.startsWith('EC-'));
+    expect(codesAffiches).toEqual([]);
+  });
+
+  it('applique les classes de navigation et marque le lien actif', () => {
+    monter('admin', '/admin/referentiels');
+
+    const navigation = screen.getByRole('navigation', { name: 'Navigation principale' });
+    expect(navigation).toHaveClass('sidebar__navigation');
+
+    for (const lien of screen.getAllByRole('link')) {
+      expect(lien).toHaveClass('sidebar__link');
+    }
+
+    expect(screen.getByTestId('sidebar-entry-EC-ADM-02')).toHaveClass('active');
+    expect(screen.getByTestId('sidebar-entry-EC-ADM-01')).not.toHaveClass('active');
   });
 });
