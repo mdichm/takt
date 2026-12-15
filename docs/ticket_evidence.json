@@ -1325,7 +1325,7 @@
       "id": "TAKT-L16-01",
       "status": "Terminé",
       "commits": [
-        "ee1d550d5081ad0eda2d1cb68b36b0a0e4362b38",
+        "b308ce0aca9040cad37c21970f7ee9324e8e72b1",
         "b08c5bb2df6517ef4a2c3f8b8e78b018ef6d44dc"
       ],
       "commit_evidence_level": "mention explicite du ticket",
