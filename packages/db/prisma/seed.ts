@@ -163,7 +163,10 @@ async function main(): Promise<void> {
       nom: 'Gestion',
       prenom: 'Temps',
       role: 'gest',
-      departement: null,
+      // ST_TAKT §5.2 : le rôle `gest` est un rôle départemental ; sans
+      // département il n'a aucune portée et ses accès département-scopés sont
+      // refusés (REC-DEMO-01).
+      departement: 'INFO',
     },
     {
       email: 'rdep@takt.internal',

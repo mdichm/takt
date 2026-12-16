@@ -122,7 +122,7 @@ describe('RBAC service - portée par département (TAKT-L03-05)', () => {
     // L'admin voit tous les utilisateurs (total >= 3 créés)
     const resultat = await service.listUsers(
       { page: 1, pageSize: 100 },
-      { utilisateurId: 'admin-id', departementIds: [] },
+      { utilisateurId: 'admin-id', role: 'admin', departementIds: [] },
     );
     expect(resultat.meta.total).toBeGreaterThanOrEqual(3);
   });
@@ -143,12 +143,55 @@ describe('RBAC service - portée par département (TAKT-L03-05)', () => {
     // Le rdep ne voit que son département
     const resultat = await service.listUsers(
       { page: 1, pageSize: 100 },
-      { utilisateurId: idRdepA, departementIds: [deptA!.id] },
+      { utilisateurId: idRdepA, role: 'rdep', departementIds: [deptA!.id] },
     );
 
     const ids = resultat.data.map((u: { id: string }) => u.id);
     expect(ids).toContain(idRdepA);
     expect(ids).toContain(idDeptA);
+    expect(ids).not.toContain(idDeptB);
+  });
+
+  it('listUsers rdep sans département est refusé (403)', async () => {
+    await expect(
+      service.listUsers(
+        { page: 1, pageSize: 100 },
+        { utilisateurId: 'rdep-sans-departement', role: 'rdep', departementIds: [] },
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('listUsers gest sans département est refusé (403)', async () => {
+    await expect(
+      service.listUsers(
+        { page: 1, pageSize: 100 },
+        { utilisateurId: 'gest-sans-departement', role: 'gest', departementIds: [] },
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('listUsers dir a une portée globale', async () => {
+    const resultat = await service.listUsers(
+      { page: 1, pageSize: 100 },
+      { utilisateurId: 'dir-id', role: 'dir', departementIds: [] },
+    );
+    expect(resultat.meta.total).toBeGreaterThanOrEqual(3);
+  });
+
+  it('listUsers un filtre departementId hors périmètre n’élargit pas la liste', async () => {
+    const deptA = await prisma.departement.findUnique({ where: { code: 'DEPT-A' } });
+    const deptB = await prisma.departement.findUnique({ where: { code: 'DEPT-B' } });
+
+    const idRdepA = await creerUtilisateur(emailUnique(), 'rdep', deptA!.id);
+    const idDeptB = await creerUtilisateur(emailUnique(), 'gest', deptB!.id);
+
+    const resultat = await service.listUsers(
+      { page: 1, pageSize: 100, departementId: deptB!.id },
+      { utilisateurId: idRdepA, role: 'rdep', departementIds: [deptA!.id] },
+    );
+
+    const ids = resultat.data.map((u: { id: string }) => u.id);
+    expect(ids).toContain(idRdepA);
     expect(ids).not.toContain(idDeptB);
   });
 

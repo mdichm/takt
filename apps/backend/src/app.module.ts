@@ -3,12 +3,11 @@
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE, Reflector } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { validateEnv } from './config/env.schema';
 import { AllExceptionsFilter } from './modules/common/http/all-exceptions.filter';
 import { ResponseEnvelopeInterceptor } from './modules/common/http/response-envelope.interceptor';
-import { ZodValidationPipe } from './modules/common/pipes/zod-validation.pipe';
-import { ZodQueryInterceptor } from './modules/common/pipes/zod-query.interceptor';
+import { ZodValidationInterceptor } from './modules/common/pipes/zod-validation.interceptor';
 import { AuthModule } from './modules/auth/auth.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { CommonModule } from './modules/common/common.module';
@@ -48,9 +47,8 @@ import { VersionsModule } from './modules/versions/versions.module';
   providers: [
     Reflector,
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
-    { provide: APP_INTERCEPTOR, useClass: ZodQueryInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: ZodValidationInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ResponseEnvelopeInterceptor },
-    { provide: APP_PIPE, useClass: ZodValidationPipe },
   ],
 })
 export class AppModule {}

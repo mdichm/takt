@@ -38,7 +38,7 @@ export class SeancesService {
 
     const configuration: ConfigurationRequeteListe<
       Record<string, unknown>,
-      Partial<Prisma.SeanceOrderByWithRelationInput>
+      Prisma.SeanceOrderByWithRelationInput[]
     > = {
       where: () => {
         const where: Record<string, unknown> = {};
@@ -73,11 +73,13 @@ export class SeancesService {
       },
       searchFields: {},
       sortFields: {
-        jour: (direction: 'asc' | 'desc') => ({ jour: direction }),
-        createdAt: (direction: 'asc' | 'desc') => ({ createdAt: direction }),
-        updatedAt: (direction: 'asc' | 'desc') => ({ updatedAt: direction }),
+        jour: (direction: 'asc' | 'desc') => [{ jour: direction }],
+        createdAt: (direction: 'asc' | 'desc') => [{ createdAt: direction }],
+        updatedAt: (direction: 'asc' | 'desc') => [{ updatedAt: direction }],
       },
-      defaultSort: () => ({ jour: 'asc', creneauDebutId: 'asc' }),
+      // Prisma 7 exige un tableau pour un tri multi-critères : un objet
+      // `{ jour, creneauDebutId }` est rejeté (500) par le client.
+      defaultSort: () => [{ jour: 'asc' }, { creneauDebutId: 'asc' }],
     };
 
     const { where, orderBy, skip, take } = buildPrismaQuery(

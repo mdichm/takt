@@ -6,10 +6,10 @@ import { join } from 'node:path';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { INestApplication, UnauthorizedException } from '@nestjs/common';
-import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE, Reflector } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { AllExceptionsFilter } from '../common/http/all-exceptions.filter';
 import { ResponseEnvelopeInterceptor } from '../common/http/response-envelope.interceptor';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { ZodValidationInterceptor } from '../common/pipes/zod-validation.interceptor';
 import { Test, TestingModule } from '@nestjs/testing';
 import request, { Agent } from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -80,9 +80,9 @@ describe('POST /api/v1/exports + GET /api/v1/exports/:id/telechargement (TAKT-L1
       controllers: [ExportsController, ExportDownloadController],
       providers: [
         Reflector,
+        { provide: APP_INTERCEPTOR, useClass: ZodValidationInterceptor },
         { provide: APP_INTERCEPTOR, useClass: ResponseEnvelopeInterceptor },
         { provide: APP_FILTER, useClass: AllExceptionsFilter },
-        { provide: APP_PIPE, useClass: ZodValidationPipe },
         { provide: PRISMA, useValue: prismaClient },
         { provide: ExportsService, useValue: exportsService },
         { provide: ExportUrlService, useValue: {

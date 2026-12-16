@@ -27,9 +27,10 @@ describe('contrats des versions et du workflow', () => {
   };
 
   it('accepte une version valide', () => {
+    // Sans `etat` fourni, le contrat ne force aucun état : le backend
+    // applique son état par défaut (`brouillon`).
     expect(zVersion.parse({ semestreId: UUID })).toEqual({
       semestreId: UUID,
-      etat: 'initial',
       snapshotId: undefined,
     });
   });

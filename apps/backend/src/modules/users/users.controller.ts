@@ -111,6 +111,7 @@ export class UsersController {
     const departementIds = req.departementIds ?? [];
     const resultat = await this.usersService.listUsers(filtres, {
       utilisateurId: req.user!.sub,
+      role: req.user!.role,
       departementIds,
     });
     return resultat;

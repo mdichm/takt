@@ -136,7 +136,7 @@ export class UsersService {
       departementId?: string;
       estActif?: boolean;
     },
-    contexte?: { utilisateurId: string; departementIds: string[] },
+    contexte?: { utilisateurId: string; role: string; departementIds: string[] },
   ) {
     const where: Record<string, unknown> = {};
     if (query.role) {
@@ -149,12 +149,28 @@ export class UsersService {
       where.estActif = query.estActif;
     }
 
-    // Appliquer le filtrage par département (rdep/gest ne voient que leur département)
-    if (contexte?.departementIds && contexte.departementIds.length > 0) {
-      Object.assign(
-        where,
-        appliquerFiltreDepartement(where, contexte.departementIds, 'departementId'),
-      );
+    // Portée par département (ST_TAKT §5.2) :
+    // - `admin` et `dir` ont une portée globale (tous les départements) ;
+    // - `rdep` et `gest` ne voient que les utilisateurs de leurs départements.
+    //   Un compte sans département n'a aucune portée : la liste est refusée
+    //   plutôt que d'exposer l'ensemble des comptes (REC-DEMO-01).
+    if (contexte) {
+      const porteeGlobale = contexte.role === 'admin' || contexte.role === 'dir';
+      if (!porteeGlobale) {
+        if (contexte.departementIds.length === 0) {
+          throw new ApiError(
+            CODES_ERREUR_API.FORBIDDEN,
+            403,
+            'Aucun département associé à cet utilisateur',
+          );
+        }
+        // Le filtre de portée remplace tout filtre explicite : un
+        // `departementId` hors périmètre ne peut pas élargir la liste.
+        Object.assign(
+          where,
+          appliquerFiltreDepartement(where, contexte.departementIds, 'departementId'),
+        );
+      }
     }
 
     const [data, total] = await this.prisma.$transaction([

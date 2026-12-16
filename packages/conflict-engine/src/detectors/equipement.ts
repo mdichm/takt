@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Conflit, ContexteConflits, SeanceAAnalyser } from '../types';
+import { Conflit, ContexteConflits, SeanceAAnalyser } from '../types.js';
 
 /**
  * CONFLIT EQUIPEMENT (AVERTISSEMENT)

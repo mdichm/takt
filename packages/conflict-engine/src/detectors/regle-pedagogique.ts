@@ -6,7 +6,7 @@ import {
   ContexteConflits,
   SeanceAAnalyser,
   SeveriteConflit,
-} from '../types';
+} from '../types.js';
 
 /**
  * CONFLIT REGLE_PEDAGOGIQUE (sévérité selon la règle)

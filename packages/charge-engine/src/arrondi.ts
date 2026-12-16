@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { ModeArrondi } from './types';
+import type { ModeArrondi } from './types.js';
 
 /**
  * Applique l'arrondi configuré à une valeur horaire.

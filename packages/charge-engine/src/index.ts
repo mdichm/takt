@@ -39,10 +39,10 @@
  * ```
  */
 
-export * from './types';
-export * from './arrondi';
-export * from './coefficients';
-export * from './seuils';
-export * from './equilibrage';
-export { computeCharge } from './compute-charge';
-export { computeCouverture } from './couverte';
+export * from './types.js';
+export * from './arrondi.js';
+export * from './coefficients.js';
+export * from './seuils.js';
+export * from './equilibrage.js';
+export { computeCharge } from './compute-charge.js';
+export { computeCouverture } from './couverte.js';

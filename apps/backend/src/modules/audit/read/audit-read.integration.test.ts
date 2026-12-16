@@ -13,13 +13,13 @@ import { join } from 'node:path';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { PRISMA } from '../../common/di/prisma.token';
-import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Reflector } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { CommonModule } from '../../common/common.module';
 import { AuditModule } from '../audit.module';
 import { ResponseEnvelopeInterceptor } from '../../common/http/response-envelope.interceptor';
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { ZodValidationInterceptor } from '../../common/pipes/zod-validation.interceptor';
 
 const DOSSIER_CLES = mkdtempSync(join(tmpdir(), 'takt-audit-read-int-jwt-'));
 const DATABASE_URL_TEST =
@@ -74,8 +74,8 @@ describe('Journal d’audit — lecture et export (integration, TAKT-L11-01)', (
       imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: [] }), CommonModule, AuditModule],
       providers: [
         Reflector,
+        { provide: APP_INTERCEPTOR, useClass: ZodValidationInterceptor },
         { provide: APP_INTERCEPTOR, useClass: ResponseEnvelopeInterceptor },
-        { provide: APP_PIPE, useClass: ZodValidationPipe },
       ],
     })
       .overrideProvider(PRISMA)

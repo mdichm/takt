@@ -327,12 +327,14 @@ describe('POST /auth/login, /auth/refresh, /auth/logout (TAKT-L03-03)', () => {
   it('refuse un refresh token transmis uniquement dans le corps JSON', async () => {
     const refreshToken = await obtenirRefreshToken();
 
+    // Le corps JSON du renouvellement est strict (GG-17) : toute propriété
+    // transmise est rejetée par la validation Zod avant le traitement.
     const reponse = await agent
       .post('/api/v1/auth/refresh')
       .send({ refreshToken })
-      .expect(401);
+      .expect(400);
 
-    expect(reponse.body.error.code).toBe('UNAUTHORIZED');
+    expect(reponse.body.error.code).toBe('VALIDATION_ERROR');
   });
 
   it('refuse le renouvellement après désactivation du compte et révoque ses sessions', async () => {

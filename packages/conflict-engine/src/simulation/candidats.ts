@@ -4,13 +4,13 @@
 import {
   intervalleSeance,
   intervallesSeChevauchent,
-} from '../helpers/creneaux';
+} from '../helpers/creneaux.js';
 import type {
   CandidatPlacement,
   ContexteSimulation,
   SalleSimulation,
   SeanceOccupee,
-} from './types';
+} from './types.js';
 
 /**
  * Génère les candidats de placement pour une séance.

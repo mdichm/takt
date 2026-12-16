@@ -1,8 +1,8 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Conflit, ContexteConflits, SeanceAAnalyser } from '../types';
-import { intervalleSeance } from '../helpers/creneaux';
+import { Conflit, ContexteConflits, SeanceAAnalyser } from '../types.js';
+import { intervalleSeance } from '../helpers/creneaux.js';
 
 /**
  * CONFLIT PAUSE (AVERTISSEMENT)

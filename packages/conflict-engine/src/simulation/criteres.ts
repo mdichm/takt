@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { Conflit } from '../types';
+import type { Conflit } from '../types.js';
 
 /**
  * Critères de qualité d'un candidat de placement (0-100 chacun).

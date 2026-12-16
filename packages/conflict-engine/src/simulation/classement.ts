@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { AlternativeSimulee } from './types';
+import type { AlternativeSimulee } from './types.js';
 
 /**
  * Poids de chaque sous-score pour le tri de départage.
