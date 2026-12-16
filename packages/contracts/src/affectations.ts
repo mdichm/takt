@@ -52,7 +52,9 @@ export const zAffectationPedagogiqueCascade = z.object({
 
 /** Données de modification d'une affectation pédagogique. */
 export const zAffectationPedagogiqueUpdate = z.object({
-  id: zUuid,
+  // L'identifiant de l'affectation est porté par l'URL ; le corps n'en a pas
+  // besoin (le champ reste accepté pour compatibilité).
+  id: zUuid.optional(),
   versionId: zUuid.optional(),
   semestreId: zUuid.optional(),
   departementId: zUuid.optional(),

@@ -9,20 +9,20 @@ import {
   SEVERITE_PAR_DEFAUT,
   TypeConflit,
   TYPES_CONFLIT,
-} from './types';
-import { detecterConflitEnseignant } from './detectors/enseignant';
-import { detecterConflitGroupe } from './detectors/groupe';
-import { detecterConflitSalle } from './detectors/salle';
-import { detecterConflitCapacite } from './detectors/capacite';
-import { detecterConflitEquipement } from './detectors/equipement';
-import { detecterConflitCompatibilite } from './detectors/compatibilite';
-import { detecterConflitIndisponibilite } from './detectors/indisponibilite';
-import { detecterConflitPause } from './detectors/pause';
-import { detecterConflitReglePedagogique } from './detectors/regle-pedagogique';
-import { detecterConflitVerrou } from './detectors/verrou';
-import { detecterConflitCovoiturage } from './detectors/covoiturage';
-import { detecterConflitVoeux } from './detectors/voeux';
-import { detecterConflitDonneeManquante } from './detectors/donnee-manquante';
+} from './types.js';
+import { detecterConflitEnseignant } from './detectors/enseignant.js';
+import { detecterConflitGroupe } from './detectors/groupe.js';
+import { detecterConflitSalle } from './detectors/salle.js';
+import { detecterConflitCapacite } from './detectors/capacite.js';
+import { detecterConflitEquipement } from './detectors/equipement.js';
+import { detecterConflitCompatibilite } from './detectors/compatibilite.js';
+import { detecterConflitIndisponibilite } from './detectors/indisponibilite.js';
+import { detecterConflitPause } from './detectors/pause.js';
+import { detecterConflitReglePedagogique } from './detectors/regle-pedagogique.js';
+import { detecterConflitVerrou } from './detectors/verrou.js';
+import { detecterConflitCovoiturage } from './detectors/covoiturage.js';
+import { detecterConflitVoeux } from './detectors/voeux.js';
+import { detecterConflitDonneeManquante } from './detectors/donnee-manquante.js';
 
 /**
  * Détecte tous les conflits d'une séance dans un contexte donné.

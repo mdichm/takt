@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { ChargeRuleSet, ChargeEnseignant, AlerteCharge, StatutCharge } from './types';
+import type { ChargeRuleSet, ChargeEnseignant, AlerteCharge, StatutCharge } from './types.js';
 
 /**
  * Détermine le statut de charge d'un enseignant selon les seuils configurés.

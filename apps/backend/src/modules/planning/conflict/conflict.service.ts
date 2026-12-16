@@ -4,6 +4,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PRISMA } from '../../common/di/prisma.token';
 import { PrismaClient } from '@takt/db';
+import { CODES_ERREUR_API, ApiError } from '../../common/http/api-error';
 
 /**
  * Types locaux (miroir de @takt/conflict-engine) pour éviter l'import ESM
@@ -41,10 +42,10 @@ interface SeanceAAAnalyserLocal {
   jour: Date;
   creneauDebutId: string;
   nbCreneaux?: number;
-  salleId?: string | null;
-  enseignantId?: string | null;
-  groupeId?: string | null;
-  activite?: string | null;
+  salleId?: string;
+  enseignantId?: string;
+  groupeId?: string;
+  activite?: string;
 }
 
 interface ContexteConflitsLocal {
@@ -53,23 +54,23 @@ interface ContexteConflitsLocal {
     jour: Date;
     creneauDebutId: string;
     nbCreneaux: number;
-    salleId?: string | null;
-    enseignantId?: string | null;
-    groupeId?: string | null;
+    salleId?: string;
+    enseignantId?: string;
+    groupeId?: string;
   }>;
-  salle: {
+  salle?: {
     id: string;
     capacite: number;
-    typeSalleId?: string | null;
+    typeSalleId?: string;
     equipements: string[];
-  } | null;
-  groupe: { id: string; effectif?: number | null } | null;
-  enseignant: { id: string; indisponibilites?: Date[] | null } | null;
+  };
+  groupe?: { id: string; effectif?: number };
+  enseignant?: { id: string; indisponibilites?: Date[] };
   contraintesIndisponibilite: string[];
   verrous: Array<{
     id: string;
-    seanceId?: string | null;
-    type: string;
+    seanceId?: string;
+    type: 'CRENEAU' | 'SALLE' | 'ENSEIGNANT' | 'ACTIVITE';
     valeur: string;
     poids: number;
   }>;
@@ -78,15 +79,15 @@ interface ContexteConflitsLocal {
     libelle: string;
     severite: SeveriteConflitLocal;
     estRespectee: boolean;
-    details?: Record<string, unknown> | null;
+    details?: Record<string, unknown>;
   }>;
   pauses: Array<{ nom: string; creneaux: string[] }>;
   creneauxOrdonnees: string[];
   pasDeTempsMinutes?: number;
   margeCapacite?: number;
-  typesSalleCompatibles?: Record<string, string[]> | null;
-  voeux?: { creneauxIndesirables: string[] } | null;
-  covoiturage?: { actif: boolean; compatible: boolean } | null;
+  typesSalleCompatibles?: Record<string, string[]>;
+  voeux?: { creneauxIndesirables: string[] };
+  covoiturage?: { actif: boolean; compatible: boolean };
 }
 
 interface ConflictDetectParams {
@@ -139,6 +140,32 @@ export class ConflictService {
     } = params;
 
     const jourNum = Number(jour);
+    if (!Number.isInteger(jourNum) || jourNum < 1 || jourNum > 6) {
+      throw new ApiError(
+        CODES_ERREUR_API.BAD_REQUEST,
+        400,
+        'Le jour doit être compris entre 1 et 6',
+        { champ: 'jour' },
+      );
+    }
+    if (!Number.isInteger(nbCreneaux) || nbCreneaux < 1) {
+      throw new ApiError(
+        CODES_ERREUR_API.BAD_REQUEST,
+        400,
+        'Le nombre de créneaux doit être supérieur à 0',
+        { champ: 'nbCreneaux' },
+      );
+    }
+
+    // La version doit exister : une version inconnue vaut 404, jamais 500.
+    const version = await this.prisma.version.findUnique({
+      where: { id: versionId },
+      select: { id: true },
+    });
+    if (!version) {
+      throw new ApiError(CODES_ERREUR_API.NOT_FOUND, 404, 'Version introuvable');
+    }
+
     const jourDate = jourToDate(jourNum);
 
     // Séances concurrentes (même version, même jour, hors soi-même en mise à jour).
@@ -170,7 +197,7 @@ export class ConflictService {
     }));
 
     // Salle avec capacités et équipements.
-    let salle: ContexteConflitsLocal['salle'] = null;
+    let salle: ContexteConflitsLocal['salle'];
     if (salleId) {
       const s = await this.prisma.salle.findUnique({
         where: { id: salleId },
@@ -194,7 +221,7 @@ export class ConflictService {
     }
 
     // Groupe : pas de champ effectif sur Groupe → pas de contrôle capacité.
-    let groupe: ContexteConflitsLocal['groupe'] = null;
+    let groupe: ContexteConflitsLocal['groupe'];
     if (groupeId) {
       const g = await this.prisma.groupe.findUnique({
         where: { id: groupeId },
@@ -206,7 +233,7 @@ export class ConflictService {
     }
 
     // Enseignant.
-    let enseignant: ContexteConflitsLocal['enseignant'] = null;
+    let enseignant: ContexteConflitsLocal['enseignant'];
     if (enseignantId) {
       const e = await this.prisma.enseignant.findUnique({
         where: { id: enseignantId },
@@ -277,6 +304,64 @@ export class ConflictService {
       conflits = engine.detectConflicts(seance, contexte);
     } catch (err) {
       this.logger.error('Impossible d\'exécuter le moteur de conflits', err as Error);
+    }
+
+    return {
+      conflits,
+      bloquant: conflits.some((c) => c.severite === 'BLOQUANT'),
+    };
+  }
+
+  /**
+   * Liste les conflits de toutes les séances d'une version.
+   *
+   * Utilisé quand la projection d'une séance (jour, créneau, nombre de
+   * créneaux) n'est pas fournie : la lecture porte alors sur l'ensemble de la
+   * version. Une version sans séance ne produit aucun conflit.
+   */
+  async listerConflitsVersion(versionId: string): Promise<ConflitDetectResult> {
+    const version = await this.prisma.version.findUnique({
+      where: { id: versionId },
+      select: { id: true },
+    });
+    if (!version) {
+      throw new ApiError(CODES_ERREUR_API.NOT_FOUND, 404, 'Version introuvable');
+    }
+
+    const seances = await this.prisma.seance.findMany({
+      where: { versionId },
+      select: {
+        id: true,
+        jour: true,
+        creneauDebutId: true,
+        nbCreneaux: true,
+        salleId: true,
+        enseignantId: true,
+        groupeId: true,
+        typeEnseignementId: true,
+      },
+      orderBy: [{ jour: 'asc' }, { creneauDebutId: 'asc' }],
+    });
+
+    const conflits: ConflitLocal[] = [];
+    for (const seance of seances) {
+      const resultat = await this.detecterConflits({
+        versionId,
+        jour: seance.jour,
+        creneauDebutId: seance.creneauDebutId,
+        nbCreneaux: seance.nbCreneaux,
+        salleId: seance.salleId,
+        enseignantId: seance.enseignantId,
+        groupeId: seance.groupeId,
+        typeEnseignementId: seance.typeEnseignementId,
+        seanceIdExclude: seance.id,
+      });
+      for (const conflit of resultat.conflits) {
+        conflits.push({
+          ...conflit,
+          details: { ...conflit.details, seanceId: seance.id },
+        });
+      }
     }
 
     return {

@@ -25,6 +25,7 @@ interface Ctx {
   prisma: ReturnType<typeof creerPrismaClient>;
   agent: Agent;
   tokenRdep: string;
+  tokenAdmin: string;
   versionId: string;
   salleId: string;
   groupeId: string;
@@ -68,6 +69,7 @@ describe('Conflits (TAKT-L06-05)', () => {
   let prisma: ReturnType<typeof creerPrismaClient>;
   let agent: Agent;
   let tokenRdep: string;
+  let tokenAdmin: string;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -115,6 +117,26 @@ describe('Conflits (TAKT-L06-05)', () => {
     tokenRdep = tokenService.signAccessToken({
       sub: rdep.id,
       role: 'rdep',
+      departementIds: [],
+    }).token;
+
+    await prisma.role.upsert({
+      where: { code: 'admin' },
+      update: {},
+      create: { code: 'admin', libelle: 'Admin' },
+    });
+    const admin = await prisma.utilisateur.create({
+      data: {
+        email: 'conflict-admin@test.takt',
+        motDePasseHash: hash,
+        nom: 'Admin',
+        prenom: 'T',
+        role: { connect: { code: 'admin' } },
+      },
+    });
+    tokenAdmin = tokenService.signAccessToken({
+      sub: admin.id,
+      role: 'admin',
       departementIds: [],
     }).token;
     const etablissement = await prisma.etablissement.upsert({
@@ -224,6 +246,7 @@ describe('Conflits (TAKT-L06-05)', () => {
       prisma,
       agent,
       tokenRdep,
+      tokenAdmin,
       versionId: version.id,
       salleId: salle.id,
       groupeId: groupe.id,
@@ -248,6 +271,77 @@ describe('Conflits (TAKT-L06-05)', () => {
       await ctx.prisma.$disconnect();
       await ctx.application.close();
     }
+  });
+
+  it('GET /versions/:id/conflits sans projection : lecture au niveau de la version (200)', async () => {
+    const ctx = globalThis.__conflictCtx!;
+    const res = await ctx.agent
+      .get(`/api/v1/versions/${ctx.versionId}/conflits`)
+      .set('Authorization', 'Bearer ' + ctx.tokenRdep)
+      .expect(200);
+    expect(res.body.error).toBeNull();
+    expect(Array.isArray(res.body.data.conflits)).toBe(true);
+    expect(typeof res.body.data.bloquant).toBe('boolean');
+  });
+
+  it('GET /versions/:id/conflits projection partielle : 400 VALIDATION_ERROR', async () => {
+    const ctx = globalThis.__conflictCtx!;
+    const res = await ctx.agent
+      .get(`/api/v1/versions/${ctx.versionId}/conflits`)
+      .set('Authorization', 'Bearer ' + ctx.tokenRdep)
+      .query({ jour: 1 })
+      .expect(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('GET /versions/:id/conflits version inconnue : 404', async () => {
+    const ctx = globalThis.__conflictCtx!;
+    const res = await ctx.agent
+      .get('/api/v1/versions/00000000-0000-4000-8000-000000000999/conflits')
+      .set('Authorization', 'Bearer ' + ctx.tokenRdep)
+      .expect(404);
+    expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('GET /versions/:id/couverture : 200 avec le taux de couverture', async () => {
+    const ctx = globalThis.__conflictCtx!;
+    const res = await ctx.agent
+      .get(`/api/v1/versions/${ctx.versionId}/couverture`)
+      .set('Authorization', 'Bearer ' + ctx.tokenRdep)
+      .expect(200);
+    expect(res.body.error).toBeNull();
+    expect(typeof res.body.data.tauxGlobal).toBe('number');
+  });
+
+  it('GET /versions/:id/couverture version inconnue : 404', async () => {
+    const ctx = globalThis.__conflictCtx!;
+    const res = await ctx.agent
+      .get('/api/v1/versions/00000000-0000-4000-8000-000000000999/couverture')
+      .set('Authorization', 'Bearer ' + ctx.tokenRdep)
+      .expect(404);
+    expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('GET /seances?versionId=... : 200 avec la liste paginée', async () => {
+    const ctx = globalThis.__conflictCtx!;
+    const res = await ctx.agent
+      .get('/api/v1/seances')
+      .set('Authorization', 'Bearer ' + ctx.tokenAdmin)
+      .query({ versionId: ctx.versionId })
+      .expect(200);
+    expect(res.body.error).toBeNull();
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.meta.total).toBeGreaterThanOrEqual(0);
+  });
+
+  it('GET /seances?versionId=invalide : 400 VALIDATION_ERROR', async () => {
+    const ctx = globalThis.__conflictCtx!;
+    const res = await ctx.agent
+      .get('/api/v1/seances')
+      .set('Authorization', 'Bearer ' + ctx.tokenAdmin)
+      .query({ versionId: 'pas-un-uuid' })
+      .expect(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 
   it('GET /versions/:id/conflits : pas de conflit (200)', async () => {

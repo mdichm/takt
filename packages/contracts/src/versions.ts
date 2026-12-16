@@ -16,7 +16,8 @@ import { zPlacementPersistee } from './generation';
 export const zVersion = z.object({
   semestreId: zUuid,
   anneeId: zUuid.optional(),
-  etat: zEtatVersion.default('initial'),
+  // Sans valeur fournie, le backend applique son état par défaut (`brouillon`).
+  etat: zEtatVersion.optional(),
   snapshotId: zUuid.nullish(),
   sourceVersionId: zUuid.optional(),
 });

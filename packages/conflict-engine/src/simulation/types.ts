@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { Conflit } from '../types';
+import type { Conflit } from '../types.js';
 
 /**
  * Types de simulation d'alternatives de placement — TAKT-L06-06

@@ -54,6 +54,15 @@ export class CouvertureService implements IGardeCouverture {
   async calculerCouverture(
     versionId: string,
   ): Promise<ResultatCouvertureLocal> {
+    // 0. Existence de la version : une version inconnue vaut 404, jamais 500.
+    const version = await this.prisma.version.findUnique({
+      where: { id: versionId },
+      select: { id: true },
+    });
+    if (!version) {
+      throw new ApiError(CODES_ERREUR_API.NOT_FOUND, 404, 'Version introuvable');
+    }
+
     // 1. Affectations de la version
     const affectations = await this.prisma.affectationPedagogique.findMany({
       where: { versionId },

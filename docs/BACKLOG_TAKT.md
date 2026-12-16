@@ -109,8 +109,8 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 | **L14** | Recette des 29 écrans et corrections d'anomalies     | 19      | 60      | P5    | J70     | L12, L13      |
 | **L15** | Assainissement de l'audit et remédiation solveur     | 2       | 16      | P5    | J70     | L14           |
 | | **L16** | Démonstration persistante Docker/Dockge               | 1       | 8       | P5    | J70     | L15           |
-| **L17** | Corrections de l'audit de la démonstration           | 5       | 23      | P5    | J70     | L16           |
-|         | **TOTAL**                                           | **134** | **705** |       |         |               |
+| **L17** | Corrections de l'audit de la démonstration           | 6       | 31      | P5    | J70     | L16           |
+|         | **TOTAL**                                           | **135** | **713** |       |         |               |
 
 ### 2.1 Répartition de la charge
 
@@ -1483,7 +1483,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Tests exigés** : `./scripts/test-demo-deploy.sh` et `docker compose -f deploy/takt-demo/docker-compose.demo.yml config`.
 - **SP** : 8 · **Dépend de** : `TAKT-L15-01` · **Statut** : Terminé.
 
-### Lot L17 — Corrections de l'audit de la démonstration (5 tickets · 23 SP)
+### Lot L17 — Corrections de l'audit de la démonstration (6 tickets · 31 SP)
 
 #### TAKT-L17-01 — Révoquer réellement la famille de refresh tokens lors de la déconnexion frontend
 
@@ -1514,6 +1514,12 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif** : Ne pas monter Swagger en production et limiter `script-src` à `'self'` dans la démonstration.
 - **Exigences** : `GG-02`, `GG-03`, `GG-04`, `GG-06`, `GG-13`, `GG-15`, `TE-API-06`.
 - **SP** : 5 · **Dépend de** : `TAKT-L17-02` · **Statut** : Terminé.
+
+#### TAKT-L17-06 — Corriger la portée RBAC de la liste des utilisateurs et les erreurs 500 des endpoints de planning
+
+- **Objectif** : Fermer la fuite de portée de `GET /api/v1/users` (rôles `rdep`/`gest` limités à leurs départements, `admin`/`dir` globaux) et supprimer les erreurs 500 des endpoints de planning (`/versions/:id/conflits`, `/versions/:id/couverture`, `/seances`, `POST /seances`) en rétablissant la validation Zod effective des entrées externes et la résolution ESM des moteurs purs.
+- **Exigences** : `GG-01`, `GG-03`, `GG-04`, `GG-05`, `GG-06`, `GG-07`, `GG-13`, `GG-15`, `ST_TAKT §3.2`, `ST_TAKT §5.2`, `TE-API-02`, `TE-API-06`, `TE-TEST-05`, `EX-ROL-01`, `EX-ROL-02`, `EX-DAT-05`, `REC-DEMO-01`…`REC-DEMO-05`.
+- **SP** : 8 · **Dépend de** : `TAKT-L17-01` · **Statut** : Terminé.
 
 ---
 

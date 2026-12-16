@@ -24,6 +24,17 @@ export const zAuditEntree = z.object({
 
 export type AuditEntree = z.infer<typeof zAuditEntree>;
 
+/**
+ * Filtre de date : date du jour (`AAAA-MM-JJ`) ou horodatage ISO 8601.
+ *
+ * Les écrans d'audit saisissent des dates calendaires ; le backend les
+ * convertit en bornes temporelles.
+ */
+export const zDateFiltre = z.union([
+  zDateIso,
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide (format attendu : AAAA-MM-JJ)'),
+]);
+
 /** Filtres de consultation du journal d'audit (étend zAudit de versions.ts). */
 export const zAuditFiltres = zPaginationQuery
   .merge(zSearchFilter)
@@ -33,8 +44,8 @@ export const zAuditFiltres = zPaginationQuery
       entite: z.string().trim().min(1).optional(),
       entiteId: z.string().trim().min(1).optional(),
       utilisateurId: zUuid.optional(),
-      dateFrom: zDateIso.optional(),
-      dateTo: zDateIso.optional(),
+      dateFrom: zDateFiltre.optional(),
+      dateTo: zDateFiltre.optional(),
     })
   )
   .refine(
@@ -79,8 +90,8 @@ export const zSecurityEventFiltres = zPaginationQuery
     z.object({
       type: z.string().trim().min(1).optional(),
       utilisateurId: zUuid.optional(),
-      dateFrom: zDateIso.optional(),
-      dateTo: zDateIso.optional(),
+      dateFrom: zDateFiltre.optional(),
+      dateTo: zDateFiltre.optional(),
     })
   )
   .refine(

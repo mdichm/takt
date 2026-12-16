@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { ChargeEnseignant, ChargeDepartement } from './types';
+import type { ChargeEnseignant, ChargeDepartement } from './types.js';
 
 /**
  * Agrège les charges par département et calcule les indicateurs d'équilibrage.

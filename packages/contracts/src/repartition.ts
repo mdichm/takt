@@ -127,6 +127,15 @@ export const zPlanEtudesMatiereParams = z.object({
   id: zUuid,
 });
 
+/**
+ * Identifiant du plan d'études pour les routes de collection de matières
+ * (`/plans-etudes/:planEtudesId/matieres`) : l'identifiant de la matière
+ * n'y figure pas.
+ */
+export const zPlanEtudesMatiereCollectionParams = z.object({
+  planEtudesId: zUuid,
+});
+
 /** Filtres de la liste des matières d'un plan d'études. */
 export const zPlanEtudesMatiereList = zPaginationQuery
   .extend(zSearchFilter.shape)
@@ -140,6 +149,9 @@ export type PlanEtudesMatiere = z.infer<typeof zPlanEtudesMatiere>;
 export type PlanEtudesMatiereCreate = z.infer<typeof zPlanEtudesMatiereCreate>;
 export type PlanEtudesMatiereUpdate = z.infer<typeof zPlanEtudesMatiereUpdate>;
 export type PlanEtudesMatiereParams = z.infer<typeof zPlanEtudesMatiereParams>;
+export type PlanEtudesMatiereCollectionParams = z.infer<
+  typeof zPlanEtudesMatiereCollectionParams
+>;
 export type PlanEtudesMatiereListFilters = z.infer<typeof zPlanEtudesMatiereList>;
 
 /** Groupe héritant d'un plan d'études via son niveau. */

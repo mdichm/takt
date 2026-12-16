@@ -10,6 +10,7 @@ const VERSION_ID = '88888888-8888-8888-8888-888888888888';
 
 function creerPrismaMock() {
   return {
+    version: { findUnique: vi.fn().mockResolvedValue({ id: VERSION_ID }) },
     affectationPedagogique: { findMany: vi.fn() },
     seance: { findMany: vi.fn() },
   };
@@ -33,6 +34,15 @@ describe('CouvertureService (TAKT-L06-09)', () => {
     vi.clearAllMocks();
     prisma = creerPrismaMock();
     service = creerService(prisma);
+  });
+
+  it('version inconnue -> ApiError 404', async () => {
+    prisma.version.findUnique.mockResolvedValue(null);
+
+    await expect(service.calculerCouverture(VERSION_ID)).rejects.toMatchObject({
+      code: CODES_ERREUR_API.NOT_FOUND,
+      status: 404,
+    });
   });
 
   it('100 pct : affectation couverte exactement -> estConforme true', async () => {

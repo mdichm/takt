@@ -6,11 +6,11 @@ import type {
   AffectationCharge,
   ChargeEnseignant,
   ResultatCalculCharge,
-} from './types';
-import { appliquerArrondi } from './arrondi';
-import { appliquerCoefficient } from './coefficients';
-import { determinerStatut, genererAlertesEnseignant, genererAlertesEquilibrage } from './seuils';
-import { agregerParDepartementAvecMap, calculerEcartsEquilibrage } from './equilibrage';
+} from './types.js';
+import { appliquerArrondi } from './arrondi.js';
+import { appliquerCoefficient } from './coefficients.js';
+import { determinerStatut, genererAlertesEnseignant, genererAlertesEquilibrage } from './seuils.js';
+import { agregerParDepartementAvecMap, calculerEcartsEquilibrage } from './equilibrage.js';
 
 /**
  * Calcule la charge horaire pour un ensemble d'affectations selon un jeu de règles.

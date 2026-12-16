@@ -23,6 +23,7 @@ import {
   zPlanEtudesMatiereCreate,
   zPlanEtudesMatiereList,
   zPlanEtudesMatiereParams,
+  zPlanEtudesMatiereCollectionParams,
   zPlanEtudesMatiereUpdate,
   zPlanEtudesParams,
   zPlanEtudesResolution,
@@ -32,6 +33,7 @@ import {
   type PlanEtudesMatiereCreate,
   type PlanEtudesMatiereListFilters,
   type PlanEtudesMatiereParams,
+  type PlanEtudesMatiereCollectionParams,
   type PlanEtudesMatiereUpdate,
   type PlanEtudesParams,
   type PlanEtudesResolution,
@@ -233,14 +235,14 @@ export class PlanEtudesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(...ROLES_LECTURE)
   @HttpCode(HttpStatus.OK)
-  @ZodValidation({ params: zPlanEtudesMatiereParams, query: zPlanEtudesMatiereList })
+  @ZodValidation({ params: zPlanEtudesMatiereCollectionParams, query: zPlanEtudesMatiereList })
   @ApiOperation({ summary: 'Liste des matières d’un plan d’études' })
   @ApiResponse({ status: 200, description: 'Liste des matières du plan' })
   @ApiResponse({ status: 401, description: 'Non authentifié' })
   @ApiResponse({ status: 403, description: 'Interdit ou hors périmètre' })
   @ApiResponse({ status: 404, description: 'Plan d’études introuvable' })
   async listMatieres(
-    @Param() params: PlanEtudesMatiereParams,
+    @Param() params: PlanEtudesMatiereCollectionParams,
     @Req() req: RequeteAvecUtilisateur,
   ): Promise<unknown> {
     const query = (req.query ?? {}) as unknown as PlanEtudesMatiereListFilters;
@@ -267,7 +269,7 @@ export class PlanEtudesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(...ROLES_ECRITURE)
   @HttpCode(HttpStatus.CREATED)
-  @ZodValidation({ params: zPlanEtudesMatiereParams, body: zPlanEtudesMatiereCreate })
+  @ZodValidation({ params: zPlanEtudesMatiereCollectionParams, body: zPlanEtudesMatiereCreate })
   @ApiOperation({ summary: 'Ajoute une matière à un plan d’études' })
   @ApiResponse({ status: 201, description: 'Matière ajoutée' })
   @ApiResponse({ status: 400, description: 'Requête invalide' })
@@ -276,7 +278,7 @@ export class PlanEtudesController {
   @ApiResponse({ status: 404, description: 'Plan d’études introuvable' })
   @ApiResponse({ status: 409, description: 'Conflit (matière déjà présente)' })
   async ajouterMatiere(
-    @Param() params: PlanEtudesMatiereParams,
+    @Param() params: PlanEtudesMatiereCollectionParams,
     @Body() corps: PlanEtudesMatiereCreate,
     @Req() req: RequeteAvecUtilisateur,
   ): Promise<unknown> {

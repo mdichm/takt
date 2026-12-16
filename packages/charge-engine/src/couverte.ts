@@ -8,7 +8,7 @@ import type {
   ResultatCouverture,
   SeanceCouverture,
   StatutCouverture,
-} from './types';
+} from './types.js';
 
 const MINUTES_PAR_HEURE = 60;
 

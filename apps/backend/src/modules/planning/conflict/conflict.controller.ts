@@ -22,15 +22,34 @@ import { ConflictService } from './conflict.service';
 
 const ROLES_LECTURE = ['admin', 'gest', 'rdep', 'dir'] as const;
 
-/** Paramètres de lecture des conflits d'une séance projetée sur une version. */
-const zConflitQuery = z.object({
-  jour: z.coerce.number().int().min(1).max(6),
-  creneauDebutId: zUuid,
-  nbCreneaux: z.number().int().positive(),
-  salleId: zUuid.nullish().optional(),
-  enseignantId: zUuid.nullish().optional(),
-  groupeId: zUuid.nullish().optional(),
-});
+/**
+ * Paramètres de lecture des conflits d'une séance projetée sur une version.
+ *
+ * La projection (`jour`, `creneauDebutId`, `nbCreneaux`) est facultative : sans
+ * elle, la lecture porte sur l'ensemble des séances de la version. Une
+ * projection partielle est invalide (400).
+ */
+const zConflitQuery = z
+  .object({
+    jour: z.coerce.number().int().min(1).max(6).optional(),
+    creneauDebutId: zUuid.optional(),
+    nbCreneaux: z.coerce.number().int().positive().optional(),
+    salleId: zUuid.nullish().optional(),
+    enseignantId: zUuid.nullish().optional(),
+    groupeId: zUuid.nullish().optional(),
+  })
+  .superRefine((query, contexte) => {
+    const projection = [query.jour, query.creneauDebutId, query.nbCreneaux];
+    const fournis = projection.filter((valeur) => valeur !== undefined).length;
+    if (fournis !== 0 && fournis !== projection.length) {
+      contexte.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Les paramètres jour, creneauDebutId et nbCreneaux sont requis ensemble pour projeter une séance',
+        path: ['jour'],
+      });
+    }
+  });
 
 @ApiTags('Conflits')
 @ApiBearerAuth()
@@ -58,11 +77,19 @@ export class ConflictController {
     @Param() params: { id: string },
     @Query() query: z.infer<typeof zConflitQuery>,
   ) {
+    const { jour, creneauDebutId, nbCreneaux } = query;
+
+    if (jour === undefined || creneauDebutId === undefined || nbCreneaux === undefined) {
+      // Lecture au niveau de la version : aucun conflit si la version n'a pas
+      // encore de séance (REC-DEMO-02).
+      return this.service.listerConflitsVersion(params.id);
+    }
+
     return this.service.detecterConflits({
       versionId: params.id,
-      jour: query.jour,
-      creneauDebutId: query.creneauDebutId,
-      nbCreneaux: query.nbCreneaux,
+      jour,
+      creneauDebutId,
+      nbCreneaux,
       salleId: query.salleId,
       enseignantId: query.enseignantId,
       groupeId: query.groupeId,

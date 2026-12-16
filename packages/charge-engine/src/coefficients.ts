@@ -1,7 +1,7 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { ChargeRuleSet, AffectationCharge } from './types';
+import type { ChargeRuleSet, AffectationCharge } from './types.js';
 
 /**
  * Calcule le volume pondéré par le coefficient du type d'enseignement.

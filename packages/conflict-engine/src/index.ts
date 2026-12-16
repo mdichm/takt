@@ -18,26 +18,26 @@
  * ```
  */
 
-export * from './types';
+export * from './types.js';
 export {
   detectConflicts,
   aConflitBloquant,
   LISTE_TYPES_CONFLIT,
   severiteParDefaut,
-} from './detect-conflicts';
+} from './detect-conflicts.js';
 
-export * from './simulation/types';
+export * from './simulation/types.js';
 export {
   calculerScore,
   pondererConflits,
-} from './simulation/score';
+} from './simulation/score.js';
 export {
   evaluerContinuite,
   evaluerHeuresTardives,
   evaluerPreferences,
-} from './simulation/criteres';
+} from './simulation/criteres.js';
 export {
   genererCandidats,
   filtrerSallesLibres,
-} from './simulation/candidats';
-export { classerAlternatives } from './simulation/classement';
+} from './simulation/candidats.js';
+export { classerAlternatives } from './simulation/classement.js';
