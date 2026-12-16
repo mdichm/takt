@@ -17,11 +17,20 @@ class ReflectorMock {
   }
 }
 
-function creerContexte(utilisateur: UtilisateurConnecte | undefined): ExecutionContext {
+interface RequeteTest {
+  user: UtilisateurConnecte | undefined;
+  departementIds?: string[];
+}
+
+function creerContexte(
+  utilisateur: UtilisateurConnecte | undefined,
+  requete: RequeteTest = { user: undefined },
+): ExecutionContext {
+  requete.user = utilisateur;
   const getHandler = () => ({});
   const getClass = () => ({});
   const switchToHttp = () => ({
-    getRequest: () => ({ user: utilisateur }),
+    getRequest: () => requete,
   });
   return {
     getHandler,
@@ -50,6 +59,24 @@ describe('DepartmentScopeGuard', () => {
     expect(guard.canActivate(contexte)).toBe(true);
   });
 
+  it('donne une portée globale à un admin rattaché à un département', () => {
+    const reflector = new ReflectorMock();
+    reflector.set('departmentScope', true);
+    const guard = new DepartmentScopeGuard(reflector as unknown as Reflector);
+    const requete: RequeteTest = { user: undefined };
+    const contexte = creerContexte(
+      {
+        sub: 'u1',
+        role: 'admin',
+        departementIds: ['d1'],
+      },
+      requete,
+    );
+
+    expect(guard.canActivate(contexte)).toBe(true);
+    expect(requete.departementIds).toEqual([]);
+  });
+
   it('autorise l’accès pour un dir sans département (tableau vide = tous)', () => {
     const reflector = new ReflectorMock();
     reflector.set('departmentScope', true);
@@ -62,16 +89,40 @@ describe('DepartmentScopeGuard', () => {
     expect(guard.canActivate(contexte)).toBe(true);
   });
 
+  it('donne une portée globale à une direction rattachée à un département', () => {
+    const reflector = new ReflectorMock();
+    reflector.set('departmentScope', true);
+    const guard = new DepartmentScopeGuard(reflector as unknown as Reflector);
+    const requete: RequeteTest = { user: undefined };
+    const contexte = creerContexte(
+      {
+        sub: 'u1',
+        role: 'dir',
+        departementIds: ['d1'],
+      },
+      requete,
+    );
+
+    expect(guard.canActivate(contexte)).toBe(true);
+    expect(requete.departementIds).toEqual([]);
+  });
+
   it('autorise l’accès pour un rdep ayant un département', () => {
     const reflector = new ReflectorMock();
     reflector.set('departmentScope', true);
     const guard = new DepartmentScopeGuard(reflector as unknown as Reflector);
-    const contexte = creerContexte({
-      sub: 'u1',
-      role: 'rdep',
-      departementIds: ['d1'],
-    });
+    const requete: RequeteTest = { user: undefined };
+    const contexte = creerContexte(
+      {
+        sub: 'u1',
+        role: 'rdep',
+        departementIds: ['d1'],
+      },
+      requete,
+    );
+
     expect(guard.canActivate(contexte)).toBe(true);
+    expect(requete.departementIds).toEqual(['d1']);
   });
 
   it('refuse l’accès (403) pour un rdep sans département sur une route avec scope', () => {
