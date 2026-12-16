@@ -47,11 +47,9 @@ export class DepartmentScopeGuard {
 
     const departementIds = utilisateur.departementIds ?? [];
 
-    // admin et dir n'ont pas de département restreint (tableau vide = tous)
-    if (
-      (utilisateur.role === 'admin' || utilisateur.role === 'dir') &&
-      departementIds.length === 0
-    ) {
+    // admin et dir ont une portée globale, même s'ils sont rattachés à un
+    // département (tableau vide = aucun filtrage).
+    if (utilisateur.role === 'admin' || utilisateur.role === 'dir') {
       request.departementIds = [];
       return true;
     }
