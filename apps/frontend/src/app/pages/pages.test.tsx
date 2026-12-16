@@ -541,6 +541,49 @@ describe('page EC-ADM-01 (réelle, lot L09-04)', () => {
     expect(screen.getAllByText(/Utilisateurs/i).length).toBeGreaterThan(0);
     cleanup();
   });
+
+  it('EC-ADM-01 affiche les codes de rôle et de département au lieu des identifiants', async () => {
+    const roleId = '22222222-2222-4222-8222-222222222222';
+    const departementId = '33333333-3333-4333-8333-333333333333';
+    vi.mocked(api.get).mockResolvedValue({
+      data: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          email: 'alice@example.fr',
+          nom: 'Dupont',
+          prenom: 'Alice',
+          roleId,
+          roleCode: 'admin',
+          departementId,
+          departementCode: 'INFO',
+          estActif: true,
+        },
+        {
+          id: '44444444-4444-4444-8444-444444444444',
+          email: 'bob@example.fr',
+          nom: 'Martin',
+          prenom: 'Bob',
+          roleId: '55555555-5555-4555-8555-555555555555',
+          roleCode: 'rdep',
+          departementId: null,
+          departementCode: null,
+          estActif: true,
+        },
+      ],
+      meta: { requestId: 'test', timestamp: new Date().toISOString() },
+    });
+
+    renderWithQuery(<EC_ADM_01 />);
+
+    await waitFor(() => expect(screen.getByText('alice@example.fr')).toBeInTheDocument());
+    expect(screen.getByText('admin')).toBeInTheDocument();
+    expect(screen.getByText('INFO')).toBeInTheDocument();
+    expect(screen.getByText('rdep')).toBeInTheDocument();
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.queryByText(roleId)).not.toBeInTheDocument();
+    expect(screen.queryByText(departementId)).not.toBeInTheDocument();
+    cleanup();
+  });
 });
 
 /** EC-ADM-02 est une page réelle (lot L09-04) qui délègue à ReferentielsAdminPage. */

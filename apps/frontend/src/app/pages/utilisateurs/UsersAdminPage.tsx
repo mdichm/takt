@@ -24,16 +24,16 @@ export default function UsersAdminPage(): JSX.Element {
       { cle: 'nom', libelle: dictUtilisateurs.champ.nom, triable: true },
       { cle: 'prenom', libelle: dictUtilisateurs.champ.prenom, triable: true },
       {
-        cle: 'roleId',
+        cle: 'roleCode',
         libelle: dictUtilisateurs.champ.role,
         triable: false,
-        acceseur: (item) => String(item.roleId),
+        acceseur: (item) => item.roleCode ?? '—',
       },
       {
-        cle: 'departementId',
+        cle: 'departementCode',
         libelle: dictUtilisateurs.champ.departement,
         triable: false,
-        acceseur: (item) => String(item.departementId ?? '—'),
+        acceseur: (item) => item.departementCode ?? '—',
       },
       {
         cle: 'estActif',

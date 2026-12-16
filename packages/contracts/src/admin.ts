@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { z } from 'zod';
-import { zUuid, zEmail, zDateIso } from './common';
+import { zUuid, zEmail, zDateIso, zRoleCode } from './common';
 import { zRole, zConfigSystemeUpdate, type Role, type ConfigSystemeUpdate } from './referentiels';
 
 /** Utilisateur vu depuis l’administration (lecture). */
@@ -12,7 +12,11 @@ export const zUtilisateurAdmin = z.object({
   nom: z.string().trim().min(1),
   prenom: z.string().trim().min(1),
   roleId: zUuid,
+  /** Code métier du rôle (admin, gest, rdep, dir) pour l’affichage lisible. */
+  roleCode: zRoleCode.nullable(),
   departementId: zUuid.nullable(),
+  /** Code métier du département pour l’affichage lisible. */
+  departementCode: z.string().trim().min(1).nullable(),
   estActif: z.boolean(),
 });
 
