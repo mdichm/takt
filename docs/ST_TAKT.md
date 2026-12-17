@@ -26,7 +26,7 @@
 | -------------------- | ------------------------------- | ------------ | ------------------------------------------------------- |
 | Frontend             | React                           | 18.3         | Écosystème mature, compatibilité @dnd-kit (E0.3f §1)    |
 | Frontend             | TypeScript                      | 5.5          | Typage statique, détection précoce des erreurs          |
-| Frontend build       | Vite                            | 5.4          | Build rapide, HMR                                       |
+| Frontend build       | Vite                            | 6.4.6        | Build rapide, HMR, correctif GHSA-p4f5-76q4-ffq7       |
 | Frontend paquets     | pnpm                            | 9.x          | Installation rapide, workspaces                         |
 | Frontend styling     | CSS custom properties + PostCSS | —            | Design tokens E0.3e, préfixes                           |
 | Frontend état        | Zustand                         | 4.x          | Store léger, intégration React                          |
@@ -35,7 +35,7 @@
 | Frontend formulaires | React Hook Form                 | 7.x          | Validation, gestion erreurs, performance                |
 | Frontend validation  | Zod                             | 3.x          | Schémas partagés frontend/backend                       |
 | Frontend routing     | React Router                    | 6.x          | Routage déclaratif, guards, lazy loading                |
-| Frontend tests       | Vitest + Testing Library        | 2.x          | Tests unitaires et d'intégration                        |
+| Frontend tests       | Vitest + Testing Library        | 3.x          | Tests unitaires et d'intégration                        |
 | Frontend E2E         | Playwright                      | 1.4x         | Tests navigateur, parcours critiques                    |
 | Backend              | Node.js                         | 24 LTS       | Runtime unifié avec le frontend                         |
 | Backend framework    | NestJS                          | 10+          | Monolithe modulaire, OpenAPI (@nestjs/swagger)          |

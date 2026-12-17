@@ -22,6 +22,12 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov', 'html'],
       reportsDirectory: './coverage',
+      // Seuls les sources applicatives sont mesurées : cela exclut les
+      // dépendances installées et les modules virtuels Vite 6
+      // (« \0vite/dynamic-import-helper.js »), dont le chemin contient un
+      // octet nul que les rapporteurs istanbul (lcov, html) ne savent pas
+      // écrire (TAKT-L17-07).
+      include: ['src/**'],
       thresholds: {
         lines: 80,
         branches: 80,

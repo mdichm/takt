@@ -19,8 +19,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "2.1.9",
+    "@vitest/coverage-v8": "3.2.7",
     "typescript": "5.5.4",
-    "vitest": "2.1.9"
+    "vitest": "3.2.7"
   }
 }

@@ -28,7 +28,7 @@
 - [ ] Aucun fichier `dist/` committé (généré uniquement)
 - [ ] Ticket marqué `Terminé` dans `docs/tools/tickets_data.py`
 - [ ] Artefacts régénérés (`build_backlog.py` + `velocity_tracker.py`)
-- [ ] Un seul push par ticket (amend autorisé avant push)
+- [ ] Un seul push par ticket (amend autorisé avant push) — ou push correctif justifié et consigné dans `docs/PV_RECETTE.md` en cas de défaillance CI externe
 - [ ] Commit en Conventional Commits (français)
 
 ## Sécurité

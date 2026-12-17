@@ -181,7 +181,7 @@ TAKT est une application de planification pédagogique conçue pour un établiss
 ## 6. Gouvernance et règles de contribution
 
 - **Branche par ticket** : `feat/` ou `fix/`, jamais de push direct sur `main`
-- **Un seul push par ticket** (évite les doubles runs de CI)
+- **Un seul push par ticket** (évite les doubles runs de CI) ; exception unique : défaillance CI externe au ticket, push correctif justifié dans la PR et consigné dans `docs/PV_RECETTE.md`
 - **Convention de commits** : Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`)
 - **Relecture humaine obligatoire** avant tout commit
 - **Chaque fonctionnalité accompagnée de ses tests**

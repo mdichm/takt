@@ -32,7 +32,8 @@ La stratégie suit une pyramide classique avec trois niveaux :
 
 | Outil                            | Version | Rôle                                                  |
 | -------------------------------- | ------- | ----------------------------------------------------- |
-| Vitest                           | 2.x     | Tests unitaires et d'intégration (frontend + backend) |
+| Vitest                           | 3.x     | Tests unitaires et d'intégration (frontend + backend) |
+| Vite                             | 6.4.6   | Build frontend et transformateur de test Vitest        |
 | Testing Library                  | —       | Tests centrés utilisateur (composants React)          |
 | Playwright                       | 1.4x    | Tests E2E navigateur                                  |
 | supertest (ou équivalent NestJS) | —       | Tests d'intégration API                               |

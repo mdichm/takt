@@ -18,12 +18,12 @@ git switch -c feat/TAKT-L01-01-initialiser-depot-git origin/develop
 
 ## Cycle de vie d'un ticket
 
-1. Marquer le ticket `En cours` dans `docs/tools/tickets_data.py` et régénérer les artefacts.
+1. Marquer le ticket `En cours` dans `docs/tools/tickets_data.py` et régénérer les artefacts **localement** : le claim n'est pas poussé.
 2. Créer la branche de ticket depuis `origin/develop`.
-3. Effectuer un seul push de la branche, avec amend autorisé avant ce push.
-4. Ouvrir une pull request draft vers `develop`.
-5. Après validation locale et CI verte, passer la pull request en revue.
-6. Fusionner par squash-merge (historique linéaire, pas de merge commits — le dépôt les refuse).
+3. Développer, tester et commiter localement : l'amend de commit reste autorisé tant que la branche n'a pas été poussée.
+4. Effectuer **un seul push** de la branche, contenant l'intégralité des commits du ticket.
+5. Ouvrir la pull request vers `develop` **prête pour revue**. La PR n'est pas ouverte en draft : un push de claim ferait doubler le nombre de pushes et déclencherait deux exécutions de CI.
+6. Après validation locale et CI verte, fusionner par squash-merge (historique linéaire, pas de merge commits — le dépôt les refuse).
 7. Supprimer la branche de ticket locale et distante après fusion (`gh pr merge --squash --delete-branch`).
 
 Le dépôt active `delete_branch_on_merge` : les branches de ticket fusionnées sont
@@ -80,6 +80,7 @@ La configuration distante est vérifiée avec l'API GitHub ou l'interface d'admi
 - Les artefacts de dépendances, de build, de test et de couverture sont ignorés.
 - `git diff --cached` et `git status` sont contrôlés avant chaque commit.
 - Un seul push est autorisé par ticket.
+- Exception unique et tracée : un push correctif supplémentaire est admis lorsque la CI échoue pour une cause **externe au ticket** (nouvel avis de sécurité, incident d'infrastructure). Ce push doit être justifié dans la pull request et consigné dans `docs/PV_RECETTE.md`. Aucun push supplémentaire n'est admis pour corriger le code du ticket : la correction relève alors d'un ticket dédié.
 
 ## Vérification du dépôt
 

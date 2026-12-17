@@ -49,6 +49,6 @@
     "supertest": "7.3.1",
     "typescript": "5.5.4",
     "unplugin-swc": "2.0.0",
-    "vitest": "2.1.9"
+    "vitest": "3.2.7"
   }
 }
