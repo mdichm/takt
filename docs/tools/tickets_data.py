@@ -1335,7 +1335,7 @@ TICKETS: List[Ticket] = [
         lot="L17",
         titre="Mettre à niveau Vite 6.4.6 et Vitest 3.x pour corriger l'avis GHSA-p4f5-76q4-ffq7 et assainir le suivi de sécurité",
         sp=8,
-        status="En cours",
+        status="Terminé",
         deps=['TAKT-L17-06'],
         exigences=[
             'GG-02', 'GG-03', 'GG-12', 'GG-13', 'GG-15',

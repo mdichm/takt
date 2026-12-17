@@ -1525,7 +1525,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 - **Objectif** : Remplacer Vite 5.4.21 par Vite 6.4.6 et Vitest 2.1.9 par Vitest 3.2.7 sur l'ensemble du monorepo (correctif de sécurité `GHSA-p4f5-76q4-ffq7`), supprimer les entrées d'allowlist devenues caduques, rattacher les exceptions restantes à un ticket de suivi ouvert et régulariser l'écart de gouvernance « un seul push » constaté sur la PR #202.
 - **Exigences** : `GG-02`, `GG-03`, `GG-12`, `GG-13`, `GG-15`, `ST_TAKT §0.1`, `UI_FRONTEND_SPECS §1`, `TESTS.md §1.1`, `GHSA-p4f5-76q4-ffq7`.
-- **SP** : 8 · **Dépend de** : `TAKT-L17-06` · **Statut** : En cours.
+- **SP** : 8 · **Dépend de** : `TAKT-L17-06` · **Statut** : Terminé.
 
 #### TAKT-L17-08 — Résorber les vulnérabilités high et critical restantes de l'allowlist de sécurité hors Vite et Vitest
 
