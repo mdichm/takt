@@ -170,6 +170,20 @@ export class UsersService {
           where,
           appliquerFiltreDepartement(where, contexte.departementIds, 'departementId'),
         );
+
+        // Les comptes `admin` et `dir` ont une portée globale. Ils ne doivent
+        // donc pas être exposés dans l'annuaire d'un rôle départemental, même
+        // lorsqu'ils sont rattachés au même département.
+        const rolesPrivilegies = ['admin', 'dir'];
+        if (query.role) {
+          where.AND = [
+            { role: { code: query.role } },
+            { role: { code: { notIn: rolesPrivilegies } } },
+          ];
+          delete where.role;
+        } else {
+          where.role = { code: { notIn: rolesPrivilegies } };
+        }
       }
     }
 

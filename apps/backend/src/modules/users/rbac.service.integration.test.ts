@@ -152,6 +152,46 @@ describe('RBAC service - portée par département (TAKT-L03-05)', () => {
     expect(ids).not.toContain(idDeptB);
   });
 
+  it('listUsers rdep exclut les rôles privilégiés de son département', async () => {
+    const deptA = await prisma.departement.findUnique({ where: { code: 'DEPT-A' } });
+
+    const idRdepA = await creerUtilisateur(emailUnique(), 'rdep', deptA!.id);
+    const idAdminA = await creerUtilisateur(emailUnique(), 'admin', deptA!.id);
+    const idDirA = await creerUtilisateur(emailUnique(), 'dir', deptA!.id);
+
+    const resultat = await service.listUsers(
+      { page: 1, pageSize: 100 },
+      { utilisateurId: idRdepA, role: 'rdep', departementIds: [deptA!.id] },
+    );
+
+    const ids = resultat.data.map((u: { id: string }) => u.id);
+    expect(ids).toContain(idRdepA);
+    expect(ids).not.toContain(idAdminA);
+    expect(ids).not.toContain(idDirA);
+  });
+
+  it('listUsers admin et dir conservent une portée globale sur les rôles privilégiés', async () => {
+    const deptA = await prisma.departement.findUnique({ where: { code: 'DEPT-A' } });
+    const idAdminA = await creerUtilisateur(emailUnique(), 'admin', deptA!.id);
+    const idDirA = await creerUtilisateur(emailUnique(), 'dir', deptA!.id);
+
+    const resultatAdmin = await service.listUsers(
+      { page: 1, pageSize: 100 },
+      { utilisateurId: 'admin-id', role: 'admin', departementIds: [] },
+    );
+    const resultatDir = await service.listUsers(
+      { page: 1, pageSize: 100 },
+      { utilisateurId: 'dir-id', role: 'dir', departementIds: [] },
+    );
+
+    const idsAdmin = resultatAdmin.data.map((u: { id: string }) => u.id);
+    const idsDir = resultatDir.data.map((u: { id: string }) => u.id);
+    expect(idsAdmin).toContain(idAdminA);
+    expect(idsAdmin).toContain(idDirA);
+    expect(idsDir).toContain(idAdminA);
+    expect(idsDir).toContain(idDirA);
+  });
+
   it('listUsers rdep sans département est refusé (403)', async () => {
     await expect(
       service.listUsers(
