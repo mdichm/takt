@@ -109,8 +109,8 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 | **L14** | Recette des 29 écrans et corrections d'anomalies     | 19      | 60      | P5    | J70     | L12, L13      |
 | **L15** | Assainissement de l'audit et remédiation solveur     | 2       | 16      | P5    | J70     | L14           |
 | | **L16** | Démonstration persistante Docker/Dockge               | 1       | 8       | P5    | J70     | L15           |
-| **L17** | Corrections de l'audit de la démonstration           | 9       | 57      | P5    | J70     | L16           |
-|         | **TOTAL**                                           | **138** | **739** |       |         |               |
+| **L17** | Corrections de l'audit de la démonstration           | 10      | 62      | P5    | J70     | L16           |
+|         | **TOTAL**                                           | **139** | **744** |       |         |               |
 
 ### 2.1 Répartition de la charge
 
@@ -1483,7 +1483,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Tests exigés** : `./scripts/test-demo-deploy.sh` et `docker compose -f deploy/takt-demo/docker-compose.demo.yml config`.
 - **SP** : 8 · **Dépend de** : `TAKT-L15-01` · **Statut** : Terminé.
 
-### Lot L17 — Corrections de l'audit de la démonstration (9 tickets · 57 SP)
+### Lot L17 — Corrections de l'audit de la démonstration (10 tickets · 62 SP)
 
 #### TAKT-L17-01 — Révoquer réellement la famille de refresh tokens lors de la déconnexion frontend
 
@@ -1539,6 +1539,12 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Exigences** : `GG-03`, `GG-04`, `GG-13`, `GG-14`, `TESTS.md §1.1`, `TESTS.md §7.1`.
 - **SP** : 5 · **Dépend de** : `TAKT-L17-07` · **Statut** : À faire.
 
+#### TAKT-L17-10 — Corriger le 500 de couverture dans l'image Docker et masquer les rôles privilégiés aux rôles départementaux
+
+- **Objectif** : Rendre l'endpoint `GET /api/v1/versions/:id/couverture` opérationnel dans l'image backend publiée en copiant les artefacts de `@takt/charge-engine` dans le runner, contrôler cet import dans la CI, et exclure les comptes `admin`/`dir` de l'annuaire des rôles départementaux `rdep`/`gest` sans réduire la portée globale de `admin`/`dir`.
+- **Exigences** : `GG-01`, `GG-03`, `GG-04`, `GG-05`, `GG-06`, `GG-13`, `GG-15`, `ST_TAKT §3.2`, `ST_TAKT §5.2`, `TE-API-02`, `TE-API-06`, `TE-TEST-05`, `EX-ROL-01`, `EX-ROL-02`, `REC-DEMO-01`, `REC-DEMO-03`.
+- **SP** : 5 · **Dépend de** : `TAKT-L17-07` · **Statut** : Terminé.
+
 
 ---
 
@@ -1572,4 +1578,4 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 ---
 
-_Fin du BACKLOG_TAKT.md — 138 tickets, 739 SP, prêt pour exécution en flux continu._
+_Fin du BACKLOG_TAKT.md — 139 tickets, 744 SP, prêt pour exécution en flux continu._

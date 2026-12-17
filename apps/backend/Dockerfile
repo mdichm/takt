@@ -121,6 +121,8 @@ COPY --from=builder --chown=nestjs:nodejs /app/packages/solver-client/package.js
 COPY --from=builder --chown=nestjs:nodejs /app/packages/conflict-engine/dist /app/packages/conflict-engine/dist
 COPY --from=builder --chown=nestjs:nodejs /app/packages/conflict-engine/node_modules /app/packages/conflict-engine/node_modules
 COPY --from=builder --chown=nestjs:nodejs /app/packages/conflict-engine/package.json /app/packages/conflict-engine/package.json
+COPY --from=builder --chown=nestjs:nodejs /app/packages/charge-engine/dist /app/packages/charge-engine/dist
+COPY --from=builder --chown=nestjs:nodejs /app/packages/charge-engine/package.json /app/packages/charge-engine/package.json
 
 # Code du solveur CP-SAT (exécuté dans le conteneur backend, sans DATABASE_URL — GG-10 / GG-16)
 COPY --chown=nestjs:nodejs solver ./solver

@@ -244,6 +244,12 @@ jobs:
           curl -f http://localhost:3000/health || (docker logs backend-test && exit 1)
           docker stop backend-test
 
+      - name: Test Backend Image Loads Planning Engines
+        run: |
+          docker run --rm --entrypoint node \
+            takt/backend:sha-${{ github.sha }} \
+            -e "Promise.all([import('@takt/charge-engine'), import('@takt/conflict-engine')]).then(() => console.log('Moteurs ESM : OK'))"
+
       - name: Test Frontend Image Starts
         run: |
           docker run --rm -d --name frontend-test -p 8080:80 takt/frontend:sha-${{ github.sha }}

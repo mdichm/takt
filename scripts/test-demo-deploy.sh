@@ -129,6 +129,18 @@ if "--version" not in dockerfile:
         "pour echouer au build si le binaire est absent ou non executable"
     )
 
+# Le moteur de couverture est charge dynamiquement par le backend. Son package
+# workspace et ses artefacts doivent donc etre presents dans l'image runner,
+# exactement comme ceux du moteur de conflits.
+for artefact in (
+    "/app/packages/charge-engine/dist",
+    "/app/packages/charge-engine/package.json",
+):
+    if artefact not in dockerfile:
+        raise SystemExit(
+            f"Le Dockerfile backend doit copier {artefact} dans l'image runner"
+        )
+
 compose_brut = compose_path.read_text(encoding="utf-8")
 for ligne in compose_brut.splitlines():
     correspondance = re.match(r"\s+-\s+([^:]+):", ligne)
