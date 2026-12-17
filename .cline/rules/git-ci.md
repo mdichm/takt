@@ -40,21 +40,22 @@ gh pr create \
 gh pr merge --squash
 ```
 
-## 3. Claim & Draft PR
+## 3. Claim local (sans push)
 
 ```bash
 # Marquer le ticket « En cours » dans docs/tools/tickets_data.py
 python3 docs/tools/build_backlog.py   # régénère artefacts dist/
-git add docs/tools/tickets_data.py
-git commit -m "docs: mark TAKT-L<lot>-<nn> En cours"
-git push -u origin HEAD
-gh pr create --draft --base develop --title "feat(TAKT-L<lot>-<nn>): <titre>" --body "Claimed. In progress."
 ```
+
+Le claim est **local** : il n'est pas poussé. La PR n'est ouverte qu'après le
+push final, en revue, afin de respecter la règle « un seul push par ticket »
+(le push d'un claim en draft ferait doubler les exécutions de CI).
 
 ## 4. Développement (TDD)
 
 - Écrire le test **rouge** (unit / intégration / E2E) → implémenter → refactor
 - **Un seul push** par ticket (amend autorisé avant push) – GG‑12
+- Exception unique et tracée : un push correctif est admis si la CI échoue pour une cause externe au ticket ; il est justifié dans la PR et consigné dans `docs/PV_RECETTE.md`.
 - Commits **Conventional Commits** en **français** : `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `ci:` – GG‑03
 
 ## 5. Fin de session / Prêt pour revue
@@ -65,12 +66,13 @@ pnpm install --frozen-lockfile
 pnpm lint && pnpm typecheck && pnpm test
 # 2. Si backend touché
 (cd apps/backend && pnpm db:generate && pnpm test:integration)
-# 3. Marquer « Terminé », régénérer artefacts
+# 3. Marquer « Terminé », régénérer artefacts, puis commiter
 python3 docs/tools/build_backlog.py && python3 docs/tools/velocity_tracker.py
 git add docs/tools/tickets_data.py
 git commit -m "feat: implement TAKT-L<lot>-<nn> …"
-git push
-gh pr ready   # déclenche la CI de la PR vers develop
+# 4. Push unique, puis PR prête pour revue (un seul push par ticket)
+git push -u origin HEAD
+gh pr create --base develop --title "feat(TAKT-L<lot>-<nn>): <titre>" --body "Implémentation terminée, vérifications locales vertes."
 gh pr checks --watch
 ```
 

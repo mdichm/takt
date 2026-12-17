@@ -115,6 +115,12 @@ lors d'un parcours sont réutilisées par les parcours suivants.
 
 **Consigne** : Conformément au DoD de TAKT-L11-05, **aucune correction n'est apportée dans ce ticket**. Les anomalies sont consignées pour traitement dans un nouveau backlog (règle "Hors périmètre : corrections post-recette").
 
+## 4 bis. Écart de gouvernance Git — PR #202
+
+| Écart | Constat | Cause | Traitement | Ticket |
+|-------|---------|-------|------------|--------|
+| GG-12 — second push de branche | La PR #202 (TAKT-L17-06) a reçu un second push (`34ded6c`) après le push initial, en violation de la règle « un seul push par ticket ». | L'avis de sécurité Vite publié après le premier push a fait échouer le job `Security Audit` de la CI ; le correctif (allowlist Vite) était externe au code fonctionnel du ticket. | Écart consigné ici. La gouvernance est régularisée dans TAKT-L17-07 : claim local sans push, un seul push final ouvrant une PR prête pour revue, et exception unique et tracée pour les défaillances CI externes. Aucun avis de sécurité ne justifie à lui seul une dérogation silencieuse : les dépendances concernées sont mises à niveau (Vite 6.4.6, Vitest 3.2.7) et les entrées d'allowlist devenues caduques sont supprimées. | TAKT-L17-07 |
+
 ---
 
 ## 5. Écarts vs `TESTS.md` §7.1

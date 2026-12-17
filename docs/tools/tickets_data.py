@@ -1330,6 +1330,55 @@ TICKETS: List[Ticket] = [
             'packages/db/prisma/seed.ts',
         ],
     ),
+    Ticket(
+        id="TAKT-L17-07",
+        lot="L17",
+        titre="Mettre à niveau Vite 6.4.6 et Vitest 3.x pour corriger l'avis GHSA-p4f5-76q4-ffq7 et assainir le suivi de sécurité",
+        sp=8,
+        status="Terminé",
+        deps=['TAKT-L17-06'],
+        exigences=[
+            'GG-02', 'GG-03', 'GG-12', 'GG-13', 'GG-15',
+            'ST_TAKT §0.1', 'UI_FRONTEND_SPECS §1', 'TESTS.md §1.1',
+            'GHSA-p4f5-76q4-ffq7',
+            'scripts/security-allowlist.json', 'scripts/check_audit.py',
+            'apps/frontend/package.json', 'apps/backend/package.json',
+            'packages/charge-engine/package.json',
+            'packages/conflict-engine/package.json',
+            'packages/contracts/package.json', 'packages/db/package.json',
+            'packages/design-tokens/package.json',
+            'packages/solver-client/package.json',
+            '.github/GIT_GOVERNANCE.md', '.github/PULL_REQUEST_TEMPLATE.md',
+            'docs/PV_RECETTE.md',
+        ],
+    ),
+    Ticket(
+        id="TAKT-L17-08",
+        lot="L17",
+        titre="Résorber les vulnérabilités high et critical restantes de l'allowlist de sécurité hors Vite et Vitest",
+        sp=13,
+        status="À faire",
+        deps=['TAKT-L17-07'],
+        exigences=[
+            'GG-02', 'GG-03', 'GG-13', 'GG-15',
+            'scripts/security-allowlist.json', 'scripts/check_audit.py',
+            'apps/backend/package.json', 'apps/frontend/package.json',
+        ],
+    ),
+    Ticket(
+        id="TAKT-L17-09",
+        lot="L17",
+        titre="Combler le déficit de couverture des tests frontend sous le seuil de 80 %",
+        sp=5,
+        status="À faire",
+        deps=['TAKT-L17-07'],
+        exigences=[
+            'GG-03', 'GG-04', 'GG-13', 'GG-14',
+            'TESTS.md §1.1', 'TESTS.md §7.1',
+            'apps/frontend/vitest.config.ts', 'apps/frontend/src/**',
+        ],
+    ),
+
 ]
 
 def tickets_to_dicts() -> List[dict]:

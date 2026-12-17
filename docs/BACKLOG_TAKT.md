@@ -24,7 +24,7 @@
 | B-07 | **Isolation des divergences** : les 7 divergences documentaires sont traitées en Lot 0, hors flux de code.                                                 | Du code écrit sur une spécification contradictoire produit un défaut de conception non rattrapable en recette.                                              |
 | B-08 | **Journal d'audit natif** : tout ticket modifiant des données métier écrit dans `JournalAudit`.                                                            | `EX-DAT-05`, `TE-API-05`, `TE-SEC-05` : journal immuable, conservé 3 ans.                                                                                   |
 | B-09 | **Réversibilité** : tout ticket modifiant le schéma fournit la migration **et** son rollback (`down.sql`).                                                 | `docs/DOC_MIGRATION_DB.md` impose la traçabilité des migrations.                                                                                            |
-| B-10 | **Unité de livraison atomique** : un ticket = une branche = une PR = un commit conventionnel.                                                              | `PLAN_MACRO §6` : branche par ticket, un seul push, Conventional Commits.                                                                                   |
+| B-10 | **Unité de livraison atomique** : un ticket = une branche = une PR = un push unique de commits conventionnels.                                                 | `PLAN_MACRO §6` : branche par ticket, un seul push, Conventional Commits. Exception limitée à une défaillance CI externe, tracée dans la PR et le PV de recette. |
 
 ### 1.2 Convention d'identification des tickets
 
@@ -109,8 +109,8 @@ Un ticket ne peut être lancé que si les **6 conditions** sont réunies :
 | **L14** | Recette des 29 écrans et corrections d'anomalies     | 19      | 60      | P5    | J70     | L12, L13      |
 | **L15** | Assainissement de l'audit et remédiation solveur     | 2       | 16      | P5    | J70     | L14           |
 | | **L16** | Démonstration persistante Docker/Dockge               | 1       | 8       | P5    | J70     | L15           |
-| **L17** | Corrections de l'audit de la démonstration           | 6       | 31      | P5    | J70     | L16           |
-|         | **TOTAL**                                           | **135** | **713** |       |         |               |
+| **L17** | Corrections de l'audit de la démonstration           | 9       | 57      | P5    | J70     | L16           |
+|         | **TOTAL**                                           | **138** | **739** |       |         |               |
 
 ### 2.1 Répartition de la charge
 
@@ -296,7 +296,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Objectif :** Disposer d'un frontend compilable, typé strict, structuré selon l'Atomic Design défini, avant l'implémentation des écrans.
 - **Exigences :** `ST_TAKT §0.1`, `UI_FRONTEND_SPECS §2`, `GG-03`, `GG-04`.
 - **Périmètre :** `apps/frontend/src/**`, `apps/frontend/package.json`, `apps/frontend/tsconfig.json`, `apps/frontend/vite.config.ts`, `apps/frontend/index.html`. **Hors périmètre :** écrans métier (L09), composants métier (L08-05).
-- **Livrables :** Vite 5.4 + React 18.3 + TS 5.5 strict ; arborescence `components/{atoms,molecules,organisms,templates,pages}`, `hooks/`, `stores/`, `lib/`, `utils/` ; `index.html` avec `<html lang="fr">` ; Vite configuré (alias `@/` et `@takt/*`, proxy `/api` vers le backend) ; ESLint + Prettier + plugins React ; page d'accueil temporaire « TAKT » avec en-tête AGPL.
+- **Livrables :** Vite 5.4 (version initiale du lot L01 ; Vite 6.4.6 depuis TAKT-L17-07) + React 18.3 + TS 5.5 strict ; arborescence `components/{atoms,molecules,organisms,templates,pages}`, `hooks/`, `stores/`, `lib/`, `utils/` ; `index.html` avec `<html lang="fr">` ; Vite configuré (alias `@/` et `@takt/*`, proxy `/api` vers le backend) ; ESLint + Prettier + plugins React ; page d'accueil temporaire « TAKT » avec en-tête AGPL.
 - **Critères :** _Given_ le frontend, _When_ `pnpm --filter frontend build` est exécuté, _Then_ le build Vite réussit sans avertissement bloquant. _Given_ un composant contenant `any`, _When_ le lint est exécuté, _Then_ une erreur est levée. _Given_ un import de `@takt/db` (types), _Then_ le type est résolu.
 - **DoD :** Build vert ; `pnpm lint` et `pnpm typecheck` verts ; arborescence conforme à `UI_FRONTEND_SPECS §2` ; `lang="fr"` présent ; alias configurés ; aucun `any` non justifié.
 - **Tests exigés :** test Vitest minimale sur un atome placeholder ; configuration Vitest opérationnelle (`pnpm test:unit` vert).
@@ -1483,7 +1483,7 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Tests exigés** : `./scripts/test-demo-deploy.sh` et `docker compose -f deploy/takt-demo/docker-compose.demo.yml config`.
 - **SP** : 8 · **Dépend de** : `TAKT-L15-01` · **Statut** : Terminé.
 
-### Lot L17 — Corrections de l'audit de la démonstration (6 tickets · 31 SP)
+### Lot L17 — Corrections de l'audit de la démonstration (9 tickets · 57 SP)
 
 #### TAKT-L17-01 — Révoquer réellement la famille de refresh tokens lors de la déconnexion frontend
 
@@ -1521,6 +1521,25 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 - **Exigences** : `GG-01`, `GG-03`, `GG-04`, `GG-05`, `GG-06`, `GG-07`, `GG-13`, `GG-15`, `ST_TAKT §3.2`, `ST_TAKT §5.2`, `TE-API-02`, `TE-API-06`, `TE-TEST-05`, `EX-ROL-01`, `EX-ROL-02`, `EX-DAT-05`, `REC-DEMO-01`…`REC-DEMO-05`.
 - **SP** : 8 · **Dépend de** : `TAKT-L17-01` · **Statut** : Terminé.
 
+#### TAKT-L17-07 — Mettre à niveau Vite 6.4.6 et Vitest 3.x pour corriger l'avis GHSA-p4f5-76q4-ffq7 et assainir le suivi de sécurité
+
+- **Objectif** : Remplacer Vite 5.4.21 par Vite 6.4.6 et Vitest 2.1.9 par Vitest 3.2.7 sur l'ensemble du monorepo (correctif de sécurité `GHSA-p4f5-76q4-ffq7`), supprimer les entrées d'allowlist devenues caduques, rattacher les exceptions restantes à un ticket de suivi ouvert et régulariser l'écart de gouvernance « un seul push » constaté sur la PR #202.
+- **Exigences** : `GG-02`, `GG-03`, `GG-12`, `GG-13`, `GG-15`, `ST_TAKT §0.1`, `UI_FRONTEND_SPECS §1`, `TESTS.md §1.1`, `GHSA-p4f5-76q4-ffq7`.
+- **SP** : 8 · **Dépend de** : `TAKT-L17-06` · **Statut** : Terminé.
+
+#### TAKT-L17-08 — Résorber les vulnérabilités high et critical restantes de l'allowlist de sécurité hors Vite et Vitest
+
+- **Objectif** : Planifier puis appliquer les mises à jour majeures des dépendances encore acceptées par l'allowlist (`tinypool`, `multer`, `zod`, `react-router`, `glob`, `js-yaml`, `body-parser`, `effect`, `ws`, `tmp`, `picomatch`, `lodash`), et supprimer de l'allowlist chaque entrée résorbue. Échéance de référence conservée : 2027-06-30.
+- **Exigences** : `GG-02`, `GG-03`, `GG-13`, `GG-15`.
+- **SP** : 13 · **Dépend de** : `TAKT-L17-07` · **Statut** : À faire.
+
+#### TAKT-L17-09 — Combler le déficit de couverture des tests frontend sous le seuil de 80 %
+
+- **Objectif** : Atteindre le seuil de 80 % de couverture (lignes, fonctions, branches) exigé par `TESTS.md §7.1` sur les sources applicatives frontend. Mesure de référence après TAKT-L17-07 : 66,1 % des lignes, 54,61 % des fonctions, 74,27 % des branches, 66,1 % des instructions. Les seuils de `apps/frontend/vitest.config.ts` ne doivent pas être abaissés (GG-14) : le déficit doit être comblé par des tests.
+- **Exigences** : `GG-03`, `GG-04`, `GG-13`, `GG-14`, `TESTS.md §1.1`, `TESTS.md §7.1`.
+- **SP** : 5 · **Dépend de** : `TAKT-L17-07` · **Statut** : À faire.
+
+
 ---
 
 ## §5. Registre des risques projet et plan de mitigation
@@ -1553,4 +1572,4 @@ L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07 → L09 → L10 → 
 
 ---
 
-_Fin du BACKLOG_TAKT.md — 134 tickets, 705 SP, prêt pour exécution en flux continu._
+_Fin du BACKLOG_TAKT.md — 138 tickets, 739 SP, prêt pour exécution en flux continu._

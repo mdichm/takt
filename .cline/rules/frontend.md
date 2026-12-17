@@ -4,11 +4,11 @@ paths:
   - 'packages/design-tokens/**'
 ---
 
-# Frontend – React 18 + Vite 5 (SPA, pas de Next.js)
+# Frontend – React 18 + Vite 6 (SPA, pas de Next.js)
 
 ## Stack imposée (ST_TAKT §0.1, UI_FRONTEND_SPECS §1)
 
-- React 18.3, TypeScript 5.5 `strict:true`, Vite 5.4
+- React 18.3, TypeScript 5.5 `strict:true`, Vite 6.4.6, Vitest 3.x
 - Zustand 4 (stores), TanStack Query 5 (fetch/cache), React Hook Form 7 + Zod (`@takt/contracts`)
 - @dnd‑kit 6 (grille EDT), Tailwind CSS + composants shadcn/ui **via design‑tokens** (`packages/design-tokens`)
 - i18n **français uniquement** – toute chaîne UI passe par clés de traduction (GG‑03)

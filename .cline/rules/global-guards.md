@@ -17,7 +17,7 @@ paths: ['**/*']
 | GG-09 | Version `publie` **immuable** ; seule transition `publie → archive`.                                                               | EX‑PRI‑02, TE‑ARCH‑03          |
 | GG-10 | Solver CP‑SAT reçoit **uniquement** un fichier dérivé ; worker sans accès DB.                                                      | EX‑PRI‑01, TE‑ARCH‑01          |
 | GG-11 | Secrets **jamais** en dur ; lecture via env var ou `/run/secrets/*` ; `.env` non commité.                                          | SPEC_SECRETS.md                |
-| GG-12 | Git : branche `feat/TAKT-Lxx-nn`, **un seul push**, Conventional Commits FR, `main` protégée.                                      | PLAN_MACRO §6                  |
+| GG-12 | Git : branche `feat/TAKT-Lxx-nn`, **un seul push** (exception unique : défaillance CI externe, tracée dans la PR et le PV de recette), Conventional Commits FR, `main` protégée. | PLAN_MACRO §6                  |
 | GG-13 | **Périmètre strict** – ne pas toucher aux fichiers hors du périmètre déclaré dans le prompt. Signaler tout besoin hors périmètre.  | B‑10                           |
 | GG-14 | **Pas de suppression/neutralisation de test** pour faire passer la CI.                                                             | TE‑TEST‑05                     |
 | GG-15 | Rapport Cline = **sorties réelles des commandes** (stdout/stderr), pas de résumé déclaratif.                                       | verification‑before‑completion |

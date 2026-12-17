@@ -23,7 +23,7 @@
 | ----------------------- | ------------------------------- | ------- | ------------------------------------------------------------------------ |
 | Framework               | React                           | 18.3    | Écosystème mature, forte communauté, compatibilité avec dnd-kit          |
 | Langage                 | TypeScript                      | 5.5     | Typage statique, meilleure maintenabilité, détection précoce des erreurs |
-| Build tool              | Vite                            | 5.4     | Build rapide, HMR, configuration minimale                                |
+| Build tool              | Vite                            | 6.4.6   | Build rapide, HMR, correctif de sécurité GHSA-p4f5-76q4-ffq7            |
 | Gestionnaire de paquets | pnpm                            | 9.x     | Installation rapide, gestion des workspaces                              |
 | Styling                 | CSS custom properties + PostCSS | —       | Design tokens (E0.3e), préprocesseur pour les préfixes                   |
 | Gestion d'état          | Zustand                         | 4.x     | Store léger, API simple, bonne intégration React                         |
@@ -32,7 +32,7 @@
 | Formulaires             | React Hook Form                 | 7.x     | Validation, gestion des erreurs, performance                             |
 | Validation              | Zod                             | 3.x     | Schémas de validation partagés frontend/backend                          |
 | Routing                 | React Router                    | 6.x     | Routage déclaratif, guards, lazy loading                                 |
-| Tests unitaires         | Vitest                          | 2.x     | Compatible Vite, rapide                                                  |
+| Tests unitaires         | Vitest                          | 3.x     | Compatible Vite 6, rapide                                                |
 | Tests d'intégration     | Testing Library + Vitest        | —       | Tests centrés utilisateur                                                |
 | Tests E2E               | Playwright                      | 1.4x    | Tests navigateur, couverture des parcours critiques                      |
 | Linting                 | ESLint + TypeScript ESLint      | —       | Qualité de code, règles TS strictes                                      |
