@@ -383,7 +383,7 @@ async function main(): Promise<void> {
       matiereId: matiereInfo.id,
       typeEnseignementId: typeCm.id,
       volumeHoraire: 4,
-      dureeCreneaux: 90,
+      dureeCreneaux: 120,
       coefficient: 1,
     },
     create: {
@@ -392,7 +392,7 @@ async function main(): Promise<void> {
       matiereId: matiereInfo.id,
       typeEnseignementId: typeCm.id,
       volumeHoraire: 4,
-      dureeCreneaux: 90,
+      dureeCreneaux: 120,
       coefficient: 1,
     },
   });
@@ -410,7 +410,7 @@ async function main(): Promise<void> {
       departementId: departementInfo.id,
       typeEnseignementId: typeCm.id,
       volumeHebdo: 4,
-      dureeCreneaux: 90,
+      dureeCreneaux: 120,
     },
     create: {
       id: '00000000-0000-4000-8000-000000000936',
@@ -422,7 +422,7 @@ async function main(): Promise<void> {
       groupeId: groupes[0].id,
       typeEnseignementId: typeCm.id,
       volumeHebdo: 4,
-      dureeCreneaux: 90,
+      dureeCreneaux: 120,
     },
   });
 

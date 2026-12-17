@@ -1,12 +1,12 @@
 // Copyright (C) 2026 TAKT
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { DerivedFile, type Scenario } from './types';
+import { DerivedFile, type Scenario } from './types.js';
 import { promises as fs } from 'fs';
 import { spawn, type ChildProcess, type SpawnOptions } from 'child_process';
 import * as path from 'path';
-import { SolverError, type SolverErrorType } from './errors';
-import { parseSolverOutput } from './validation';
+import { SolverError, type SolverErrorType } from './errors.js';
+import { parseSolverOutput } from './validation.js';
 
 /** Résultat brut de l'exécution du sous-processus solveur. */
 interface SolverRunResult {

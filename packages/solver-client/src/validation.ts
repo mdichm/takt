@@ -6,7 +6,7 @@ import {
   zSolverScenario,
   type SolverScenario,
 } from '@takt/contracts';
-import { SolverError } from './errors';
+import { SolverError } from './errors.js';
 
 const MAX_STDOUT_PREVIEW = 2000;
 

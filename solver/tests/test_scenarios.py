@@ -55,6 +55,8 @@ class TestAssembleScenarios(unittest.TestCase):
         self.assertIsInstance(s["unplacedActivities"], list)
         self.assertEqual(s["status"], "OPTIMAL")
         self.assertIn("createdAt", s)
+        self.assertTrue(s["createdAt"].endswith("Z"))
+        self.assertNotIn("+00:00", s["createdAt"])
 
     def test_partial_status_when_unplaced(self):
         raw = [{

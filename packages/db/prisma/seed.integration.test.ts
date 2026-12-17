@@ -151,6 +151,8 @@ describe('Seed de développement (TAKT-L03-07)', () => {
     expect(affectations[0]?.departement.code).toBe('INFO');
     expect(affectations[0]?.semestre.numero).toBe(1);
     expect(affectations[0]?.version.etat).toBe('initial');
+    expect(affectations[0]?.volumeHebdo).toBe(4);
+    expect(affectations[0]?.dureeCreneaux).toBe(120);
   });
 
   it("refuse de s'exécuter si NODE_ENV=production", async () => {

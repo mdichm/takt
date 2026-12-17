@@ -26,7 +26,8 @@ from .scoring import compute_global_score, compute_sub_scores
 
 
 def _iso_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    """Retourne un horodatage ISO UTC canonique accepté par ``zDateIso``."""
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def assemble_scenarios(

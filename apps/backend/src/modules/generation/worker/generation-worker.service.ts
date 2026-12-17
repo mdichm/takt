@@ -9,6 +9,7 @@ import { AuditService } from '../../audit/audit.service';
 import { EventsHubService } from '../../events/events-hub.service';
 import { DerivedFileService } from '../derived-file/derived-file.service';
 import { PreconditionsService } from '../preconditions/preconditions.service';
+import { SnapshotService } from '../../versions/snapshot/snapshot.service';
 import { SOLVEUR, type ScenarioSolveur } from '../../common/di/solveur.token';
 
 /** Nombre maximal de scénarios à persister par génération. */
@@ -47,6 +48,7 @@ export class GenerationWorkerService {
     private readonly derivedFileService: DerivedFileService,
     private readonly preconditionsService: PreconditionsService,
     private readonly eventsHub: EventsHubService,
+    private readonly snapshotService: SnapshotService,
   ) {}
 
   /**
@@ -133,16 +135,10 @@ export class GenerationWorkerService {
         'Création du snapshot de version',
       );
 
-      const snapshot = await this.prisma.snapshot.create({
-        data: {
-          versionId: version.id,
-          type: 'VERSION',
-          revision: 1,
-          estCourant: true,
-          donnees: {},
-          hash: '',
-        },
-      });
+      const snapshot = await this.snapshotService.creerSnapshot(
+        version.id,
+        utilisateurId,
+      );
 
       await this.prisma.generation.update({
         where: { id: generationId },

@@ -5,11 +5,6 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PRISMA } from '../../common/di/prisma.token';
 import { PrismaClient, TypeVerrou } from '@takt/db';
 import { CODES_ERREUR_API, ApiError } from '../../common/http/api-error';
-import {
-  GARDE_COUVERTURE,
-  IGardeCouverture,
-  ResultatCouvertureLocal,
-} from '../../common/di/garde-couverture.token';
 import { ConfigSystemeService } from '../../referentiels/config-systeme/config-systeme.service';
 import type {
   PreconditionAvertissement,
@@ -38,9 +33,8 @@ type VerrouSeanceAvecSeance = {
  *
  * Lecture pure : aucune écriture JournalAudit (GG-07 ne s'applique pas).
  *
- * Dépend uniquement de `common` (Prisma), `referentiels` (ConfigSysteme) et du
- * jeton global `GARDE_COUVERTURE` (CouvertureModule, @Global) — aucun cycle
- * generation → planning.
+ * Dépend uniquement de `common` (Prisma) et `referentiels` (ConfigSysteme) —
+ * aucun cycle generation → planning.
  */
 @Injectable()
 export class PreconditionsService {
@@ -52,8 +46,6 @@ export class PreconditionsService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(ConfigSystemeService)
     private readonly configSystemeService: ConfigSystemeService,
-    @Inject(GARDE_COUVERTURE)
-    private readonly gardeCouverture: IGardeCouverture,
   ) {}
 
   /**
@@ -169,34 +161,20 @@ export class PreconditionsService {
       }
     }
 
-    // 4. Couverture pédagogique conforme (100 %, aucune séance orpheline) via GARDE_COUVERTURE
-    try {
-      const couverture: ResultatCouvertureLocal =
-        await this.gardeCouverture.calculerCouverture(versionId);
-      if (!couverture.estConforme) {
-        violations.push({
-          code: 'COUVERTURE_NON_CONFORME',
-          message: `Couverture pédagogique incomplète (${couverture.tauxGlobal}% global, ${couverture.seancesOrphelines.length} séance(s) orpheline(s)).`,
-          details: {
-            tauxGlobal: couverture.tauxGlobal,
-            seancesOrphelines: couverture.seancesOrphelines,
-            parDepartement: couverture.parDepartement.map((d) => ({
-              departementId: d.departementId,
-              taux: d.taux,
-            })),
-          },
-        });
-      }
-    } catch (err) {
-      this.logger.error(
-        'Échec du calcul de couverture pédagogique lors des préconditions',
-        err as Error,
-      );
-      throw new ApiError(
-        CODES_ERREUR_API.INTERNAL,
-        500,
-        'Échec du calcul de couverture pédagogique',
-      );
+    // 4. PRE-04 : toutes les affectations de la version portent un volume
+    //    hebdomadaire strictement positif. Une première génération depuis un
+    //    planning vide n'exige pas encore 100 % de séances planifiées : ce
+    //    contrôle de couverture concerne la soumission, pas le lancement du
+    //    solveur (EX-PRE-04, SPEC_CONTRAINTES_GENERATION §3).
+    const nombreAffectationsVolumeInvalide = await this.prisma.affectationPedagogique.count({
+      where: { versionId, volumeHebdo: { lte: 0 } },
+    });
+    if (nombreAffectationsVolumeInvalide > 0) {
+      violations.push({
+        code: 'VOLUME_AFFECTATION_INVALIDE',
+        message: `${nombreAffectationsVolumeInvalide} affectation(s) possède(nt) un volume hebdomadaire non positif.`,
+        details: { versionId, nombreAffectations: nombreAffectationsVolumeInvalide },
+      });
     }
 
     // 5. Taux de verrouillage — avertissement si > seuil (EX-OUV-01, TAKT-L00-02)

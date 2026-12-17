@@ -6,11 +6,6 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { PRISMA } from '../../common/di/prisma.token';
 import { PreconditionsService } from './preconditions.service';
 import { ConfigSystemeService } from '../../referentiels/config-systeme/config-systeme.service';
-import {
-  GARDE_COUVERTURE,
-} from '../../common/di/garde-couverture.token';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import type { IGardeCouverture } from '../../common/di/garde-couverture.token';
 import { CODES_ERREUR_API } from '../../common/http/api-error';
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { PrismaClient } from '@takt/db';
@@ -20,6 +15,7 @@ const VERSION_ID = 'v-123';
 
 let mockVersionFindUnique: ReturnType<typeof vi.fn>;
 let mockAffectationFindMany: ReturnType<typeof vi.fn>;
+let mockAffectationCount: ReturnType<typeof vi.fn>;
 let mockValidationFindFirst: ReturnType<typeof vi.fn>;
 let mockDepartementFindUnique: ReturnType<typeof vi.fn>;
 let mockVerrouFindMany: ReturnType<typeof vi.fn>;
@@ -33,7 +29,10 @@ let mockCouvertureCalculer: ReturnType<typeof vi.fn>;
 
 const makePrismaMock = () => ({
   version: { findUnique: mockVersionFindUnique },
-  affectationPedagogique: { findMany: mockAffectationFindMany },
+  affectationPedagogique: {
+    findMany: mockAffectationFindMany,
+    count: mockAffectationCount,
+  },
   validationRepartition: { findFirst: mockValidationFindFirst },
   departement: { findUnique: mockDepartementFindUnique },
   verrouSeance: { findMany: mockVerrouFindMany },
@@ -48,16 +47,13 @@ const makeConfigServiceMock = () => ({
   getOrCreate: mockConfigGetOrCreate,
 });
 
-const makeGardeCouvertureMock = () => ({
-  calculerCouverture: mockCouvertureCalculer,
-});
-
 describe('PreconditionsService (TAKT-L07-07)', () => {
   let service: PreconditionsService;
 
   beforeEach(async () => {
     mockVersionFindUnique = vi.fn();
     mockAffectationFindMany = vi.fn();
+    mockAffectationCount = vi.fn().mockResolvedValue(0);
     mockValidationFindFirst = vi.fn();
     mockDepartementFindUnique = vi.fn();
     mockVerrouFindMany = vi.fn();
@@ -74,7 +70,6 @@ describe('PreconditionsService (TAKT-L07-07)', () => {
         PreconditionsService,
         { provide: PRISMA, useValue: makePrismaMock() },
         { provide: ConfigSystemeService, useValue: makeConfigServiceMock() },
-        { provide: GARDE_COUVERTURE, useValue: makeGardeCouvertureMock() },
       ],
     }).compile();
 
@@ -245,15 +240,40 @@ describe('PreconditionsService (TAKT-L07-07)', () => {
       expect(resultat.violations[0]!.code).toBe('VERROU_INCOMPATIBLE');
       expect(resultat.violations[0]!.details?.motif).toBe('CONFLIT_RESSOURCE');
     });
-    it('doit signaler COUVERTURE_NON_CONFORME quand la couverture est incomplète', async () => {
+    it('doit autoriser une première génération sur un planning vide avec des affectations valides', async () => {
       mockVersionFindUnique.mockResolvedValue({ id: VERSION_ID, etat: 'brouillon' });
-      mockAffectationFindMany.mockResolvedValue([]);
+      mockAffectationFindMany.mockResolvedValue([{ departementId: 'd-1' }]);
+      mockValidationFindFirst.mockResolvedValue({ id: 'val-1' });
       mockVerrouFindMany.mockResolvedValue([]);
       mockCouvertureCalculer.mockResolvedValue({
         estConforme: false,
-        tauxGlobal: 62,
-        seancesOrphelines: [{ seanceId: 's-9', motif: 'aucune affectation' }],
-        parDepartement: [{ departementId: 'd-1', taux: 62 }],
+        tauxGlobal: 0,
+        seancesOrphelines: [],
+        parDepartement: [{ departementId: 'd-1', taux: 0 }],
+      });
+      mockSeanceCount.mockResolvedValue(0);
+      mockConfigGetOrCreate.mockResolvedValue({
+        seuilVerrouillageGeneration: 75,
+        avertissementVerrouillageBloquant: true,
+      });
+
+      const resultat = await service.checkGenerationPreconditions(VERSION_ID);
+
+      expect(resultat.satisfaites).toBe(true);
+      expect(resultat.violations).toHaveLength(0);
+    });
+
+    it('doit signaler VOLUME_AFFECTATION_INVALIDE si une affectation a un volume nul', async () => {
+      mockVersionFindUnique.mockResolvedValue({ id: VERSION_ID, etat: 'brouillon' });
+      mockAffectationFindMany.mockResolvedValue([{ departementId: 'd-1' }]);
+      mockValidationFindFirst.mockResolvedValue({ id: 'val-1' });
+      mockAffectationCount.mockResolvedValue(1);
+      mockVerrouFindMany.mockResolvedValue([]);
+      mockCouvertureCalculer.mockResolvedValue({
+        estConforme: false,
+        tauxGlobal: 0,
+        seancesOrphelines: [],
+        parDepartement: [],
       });
       mockSeanceCount.mockResolvedValue(0);
       mockConfigGetOrCreate.mockResolvedValue({
@@ -264,8 +284,8 @@ describe('PreconditionsService (TAKT-L07-07)', () => {
       const resultat = await service.checkGenerationPreconditions(VERSION_ID);
 
       expect(resultat.satisfaites).toBe(false);
-      expect(resultat.violations).toHaveLength(1);
-      expect(resultat.violations[0]!.code).toBe('COUVERTURE_NON_CONFORME');
+      expect(resultat.violations[0]!.code).toBe('VOLUME_AFFECTATION_INVALIDE');
+      expect(resultat.violations[0]!.details?.nombreAffectations).toBe(1);
     });
 
     it('doit ajouter un avertissement TAUX_VERROUILLAGE_ELEVE bloquant quand le taux depasse le seuil', async () => {

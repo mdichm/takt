@@ -12,6 +12,33 @@ export const QUEUE_GENERATION = 'generation.run';
 /** Nombre maximal de tentatives d'exécution d'un job (retry borné). */
 export const JOB_RETRY_LIMIT = 2;
 
+/** Job minimal reçu dans un lot pg-boss v12. */
+interface JobGenerationPgBoss {
+  readonly id?: string;
+  readonly data: GenerationJobData;
+}
+
+/** Exécuteur minimal du worker, injectable pour les tests. */
+interface ExecuteurGeneration {
+  executer(generationId: string, utilisateurId: string): Promise<void>;
+}
+
+/**
+ * Traite un lot de jobs pg-boss v12.
+ *
+ * pg-boss v12 délivre un tableau de jobs au gestionnaire de file. Chaque job
+ * est exécuté séquentiellement ; une erreur interrompt le lot afin que pg-boss
+ * applique sa politique de retry.
+ */
+export async function traiterLotGeneration(
+  jobs: readonly JobGenerationPgBoss[],
+  executeur: ExecuteurGeneration,
+): Promise<void> {
+  for (const job of jobs) {
+    await executeur.executer(job.data.generationId, job.data.demandeurId);
+  }
+}
+
 /**
  * Adaptateur de la file de jobs pg-boss pour les générations CP-SAT.
  *
@@ -62,10 +89,8 @@ export class BossQueueService implements OnModuleInit, OnModuleDestroy {
       // Démarre le consommateur de jobs de génération
       // any-justify: pg-boss est ESM, les types du job ne sont pas statiquement disponibles
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await this.boss.work(QUEUE_GENERATION, async (job: any) => {
-        const donnees = job.data as GenerationJobData;
-        await this.worker.executer(donnees.generationId, donnees.demandeurId);
-        job.done();
+      await this.boss.work(QUEUE_GENERATION, async (jobs: any[]) => {
+        await traiterLotGeneration(jobs as JobGenerationPgBoss[], this.worker);
       });
 
       this.logger.log(
