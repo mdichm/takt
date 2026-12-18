@@ -131,21 +131,35 @@ async function main(): Promise<void> {
     where: { anneeUniversitaireId_numero: { anneeUniversitaireId: annee.id, numero: 1 } },
   });
 
-  // Version initiale de démonstration : UUID stable pour garantir l'idempotence.
-  const versionDemonstration = await getPrisma().version.upsert({
-    where: { id: '00000000-0000-4000-8000-000000000901' },
-    update: {
-      anneeId: annee.id,
-      semestreId: semestreInitial.id,
-      etat: 'initial',
-    },
-    create: {
-      id: '00000000-0000-4000-8000-000000000901',
-      anneeId: annee.id,
-      semestreId: semestreInitial.id,
-      etat: 'initial',
-    },
-  });
+  // Versions initiales de démonstration : UUID stables pour garantir
+  // l'idempotence. La version 901 sert aux parcours de consultation, tandis
+  // que 902 à 904 sont réservées à la recette de première génération. Plusieurs
+  // versions distinctes permettent à chaque retry Playwright de disposer d'un
+  // planning vierge, sans partager l'état avec les autres tests E2E parallèles.
+  const versionsDemonstration = await Promise.all(
+    [
+      '00000000-0000-4000-8000-000000000901',
+      '00000000-0000-4000-8000-000000000902',
+      '00000000-0000-4000-8000-000000000903',
+      '00000000-0000-4000-8000-000000000904',
+    ].map((id) =>
+      getPrisma().version.upsert({
+        where: { id },
+        update: {
+          anneeId: annee.id,
+          semestreId: semestreInitial.id,
+          etat: 'initial',
+        },
+        create: {
+          id,
+          anneeId: annee.id,
+          semestreId: semestreInitial.id,
+          etat: 'initial',
+        },
+      }),
+    ),
+  );
+  const versionDemonstration = versionsDemonstration[0]!;
 
   const roleByCode = new Map(roles.map((r) => [r.code, r]));
   const deptByCode = new Map(departements.map((d) => [d.code, d]));
@@ -396,35 +410,39 @@ async function main(): Promise<void> {
       coefficient: 1,
     },
   });
-  await getPrisma().affectationPedagogique.upsert({
-    where: {
-      versionId_enseignantId_matiereId_groupeId: {
-        versionId: versionDemonstration.id,
-        enseignantId: enseignantInfo.id,
-        matiereId: matiereInfo.id,
-        groupeId: groupes[0].id,
-      },
-    },
-    update: {
-      semestreId: semestreInitial.id,
-      departementId: departementInfo.id,
-      typeEnseignementId: typeCm.id,
-      volumeHebdo: 4,
-      dureeCreneaux: 120,
-    },
-    create: {
-      id: '00000000-0000-4000-8000-000000000936',
-      versionId: versionDemonstration.id,
-      semestreId: semestreInitial.id,
-      departementId: departementInfo.id,
-      enseignantId: enseignantInfo.id,
-      matiereId: matiereInfo.id,
-      groupeId: groupes[0].id,
-      typeEnseignementId: typeCm.id,
-      volumeHebdo: 4,
-      dureeCreneaux: 120,
-    },
-  });
+  await Promise.all(
+    versionsDemonstration.map((version, index) =>
+      getPrisma().affectationPedagogique.upsert({
+        where: {
+          versionId_enseignantId_matiereId_groupeId: {
+            versionId: version.id,
+            enseignantId: enseignantInfo.id,
+            matiereId: matiereInfo.id,
+            groupeId: groupes[0].id,
+          },
+        },
+        update: {
+          semestreId: semestreInitial.id,
+          departementId: departementInfo.id,
+          typeEnseignementId: typeCm.id,
+          volumeHebdo: 4,
+          dureeCreneaux: 120,
+        },
+        create: {
+          id: `00000000-0000-4000-8000-0000000009${36 + index}`,
+          versionId: version.id,
+          semestreId: semestreInitial.id,
+          departementId: departementInfo.id,
+          enseignantId: enseignantInfo.id,
+          matiereId: matiereInfo.id,
+          groupeId: groupes[0].id,
+          typeEnseignementId: typeCm.id,
+          volumeHebdo: 4,
+          dureeCreneaux: 120,
+        },
+      }),
+    ),
+  );
 
   // ============================================================================
   // Référentiel salles (TAKT-L04-04) — Sites, Types de salle, Équipements, Salles

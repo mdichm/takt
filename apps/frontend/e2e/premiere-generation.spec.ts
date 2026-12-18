@@ -5,7 +5,11 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-const VERSION_ID = '00000000-0000-4000-8000-000000000901';
+const VERSIONS_GENERATION = [
+  '00000000-0000-4000-8000-000000000902',
+  '00000000-0000-4000-8000-000000000903',
+  '00000000-0000-4000-8000-000000000904',
+] as const;
 const CAPTURES_DIR = path.resolve(process.cwd(), 'dist/recette/captures');
 
 function resolveSeedPassword(): string {
@@ -45,11 +49,14 @@ async function connecter(
   return corps.data.accessToken;
 }
 
-async function preparerVersionEnBrouillon(request: APIRequestContext): Promise<void> {
+async function preparerVersionEnBrouillon(
+  request: APIRequestContext,
+  versionId: string,
+): Promise<void> {
   const tokenRdep = await connecter(request, 'rdep@takt.internal');
   const entetes = { Authorization: `Bearer ${tokenRdep}` };
 
-  const transition = await request.post(`/api/v1/versions/${VERSION_ID}/transition`, {
+  const transition = await request.post(`/api/v1/versions/${versionId}/transition`, {
     headers: entetes,
     data: { action: 'creerRepartition' },
   });
@@ -57,7 +64,7 @@ async function preparerVersionEnBrouillon(request: APIRequestContext): Promise<v
 
   const validation = await request.post('/api/v1/repartition/valider', {
     headers: entetes,
-    data: { versionId: VERSION_ID },
+    data: { versionId },
   });
   expect(validation.status(), await validation.text()).toBe(200);
 }
@@ -65,10 +72,11 @@ async function preparerVersionEnBrouillon(request: APIRequestContext): Promise<v
 async function attendreGenerationTerminee(
   request: APIRequestContext,
   token: string,
+  versionId: string,
 ): Promise<{ id: string }> {
   const lancement = await request.post('/api/v1/generations', {
     headers: { Authorization: `Bearer ${token}` },
-    data: { versionId: VERSION_ID },
+    data: { versionId },
   });
   expect(lancement.status(), await lancement.text()).toBe(202);
   const generation = (
@@ -79,7 +87,7 @@ async function attendreGenerationTerminee(
     .poll(
       async () => {
         const reponse = await request.get(
-          `/api/v1/generations?versionId=${VERSION_ID}`,
+          `/api/v1/generations?versionId=${versionId}`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
         expect(reponse.status(), await reponse.text()).toBe(200);
@@ -125,9 +133,12 @@ test.describe('Première génération CP-SAT et adoption', () => {
     page,
     request,
   }) => {
-    await preparerVersionEnBrouillon(request);
+    const versionId =
+      VERSIONS_GENERATION[test.info().retry] ??
+      VERSIONS_GENERATION[VERSIONS_GENERATION.length - 1]!;
+    await preparerVersionEnBrouillon(request, versionId);
     const tokenGest = await connecter(request, 'gest@takt.internal');
-    const generation = await attendreGenerationTerminee(request, tokenGest);
+    const generation = await attendreGenerationTerminee(request, tokenGest, versionId);
 
     const entetes = { Authorization: `Bearer ${tokenGest}` };
     const scenariosReponse = await request.get(
@@ -152,7 +163,7 @@ test.describe('Première génération CP-SAT et adoption', () => {
     }
 
     await connecterNavigateur(page);
-    await page.goto(`/ges/scenarios?versionId=${VERSION_ID}`, {
+    await page.goto(`/ges/scenarios?versionId=${versionId}`, {
       waitUntil: 'domcontentloaded',
     });
     const boutonAdopter = page.getByRole('button', {
@@ -166,7 +177,7 @@ test.describe('Première génération CP-SAT et adoption', () => {
     await capturer(page, 'premiere-generation-adoption');
 
     const seancesReponse = await request.get(
-      `/api/v1/seances?versionId=${VERSION_ID}&page=1&pageSize=20`,
+      `/api/v1/seances?versionId=${versionId}&page=1&pageSize=20`,
       { headers: entetes },
     );
     expect(seancesReponse.status(), await seancesReponse.text()).toBe(200);
@@ -181,7 +192,7 @@ test.describe('Première génération CP-SAT et adoption', () => {
     ).toBe(240);
 
     const couvertureReponse = await request.get(
-      `/api/v1/versions/${VERSION_ID}/couverture`,
+      `/api/v1/versions/${versionId}/couverture`,
       { headers: entetes },
     );
     expect(couvertureReponse.status(), await couvertureReponse.text()).toBe(200);
