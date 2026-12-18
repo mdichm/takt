@@ -102,7 +102,7 @@ export class SnapshotService {
         where: { versionId },
         orderBy: { id: 'asc' },
         select: {
-          id: true, enseignantId: true, matiereId: true, groupeId: true,
+          id: true, enseignantId: true, matiereId: true, departementId: true, groupeId: true,
           typeEnseignementId: true, volumeHebdo: true, dureeCreneaux: true,
         },
       }),

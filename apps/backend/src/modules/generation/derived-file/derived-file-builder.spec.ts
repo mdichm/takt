@@ -18,12 +18,16 @@ function snapshotMinimal(overrides: Record<string, unknown> = {}): Record<string
       {
         id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
         matiereId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+        departementId: 'dddddddd-dddd-dddd-dddd-dddddddddddd',
         enseignantId: 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
         groupeId: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
         typeEnseignementCode: 'CM',
-        volumeHebdo: 2,
-        dureeCreneaux: 90,
+        volumeHebdo: 4,
+        dureeCreneaux: 120,
       },
+    ],
+    matieres: [
+      { id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', code: 'ALGO', libelle: 'Algorithmique' },
     ],
     groupes: [{ id: 'cccccccc-cccc-cccc-cccc-cccccccccccc', code: 'L3', effectif: 30, departementId: 'dddddddd-dddd-dddd-dddd-dddddddddddd' }],
     enseignants: [
@@ -39,10 +43,12 @@ function snapshotMinimal(overrides: Record<string, unknown> = {}): Record<string
         equipements: ['tableau', 'projecteur'],
       },
     ],
-    creneaux: [
-      { id: 'c1', heureDebut: '2026-09-01T08:00:00Z' },
-      { id: 'c2', heureDebut: '2026-09-01T08:30:00Z' },
-    ],
+    creneaux: Array.from({ length: 24 }, (_, index) => ({
+      id: `c${index + 1}`,
+      jour: 1,
+      ordre: index + 1,
+      heureDebut: `2026-09-01T${String(8 + Math.floor(index / 2)).padStart(2, '0')}:${index % 2 === 0 ? '00' : '30'}:00Z`,
+    })),
     seances: [
       { id: 'se1', affectationId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', creneauDebutId: 'c1', nbCreneaux: 3 },
     ],
@@ -63,7 +69,53 @@ describe('buildDerivedFile (TAKT-L07-01)', () => {
     expect(fichier.rooms).toHaveLength(1);
     expect(fichier.teachers).toHaveLength(1);
     expect(fichier.groups).toHaveLength(1);
+    expect(fichier.subjects).toHaveLength(1);
     expect(fichier.activities).toHaveLength(1);
+  });
+
+  it('construit 24 créneaux par jour à partir des créneaux du premier jour', () => {
+    const creneaux = Array.from({ length: 24 }, (_, index) => ({
+      id: `c${index + 1}`,
+      jour: 1,
+      ordre: index + 1,
+      heureDebut: `2026-09-01T${String(8 + Math.floor(index / 2)).padStart(2, '0')}:${index % 2 === 0 ? '00' : '30'}:00Z`,
+    }));
+    const { fichier } = buildDerivedFile(
+      snapshotMinimal({ creneaux }),
+      OPTIONS,
+    );
+
+    expect(fichier.timeGrid.totalSlots).toBe(144);
+    expect(fichier.timeGrid.slotLabels).toHaveLength(24);
+    expect(fichier.timeGrid.slotLabels[0]).toBe('08:00');
+    expect(fichier.timeGrid.slotLabels[23]).toBe('19:30');
+  });
+
+  it('convertit les heures hebdomadaires et la durée en occurrences CP-SAT', () => {
+    const { fichier } = buildDerivedFile(snapshotMinimal(), OPTIONS);
+
+    expect(fichier.activities[0]!.durationSlots).toBe(4);
+    expect(fichier.activities[0]!.weeklyVolume).toBe(2);
+  });
+
+  it('refuse une durée qui ne correspond pas à un nombre entier de créneaux de 30 minutes', () => {
+    const activite = (snapshotMinimal().activites as Array<Record<string, unknown>>)[0]!;
+    expect(() =>
+      buildDerivedFile(
+        snapshotMinimal({ activites: [{ ...activite, dureeCreneaux: 90 }] }),
+        OPTIONS,
+      ),
+    ).toThrow(/90/);
+  });
+
+  it('refuse un volume hebdomadaire incompatible avec la durée de séance', () => {
+    const activite = (snapshotMinimal().activites as Array<Record<string, unknown>>)[0]!;
+    expect(() =>
+      buildDerivedFile(
+        snapshotMinimal({ activites: [{ ...activite, volumeHebdo: 3 }] }),
+        OPTIONS,
+      ),
+    ).toThrow(/3/);
   });
 
   it('normalise le type de salle (CM → AMPHI, TD → TD, TP → TP)', () => {

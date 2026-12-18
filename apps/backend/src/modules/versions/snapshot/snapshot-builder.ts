@@ -88,6 +88,7 @@ export function construireDonneesSnapshot(entrees: DonneesEntreeSnapshot): unkno
       id: a.id,
       enseignantId: a.enseignantId,
       matiereId: a.matiereId,
+      departementId: a.departementId,
       groupeId: a.groupeId,
       typeEnseignementId: a.typeEnseignementId ?? null,
       typeEnseignementCode: a.typeEnseignementCode ?? null,

@@ -51,6 +51,7 @@ export function buildDerivedFile(
     versionId,
     semestre,
     activites,
+    matieres,
     groupes,
     enseignants,
     salles,
@@ -73,9 +74,14 @@ export function buildDerivedFile(
 
   // --- timeGrid ---
   const dayLabels = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-  const slotLabels = (creneaux as Array<{ heureDebut: string }>).map(
-    (c) => c.heureDebut.slice(11, 16),
-  );
+  const creneauxPremierJour = (creneaux as Array<{
+    jour: number;
+    ordre: number;
+    heureDebut: string;
+  }>)
+    .filter((c) => c.jour === 1)
+    .sort((a, b) => a.ordre - b.ordre);
+  const slotLabels = creneauxPremierJour.map((c) => c.heureDebut.slice(11, 16));
   const timeGrid: TimeGrid = {
     totalSlots: 144,
     slotDurationMinutes: 30,
@@ -128,26 +134,62 @@ export function buildDerivedFile(
     departmentId: g.departementId ?? UUID_SYSTEME,
   }));
 
-  // --- subjects (non encore portés par le snapshot ; liste vide) ---
-  const subjects: DerivedSubject[] = [];
-
-  // --- activities ---
-  const activities: DerivedActivity[] = (activites as Array<{
+  // --- subjects ---
+  const activitesSnapshot = activites as Array<{
     id: string;
     matiereId: string;
+    departementId: string;
     enseignantId: string;
     groupeId: string;
     typeEnseignementCode: string | null;
     volumeHebdo: number;
     dureeCreneaux: number | null;
-  }>).map((a) => {
+  }>;
+  const matieresSnapshot = matieres as Array<{
+    id: string;
+    code: string;
+    libelle: string;
+  }>;
+  const typeEnseignement = (code: string | null): DerivedActivity['teachingType'] =>
+    code === 'CM' || code === 'TD' || code === 'TP' || code === 'PROJET'
+      ? code
+      : 'TD';
+  const subjects: DerivedSubject[] = matieresSnapshot
+    .filter((matiere) =>
+      activitesSnapshot.some((activite) => activite.matiereId === matiere.id),
+    )
+    .map((matiere) => {
+      const activite = activitesSnapshot.find(
+        (candidate) => candidate.matiereId === matiere.id,
+      )!;
+      return {
+        id: matiere.id,
+        code: matiere.code,
+        name: matiere.libelle,
+        departmentId: activite.departementId,
+        teachingType: typeEnseignement(activite.typeEnseignementCode),
+        chargeCoefficient: 1,
+      };
+    });
+
+  // --- activities ---
+  const activities: DerivedActivity[] = activitesSnapshot.map((a) => {
     const pas = 30;
-    const durationSlots = Math.max(1, Math.round((a.dureeCreneaux ?? pas) / pas));
-    const typeEnseignementCode = (a.typeEnseignementCode ?? 'TD') as
-      | 'CM'
-      | 'TD'
-      | 'TP'
-      | 'PROJET';
+    const dureeMinutes = a.dureeCreneaux ?? pas;
+    if (dureeMinutes <= 0 || dureeMinutes % pas !== 0) {
+      throw new Error(
+        `La durée de l'activité ${a.id} (${dureeMinutes} minutes) doit être un multiple strict de ${pas} minutes.`,
+      );
+    }
+    const durationSlots = dureeMinutes / pas;
+    const volumeMinutes = a.volumeHebdo * 60;
+    const weeklyVolume = volumeMinutes / dureeMinutes;
+    if (!Number.isInteger(weeklyVolume) || weeklyVolume < 1) {
+      throw new Error(
+        `Le volume de l'activité ${a.id} (${a.volumeHebdo} h) doit correspondre à un nombre entier d'occurrences de ${dureeMinutes} minutes.`,
+      );
+    }
+    const typeEnseignementCode = typeEnseignement(a.typeEnseignementCode);
     const roomType =
       typeEnseignementCode === 'CM'
         ? 'AMPHI'
@@ -163,7 +205,7 @@ export function buildDerivedFile(
       groupIds: [a.groupeId],
       roomType,
       durationSlots,
-      weeklyVolume: a.volumeHebdo,
+      weeklyVolume,
       teachingType: typeEnseignementCode,
     };
   });

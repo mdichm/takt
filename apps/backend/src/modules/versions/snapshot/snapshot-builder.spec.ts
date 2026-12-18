@@ -164,6 +164,7 @@ describe('construireDonneesSnapshot (TAKT-L06-10, EX-PRI-06)', () => {
           id: 'a1',
           enseignantId: 'e1',
           matiereId: 'm1',
+          departementId: 'd1',
           groupeId: 'g1',
           typeEnseignementId: 'te1',
           typeEnseignementCode: 'CM',
@@ -190,8 +191,9 @@ describe('construireDonneesSnapshot (TAKT-L06-10, EX-PRI-06)', () => {
     expect(d.salles[0].siteCode).toBe('SITE-A');
     expect(d.salles[0].siteLibelle).toBe('Site A');
     expect(d.salles[0].equipements).toEqual(['projecteur', 'tableau']);
-    // activité avec code type enseignement
+    // activité avec code type enseignement et département d'affectation
     expect(d.activites[0].typeEnseignementCode).toBe('CM');
+    expect(d.activites[0].departementId).toBe('d1');
     // collection matieres présente
     expect(d.matieres).toHaveLength(1);
     expect(d.matieres[0].code).toBe('ALGO');

@@ -84,6 +84,7 @@ export const zPreconditionViolationCode = z.enum([
   'DEPARTEMENT_NON_VALIDE',
   'VERROU_INCOMPATIBLE',
   'COUVERTURE_NON_CONFORME',
+  'VOLUME_AFFECTATION_INVALIDE',
 ]);
 
 /** Violation de précondition retournée par checkGenerationPreconditions. */
