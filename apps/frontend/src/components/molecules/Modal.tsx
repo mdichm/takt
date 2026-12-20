@@ -112,13 +112,13 @@ export function Modal({
         style={{
           position: 'fixed',
           inset: 0,
-          background: 'var(--color-text-primary)',
+          background: 'var(--color-text-primary, #0F172A)',
           opacity: 0.4,
-          zIndex: 'var(--z-modal)',
+          zIndex: 'var(--z-modal, 1000)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: 'var(--space-l)',
+          padding: 'var(--space-l, 1.5rem)',
         }}
       >
         {/* Dialog */}
@@ -132,12 +132,12 @@ export function Modal({
             width: 'min(90vw, 560px)',
             maxHeight: '90vh',
             overflow: 'auto',
-            background: 'var(--color-surface)',
-            border: `var(--border-width) solid var(--color-border)`,
-            borderRadius: 'var(--radius-lg)',
-            padding: 'var(--space-l)',
-            color: 'var(--color-text-primary)',
-            boxShadow: 'var(--shadow-lg)',
+            background: 'var(--color-surface, #FFFFFF)',
+            border: `var(--border-width, 1px) solid var(--color-border, #E2E8F0)`,
+            borderRadius: 'var(--radius-lg, 0.75rem)',
+            padding: 'var(--space-l, 1.5rem)',
+            color: 'var(--color-text-primary, #0F172A)',
+            boxShadow: 'var(--shadow-lg, 0 10px 15px rgba(0,0,0,0.1))',
           }}
           className={className}
         >
