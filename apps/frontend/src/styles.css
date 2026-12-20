@@ -16,7 +16,7 @@
 
 :root {
   color: var(--color-text-primary);
-  background: var(--color-surface-background);
+  background: var(--color-background);
   font-family: var(--font-family-base);
 }
 
