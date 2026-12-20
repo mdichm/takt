@@ -35,7 +35,7 @@ COPY apps/frontend/vite.config.ts ./apps/frontend/
 # Build charge-engine (dépendance workspace du frontend)
 RUN pnpm --filter @takt/charge-engine build
 
-# Build frontend
+# Build frontend — rebuilt 2026-12-20 to clear Docker layer cache
 RUN pnpm --filter @takt/frontend build
 
 # Production stage — Nginx
