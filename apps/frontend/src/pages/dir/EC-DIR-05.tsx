@@ -6,7 +6,6 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SelecteurVersion } from '@/pages/SelecteurVersion';
 import { Alerte } from '@/components/atoms/Alerte';
-import { EtatVide } from '@/components/molecules/EtatVide';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { directionApi } from '@/lib/direction.api';
 import { DICTIONNAIRE_FR, resoudre } from '@/i18n/fr';
@@ -36,7 +35,6 @@ function EC_DIR_05(): JSX.Element {
   const {
     data: versionsData,
     isLoading: chargementVersions,
-    error: erreurVersions,
   } = useQuery({
     queryKey: ['dir', 'versions-exports'],
     queryFn: () => directionApi.listerVersions({ etat: 'publie' }),
@@ -69,7 +67,6 @@ function EC_DIR_05(): JSX.Element {
   const {
     data: exportsData,
     isLoading: chargementHistorique,
-    error: erreurHistorique,
   } = useQuery({
     queryKey: ['dir', 'historique-exports'],
     queryFn: () => directionApi.listerExports(),
@@ -86,34 +83,6 @@ function EC_DIR_05(): JSX.Element {
     statut?: string;
   }>;
 
-  if (chargementVersions || chargementHistorique) {
-    return <EtatChargement libelle={t('chargementExports')} />;
-  }
-
-  if (erreurVersions || erreurHistorique) {
-    return (
-      <EtatVide
-        titre={t('erreur')}
-        message={
-          erreurVersions?.message ??
-          erreurHistorique?.message ??
-          'Impossible de charger les données d’export.'
-        }
-      />
-    );
-  }
-
-  if (!versionId) {
-    return (
-      <div style={{ padding: 'var(--space-l)' }}>
-        <h1 style={{ fontSize: 'var(--font-size-h1)', marginBottom: 'var(--space-s)' }}>
-          {t('titreExports')}
-        </h1>
-        <p>{t('sousTitreExports')}</p>
-        <p>{t('selectionnerVersion')}</p>
-      </div>
-    );
-  }
 
   const versionSelectionnee = versions.find((v) => v.id === versionId);
   return (
@@ -155,10 +124,20 @@ function EC_DIR_05(): JSX.Element {
         />
       </section>
 
-      <div style={{ padding: 'var(--space-m)', border: 'var(--border-width) solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-variant)' }}>
-        <h3 style={{ fontSize: 'var(--font-size-h3)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
-          {t('formatExport')}
-        </h3>
+      {chargementVersions || chargementHistorique && (
+        <EtatChargement libelle={t('chargementExports')} />
+      )}
+
+      {!versionId && (
+        <div style={{ padding: 'var(--space-l)', color: 'var(--color-text-secondary)' }}>
+          <p>{t('selectionnerVersion')}</p>
+        </div>
+      )}
+
+          <div style={{ padding: 'var(--space-m)', border: 'var(--border-width) solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-variant)' }}>
+            <h3 style={{ fontSize: 'var(--font-size-h3)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
+              {t('formatExport')}
+            </h3>
         <div style={{ display: 'flex', gap: 'var(--space-s)', alignItems: 'center' }}>
           <label style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 500, marginRight: 'var(--space-xs)' }}>
             {t('labelFormat')}

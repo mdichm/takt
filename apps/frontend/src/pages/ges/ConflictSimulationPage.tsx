@@ -110,19 +110,6 @@ export function ConflictSimulationPage({ versionId: versionIdDepuisUrl }: Confli
       setSimulationEnCours(false);
     }
   }, [seanceIdSelectionnee, nbCreneaux, nbAlternativesMax, simuler]);
-  if (seancesChargement) {
-    return <EtatChargement libelle={t('chargement')} />;
-  }
-
-  if (!versionId) {
-    return (
-      <div>
-        <h1>{t('titreSimulation') ?? 'Simulation de conflits'}</h1>
-        <p>{t('selectionnerVersion')}</p>
-      </div>
-    );
-  }
-
   return (
     <div style={{ padding: 'var(--space-l)', display: 'flex', flexDirection: 'column', gap: 'var(--space-l)' }}>
       <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-s)' }}>
@@ -134,7 +121,18 @@ export function ConflictSimulationPage({ versionId: versionIdDepuisUrl }: Confli
         <p>{t('sousTitreSimulation') ?? 'Testez un déplacement de séance avant de le valider.'}</p>
       </header>
 
-      <section style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: 'var(--space-l)', alignItems: 'start' }}>
+      {seancesChargement && (
+        <EtatChargement libelle={t('chargement')} />
+      )}
+
+      {!versionId && (
+        <div style={{ padding: 'var(--space-l)', color: 'var(--color-text-secondary)' }}>
+          <p>{t('selectionnerVersion')}</p>
+        </div>
+      )}
+
+      {versionId && !seancesChargement && (
+        <section style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: 'var(--space-l)', alignItems: 'start' }}>
         <aside style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-s)' }}>
           <h2 style={{ fontSize: 'var(--font-size-h3)', margin: 0 }}>
             {t('choisirSeance') ?? 'Choisir une séance'}
@@ -281,6 +279,7 @@ export function ConflictSimulationPage({ versionId: versionIdDepuisUrl }: Confli
             )}
         </section>
       </section>
+      )}
     </div>
   );
 }

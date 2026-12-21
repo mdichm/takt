@@ -118,19 +118,6 @@ export function LocksManagementPage({ versionId: versionIdDepuisUrl }: LocksMana
     void leverVerrou(id);
   }, [leverVerrou]);
 
-  if (verrousChargement) {
-    return <EtatChargement libelle={t('chargement')} />;
-  }
-
-  if (!versionId) {
-    return (
-      <div style={{ padding: 'var(--space-l)' }}>
-        <h1>{t('titreVerrous') ?? 'Gestion des verrous'}</h1>
-        <p>{t('selectionnerVersion')}</p>
-      </div>
-    );
-  }
-
   const verrousParType = useMemo(() => {
     const map = new Map<TypeVerrou, Lock[]>();
     for (const v of verrous) {
@@ -152,7 +139,18 @@ export function LocksManagementPage({ versionId: versionIdDepuisUrl }: LocksMana
         <p>{t('sousTitreVerrous') ?? 'Posez et levez des verrous sur les séances de la version.'}</p>
       </header>
 
-      <section style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 'var(--space-l)', alignItems: 'start' }}>
+      {verrousChargement && (
+        <EtatChargement libelle={t('chargement')} />
+      )}
+
+      {!versionId && (
+        <div style={{ padding: 'var(--space-l)', color: 'var(--color-text-secondary)' }}>
+          <p>{t('selectionnerVersion')}</p>
+        </div>
+      )}
+
+      {versionId && !verrousChargement && (
+        <section style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 'var(--space-l)', alignItems: 'start' }}>
         {/* Formulaire de pose */}
         <aside style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-s)' }}>
           <h2 style={{ fontSize: 'var(--font-size-h3)', margin: 0 }}>{t('poserVerrou') ?? 'Poser un verrou'}</h2>
@@ -241,6 +239,7 @@ export function LocksManagementPage({ versionId: versionIdDepuisUrl }: LocksMana
           )}
         </section>
       </section>
+      )}
     </div>
   );
 }
