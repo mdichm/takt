@@ -73,6 +73,7 @@ jobs:
           context: .
           file: apps/frontend/Dockerfile
           push: true
+          no-cache: true
           tags: |
             ghcr.io/mdichm/takt-frontend:develop
             ghcr.io/mdichm/takt-frontend:sha-${{ github.sha }}
@@ -86,6 +87,7 @@ jobs:
           context: .
           file: apps/backend/Dockerfile
           push: true
+          no-cache: true
           tags: |
             ghcr.io/mdichm/takt-backend:develop
             ghcr.io/mdichm/takt-backend:sha-${{ github.sha }}
