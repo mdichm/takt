@@ -223,6 +223,10 @@ export function EdtGridPage({ versionId: versionIdDepuisUrl }: EdtGridPageProps)
       <div style={{ padding: 'var(--space-l)' }}>
         <h1>{t('titre')}</h1>
         <p>{t('sousTitre')}</p>
+        <SelecteurVersion
+          versionIdSelectionnee={undefined}
+          surSelection={gererSelectionVersion}
+        />
         <p>{t('selectionnerVersion')}</p>
       </div>
     );
