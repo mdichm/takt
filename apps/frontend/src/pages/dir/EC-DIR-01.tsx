@@ -136,34 +136,6 @@ function EC_DIR_01(): JSX.Element {
     [adopter],
   );
 
-  if (generationsChargement) {
-    return <EtatChargement libelle={t('chargement')} />;
-  }
-
-  if (generationsErreur || scenariosErreur) {
-    return (
-      <EtatVide
-        titre={t('erreur')}
-        message={
-          scenariosErreur?.message ??
-          generationsErreur?.message ??
-          'Une erreur est survenue lors du chargement.'
-        }
-      />
-    );
-  }
-
-  if (!versionId) {
-    return (
-      <div style={{ padding: 'var(--space-l)' }}>
-        <h1 style={{ fontSize: 'var(--font-size-h1)', marginBottom: 'var(--space-s)' }}>
-          {t('titre')}
-        </h1>
-        <p>{t('sousTitre')}</p>
-        <p>{t('selectionnerVersion')}</p>
-      </div>
-    );
-  }
 
   const lignes = useMemo<LigneScenario[]>(() => {
     const liste: LigneScenario[] = [];
@@ -234,11 +206,23 @@ function EC_DIR_01(): JSX.Element {
         />
       </section>
 
-      {lignes.length === 0 && (
-        <EtatVide titre={t('vide')} message={t('aucunScenario')} />
+      {generationsChargement && (
+        <EtatChargement libelle={t('chargement')} />
       )}
 
-      {lignes.length > 0 && (
+      {!versionId && (
+        <div style={{ padding: 'var(--space-l)', color: 'var(--color-text-secondary)' }}>
+          <p>{t('selectionnerVersion')}</p>
+        </div>
+      )}
+
+      {versionId && !generationsChargement && !(generationsErreur || scenariosErreur) && (
+        <>
+          {lignes.length === 0 && (
+            <EtatVide titre={t('vide')} message={t('aucunScenario')} />
+          )}
+
+          {lignes.length > 0 && (
         <section>
           <h2
             style={{
@@ -322,14 +306,16 @@ function EC_DIR_01(): JSX.Element {
         </section>
       )}
 
-      <nav style={{ marginTop: 'var(--space-l)' }}>
-        <Bouton
-          variante="contour"
-          taille="moyenne"
-          onClick={() => navigate('/dir/decision')}
-          libelle={t('boutonValidation')}
-        />
-      </nav>
+          <nav style={{ marginTop: 'var(--space-l)' }}>
+            <Bouton
+              variante="contour"
+              taille="moyenne"
+              onClick={() => navigate('/dir/decision')}
+              libelle={t('boutonValidation')}
+            />
+          </nav>
+          </>
+      )}
     </div>
   );
 }

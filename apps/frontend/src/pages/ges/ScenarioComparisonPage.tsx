@@ -217,46 +217,6 @@ export function ScenarioComparisonPage(): JSX.Element {
     scenariosSelectionnes.includes(s.id),
   );
 
-  if (!versionId) {
-    return (
-      <div style={{ padding: 'var(--space-l)' }}>
-        <h1>{t('titre')}</h1>
-        <p>{t('sousTitre')}</p>
-        <p>{t('selectionnerVersion')}</p>
-      </div>
-    );
-  }
-
-  if (sallesChargement || enseignantsChargement || generationsChargement) {
-    return <EtatChargement libelle={t('chargement')} />;
-  }
-
-  if (
-    sallesErreur ||
-    enseignantsErreur ||
-    generationsErreur ||
-    scenariosErreur
-  ) {
-    return (
-      <EtatVide
-        titre={t('erreur')}
-        message={
-          scenariosErreur?.message ??
-          generationsErreur?.message ??
-          'Une erreur est survenue lors du chargement.'
-        }
-      />
-    );
-  }
-
-  if (tousLesScenarios.length === 0) {
-    return (
-      <div style={{ padding: 'var(--space-l)' }}>
-        <h1>{t('titre')}</h1>
-        <EtatVide titre={t('vide')} message={t('aucunScenario')} />
-      </div>
-    );
-  }
 
   const colonnes = [
     { cle: 'id', libelle: 'Scénario', triable: false },
@@ -323,108 +283,131 @@ export function ScenarioComparisonPage(): JSX.Element {
         />
       </section>
 
-      <section>
-        <h2
-          style={{
-            fontSize: 'var(--font-size-h3)',
-            marginBottom: 'var(--space-s)',
-          }}
-        >
-          Scénarios disponibles
-        </h2>
-        <DataTable
-          colonnes={colonnes as readonly {
-            readonly cle: string;
-            readonly libelle: string;
-            readonly triable?: boolean;
-          }[]}
-          donnees={lignes}
-          etat="succès"
-          libelleVide={t('vide')}
-          actions={(ligne) => {
-            const s = ligne._scenario as ScenarioAvecMetadonnees;
-            const estSelectionne = scenariosSelectionnes.includes(s.id);
-            const estAdoptee = s.selectionne;
-            return (
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 'var(--space-xs)',
-                  alignItems: 'flex-start',
-                }}
-              >
-                <label
-                  style={{
-                    fontSize: 'var(--font-size-caption)',
-                    color: 'var(--color-text-secondary)',
-                    cursor: 'pointer',
-                    userSelect: 'none',
-                  }}
-                  title={
-                    peutComparer ||
-                    scenariosSelectionnesObjets.length < 4
-                      ? 'Ajouter à la comparaison'
-                      : 'Maximum 4 scénarios pour la comparaison'
-                  }
-                >
-                  <input
-                    type="checkbox"
-                    checked={estSelectionne}
-                    onChange={() => gererSelectionScenario(s.id)}
-                    disabled={
-                      !peutComparer &&
-                      !estSelectionne &&
-                      scenariosSelectionnesObjets.length >= 4
-                    }
-                    aria-label={
-                      `Sélectionner le scénario ${s.id.slice(0, 8)} pour la comparaison`
-                    }
-                  />
-                  {estSelectionne ? 'Comparer' : 'Comparer'}
-                </label>
-                <button
-                  type="button"
-                  onClick={() => void gererAdoption(s.generationId, s.id)}
-                  disabled={adoptionEnCours || estAdoptee}
-                  style={{
-                    fontSize: 'var(--font-size-caption)',
-                    padding: 'var(--space-xs) var(--space-s)',
-                    border: 'none',
-                    borderRadius: 'var(--radius-md)',
-                    background: estAdoptee
-                      ? 'var(--color-surface-variant)'
-                      : 'var(--color-primary)',
-                    color: estAdoptee
-                      ? 'var(--color-text-secondary)'
-                      : 'var(--color-surface)',
-                    cursor: estAdoptee || adoptionEnCours
-                      ? 'not-allowed'
-                      : 'pointer',
-                  }}
-                >
-                  {estAdoptee ? 'Adopté' : t('adopter')}
-                </button>
-                {s.nbNonPlaceesEstimees > 0 && (
-                  <span
+      {sallesChargement || enseignantsChargement || generationsChargement && (
+        <EtatChargement libelle={t('chargement')} />
+      )}
+
+      {!versionId && (
+        <div style={{ padding: 'var(--space-l)', color: 'var(--color-text-secondary)' }}>
+          <p>{t('selectionnerVersion')}</p>
+        </div>
+      )}
+
+      {versionId && !(sallesChargement || enseignantsChargement || generationsChargement) && (
+        <>
+          {sallesErreur || enseignantsErreur || generationsErreur || scenariosErreur && (
+            <EtatVide
+              titre={t('erreur')}
+              message={
+                (scenariosErreur as unknown as Error)?.message ??
+                (generationsErreur as unknown as Error)?.message ??
+                'Une erreur est survenue lors du chargement.'
+              }
+            />
+          )}
+
+          <section>
+            <h2
+              style={{
+                fontSize: 'var(--font-size-h3)',
+                marginBottom: 'var(--space-s)',
+              }}
+            >
+              Scénarios disponibles
+            </h2>
+            <DataTable
+              colonnes={colonnes as readonly {
+                readonly cle: string;
+                readonly libelle: string;
+                readonly triable?: boolean;
+              }[]}
+              donnees={lignes}
+              etat="succès"
+              libelleVide={t('vide')}
+              actions={(ligne) => {
+                const s = ligne._scenario as ScenarioAvecMetadonnees;
+                const estSelectionne = scenariosSelectionnes.includes(s.id);
+                const estAdoptee = s.selectionne;
+                return (
+                  <div
                     style={{
-                      fontSize: 'var(--font-size-caption)',
-                      color: 'var(--color-text-warning)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 'var(--space-xs)',
+                      alignItems: 'flex-start',
                     }}
                   >
-                    {t('nonPlaceesEstimees').replace(
-                      '{count, number}',
-                      String(s.nbNonPlaceesEstimees),
+                    <label
+                      style={{
+                        fontSize: 'var(--font-size-caption)',
+                        color: 'var(--color-text-secondary)',
+                        cursor: 'pointer',
+                        userSelect: 'none',
+                      }}
+                      title={
+                        peutComparer ||
+                        scenariosSelectionnesObjets.length < 4
+                          ? 'Ajouter à la comparaison'
+                          : 'Maximum 4 scénarios pour la comparaison'
+                      }
+                    >
+                      <input
+                        type="checkbox"
+                        checked={estSelectionne}
+                        onChange={() => gererSelectionScenario(s.id)}
+                        disabled={
+                          !peutComparer &&
+                          !estSelectionne &&
+                          scenariosSelectionnesObjets.length >= 4
+                        }
+                        aria-label={
+                          `Sélectionner le scénario ${s.id.slice(0, 8)} pour la comparaison`
+                        }
+                      />
+                      {estSelectionne ? 'Comparer' : 'Comparer'}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => void gererAdoption(s.generationId, s.id)}
+                      disabled={adoptionEnCours || estAdoptee}
+                      style={{
+                        fontSize: 'var(--font-size-caption)',
+                        padding: 'var(--space-xs) var(--space-s)',
+                        border: 'none',
+                        borderRadius: 'var(--radius-md)',
+                        background: estAdoptee
+                          ? 'var(--color-surface-variant)'
+                          : 'var(--color-primary)',
+                        color: estAdoptee
+                          ? 'var(--color-text-secondary)'
+                          : 'var(--color-surface)',
+                        cursor: estAdoptee || adoptionEnCours
+                          ? 'not-allowed'
+                          : 'pointer',
+                      }}
+                    >
+                      {estAdoptee ? 'Adopté' : t('adopter')}
+                    </button>
+                    {s.nbNonPlaceesEstimees > 0 && (
+                      <span
+                        style={{
+                          fontSize: 'var(--font-size-caption)',
+                          color: 'var(--color-text-warning)',
+                        }}
+                      >
+                        {t('nonPlaceesEstimees').replace(
+                          '{count, number}',
+                          String(s.nbNonPlaceesEstimees),
+                        )}
+                      </span>
                     )}
-                  </span>
-                )}
-              </div>
-            );
-          }}
-        />
-      </section>
+                  </div>
+                );
+              }}
+            />
+          </section>
 
-      {peutComparer && scenariosSelectionnesObjets.length > 0 && (
+          {peutComparer && scenariosSelectionnesObjets.length > 0 && (
         <section style={{ marginTop: 'var(--space-l)' }}>
           <h2
             style={{
@@ -472,6 +455,8 @@ export function ScenarioComparisonPage(): JSX.Element {
           Retour à la génération de scénarios
         </button>
       </nav>
+        </>
+      )}
     </div>
   );
 }

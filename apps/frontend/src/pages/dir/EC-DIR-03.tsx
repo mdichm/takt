@@ -6,7 +6,6 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SelecteurVersion } from '@/pages/SelecteurVersion';
 import { Alerte } from '@/components/atoms/Alerte';
-import { EtatVide } from '@/components/molecules/EtatVide';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { directionApi } from '@/lib/direction.api';
 import { DICTIONNAIRE_FR } from '@/i18n/fr';
@@ -35,7 +34,6 @@ function EC_DIR_03(): JSX.Element {
   const {
     data: statutsData,
     isLoading: chargementStatuts,
-    error: erreurStatuts,
   } = useQuery({
     queryKey: ['dir', 'statuts-validation', versionId],
     queryFn: () => directionApi.listerStatutsValidation(versionId ?? ''),
@@ -66,30 +64,6 @@ function EC_DIR_03(): JSX.Element {
     },
   });
 
-  if (chargementStatuts) {
-    return <EtatChargement libelle={t('chargementStatuts')} />;
-  }
-
-  if (erreurStatuts) {
-    return (
-      <EtatVide
-        titre={t('erreur')}
-        message={erreurStatuts.message ?? 'Impossible de charger les statuts.'}
-      />
-    );
-  }
-
-  if (!versionId) {
-    return (
-      <div style={{ padding: 'var(--space-l)' }}>
-        <h1 style={{ fontSize: 'var(--font-size-h1)', marginBottom: 'var(--space-s)' }}>
-          {t('titreRejet')}
-        </h1>
-        <p>{t('sousTitreRejet')}</p>
-        <p>{t('selectionnerVersion')}</p>
-      </div>
-    );
-  }
 
   const estRejetPedagogique = actionRejet === 'rejeterDirectionPedagogique';
 
@@ -130,10 +104,20 @@ function EC_DIR_03(): JSX.Element {
         />
       </section>
 
-      <div style={{ padding: 'var(--space-m)', border: 'var(--border-width) solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-variant)' }}>
-        <h3 style={{ fontSize: 'var(--font-size-h3)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
-          {t('statutsDepartements')}
-        </h3>
+      {chargementStatuts && (
+        <EtatChargement libelle={t('chargementStatuts')} />
+      )}
+
+      {!versionId && (
+        <div style={{ padding: 'var(--space-l)', color: 'var(--color-text-secondary)' }}>
+          <p>{t('selectionnerVersion')}</p>
+        </div>
+      )}
+
+          <div style={{ padding: 'var(--space-m)', border: 'var(--border-width) solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-variant)' }}>
+            <h3 style={{ fontSize: 'var(--font-size-h3)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
+              {t('statutsDepartements')}
+            </h3>
         {statuts.length === 0 && (
           <p style={{ fontSize: 'var(--font-size-body)', color: 'var(--color-text-secondary)', margin: 0 }}>
             {t('aucunDepartement')}

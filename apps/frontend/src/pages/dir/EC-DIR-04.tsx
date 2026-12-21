@@ -6,7 +6,6 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SelecteurVersion } from '@/pages/SelecteurVersion';
 import { Alerte } from '@/components/atoms/Alerte';
-import { EtatVide } from '@/components/molecules/EtatVide';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { directionApi } from '@/lib/direction.api';
 import { DICTIONNAIRE_FR, resoudre } from '@/i18n/fr';
@@ -33,7 +32,6 @@ function EC_DIR_04(): JSX.Element {
   const {
     data: versionsData,
     isLoading: chargementVersions,
-    error: erreurVersions,
     refetch: refetchVersions,
   } = useQuery({
     queryKey: ['dir', 'versions-archivage'],
@@ -78,18 +76,6 @@ function EC_DIR_04(): JSX.Element {
       },
     });
 
-  if (chargementVersions) {
-    return <EtatChargement libelle={t('chargementVersions')} />;
-  }
-
-  if (erreurVersions) {
-    return (
-      <EtatVide
-        titre={t('erreur')}
-        message={erreurVersions.message ?? 'Impossible de charger les versions.'}
-      />
-    );
-  }
 
   const versionSelectionnee = versions.find((v) => v.id === versionId);
   return (
@@ -129,10 +115,20 @@ function EC_DIR_04(): JSX.Element {
         />
       </section>
 
-      <div style={{ padding: 'var(--space-m)', border: 'var(--border-width) solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-variant)' }}>
-        <h2 style={{ fontSize: 'var(--font-size-h2)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
-          {t('versionsArchivables')}
-        </h2>
+      {chargementVersions && (
+        <EtatChargement libelle={t('chargementVersions')} />
+      )}
+
+      {!versionId && (
+        <div style={{ padding: 'var(--space-l)', color: 'var(--color-text-secondary)' }}>
+          <p>{t('selectionnerVersion')}</p>
+        </div>
+      )}
+
+          <div style={{ padding: 'var(--space-m)', border: 'var(--border-width) solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-variant)' }}>
+            <h2 style={{ fontSize: 'var(--font-size-h2)', fontWeight: 600, margin: '0 0 var(--space-s) 0', color: 'var(--color-text-primary)' }}>
+              {t('versionsArchivables')}
+            </h2>
         {versionsArchivables.length === 0 && (
           <p style={{ fontSize: 'var(--font-size-body)', color: 'var(--color-text-secondary)', margin: 0 }}>
             {t('aucuneVersionArchivable')}
