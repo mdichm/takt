@@ -23,6 +23,8 @@
     { "id": 1243073, "module": "body-parser", "severity": "high", "justification": "Présent en dépendance de production (pnpm audit --prod). Middleware Express, pas d'exploitation directe applicative connue. Correctif 1.20.9 planifié dans TAKT-L17-08.", "ticket": "TAKT-L17-08" },
     { "id": 1248071, "module": "effect", "severity": "high", "justification": "Bibliothèque fonctionnelle utilitaire. Pas d'exploitation directe applicative. Correctif 3.22.1 planifié dans TAKT-L17-08.", "ticket": "TAKT-L17-08" },
     { "id": 1251030, "module": "ws", "severity": "high", "justification": "WebSocket. Aucun endpoint WebSocket exposé dans l'application actuelle. Correctif 8.23.0 planifié dans TAKT-L17-08.", "ticket": "TAKT-L17-08" },
-    { "id": 1251043, "module": "react-router", "severity": "high", "justification": "Routage frontend. Pas d'exploitation directe applicative connue. Correctif 7.x planifié dans TAKT-L17-08 — migration de routage requise.", "ticket": "TAKT-L17-08" }
+    { "id": 1251043, "module": "react-router", "severity": "high", "justification": "Routage frontend. Pas d'exploitation directe applicative connue. Correctif 7.x planifié dans TAKT-L17-08 — migration de routage requise.", "ticket": "TAKT-L17-08" },
+    { "id": 1253786, "module": "mysql2", "severity": "high", "justification": "Driver MySQL utilisé par Prisma (backend). Pas d'exposition réseau directe. Correctif planifié dans TAKT-L17-08.", "ticket": "TAKT-L17-08" },
+    { "id": 1253787, "module": "parse5", "severity": "high", "justification": "Analyseur HTML utilisé par des dépendances de build. Pas d'exploitation directe applicative. Correctif planifié dans TAKT-L17-08.", "ticket": "TAKT-L17-08" }
   ]
 }
