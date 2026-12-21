@@ -113,7 +113,7 @@ export function Modal({
           position: 'fixed',
           inset: 0,
           background: 'var(--color-text-primary, #0F172A)',
-          opacity: 0.4,
+          opacity: 1,
           zIndex: 'var(--z-modal, 1000)',
           display: 'flex',
           alignItems: 'center',
