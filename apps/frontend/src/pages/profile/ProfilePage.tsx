@@ -9,12 +9,11 @@ import { Bouton } from '@/components/atoms/Bouton';
 import { EtatChargement } from '@/components/molecules/EtatChargement';
 import { EtatErreur } from '@/components/molecules/EtatErreur';
 import { DICTIONNAIRE_FR, resoudre } from '@/i18n/fr';
-import { useProfil } from './useProfil';
+import { useProfil, useDepartements } from './useProfil';
 import { ThemeSelector } from './ThemeSelector';
 import { PreferencesNotifications } from './PreferencesNotifications';
 import { ChangementMotDePasse } from './ChangementMotDePasse';
 import { ProfilFormulaire } from './ProfilFormulaire';
-import type { OptionDepartement } from './profil.types';
 
 const DICT = DICTIONNAIRE_FR.profil;
 
@@ -22,23 +21,30 @@ function t(cle: string): string {
   return resoudre(DICT, cle);
 }
 
-const DEPARTEMENTS_DEMO: readonly OptionDepartement[] = [
-  { valeur: 'dep-math-info', libelle: 'Mathématiques-Informatique' },
-  { valeur: 'dep-physique', libelle: 'Physique' },
-  { valeur: 'dep-langues', libelle: 'Langues et cultures' },
-  { valeur: 'dep-droit', libelle: 'Droit' },
-  { valeur: 'dep-medecine', libelle: 'Médecine' },
-];
-
 export default function ProfilePage(): JSX.Element {
   const navigate = useNavigate();
   const { session } = userStore((state) => ({
     session: state.session,
   }));
 
-  const { profil, estChargement, erreur, recharger } = useProfil();
+  const { profil, estChargement: estChargementProfil, erreur: erreurProfil, recharger: rechargerProfil } = useProfil();
+  const {
+    departements,
+    estChargement: estChargementDepartements,
+    erreur: erreurDepartements,
+    recharger: rechargerDepartements,
+  } = useDepartements();
 
-  const optionsDepartement = useMemo(() => DEPARTEMENTS_DEMO, []);
+  const optionsDepartement = useMemo(
+    () => departements.map((d) => ({ valeur: d.id, libelle: d.libelle })),
+    [departements]
+  );
+  const estChargement = estChargementProfil || estChargementDepartements;
+  const erreur = erreurProfil ?? erreurDepartements;
+  const recharger = () => {
+    rechargerProfil();
+    rechargerDepartements();
+  };
   const [deconnexionEnCours, setDeconnexionEnCours] = useState(false);
 
   const gererDeconnexion = useCallback(async (): Promise<void> => {

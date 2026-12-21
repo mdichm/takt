@@ -4,7 +4,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { profilApi } from './profil.api';
 import { userStore } from '@/stores/userStore';
-import type { ProfilUtilisateur } from '@takt/contracts';
+import type { Departement, ProfilUtilisateur } from '@takt/contracts';
 
 /** Clé de cache TanStack Query pour le profil utilisateur. */
 export const cleProfil = ['profil', 'me'];
@@ -27,6 +27,29 @@ export function useProfil() {
 
   return {
     profil: data ?? null,
+    estChargement: isLoading,
+    erreur: error ?? null,
+    recharger: refetch,
+  };
+}
+
+/** Clé de cache TanStack Query pour la liste des départements. */
+export const cleDepartements = ['departements', 'options'];
+
+/**
+ * Hook de lecture de la liste des départements depuis le référentiel
+ * (GET /referentiels/departements).
+ * Retourne les départements, l'état de chargement et l'éventuelle erreur.
+ */
+export function useDepartements() {
+  const { data, isLoading, error, refetch } = useQuery<readonly Departement[], Error>({
+    queryKey: cleDepartements,
+    queryFn: async () => profilApi.listerDepartements(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  return {
+    departements: data ?? [],
     estChargement: isLoading,
     erreur: error ?? null,
     recharger: refetch,

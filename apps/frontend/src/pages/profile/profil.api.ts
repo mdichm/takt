@@ -3,11 +3,14 @@
 
 import { z } from 'zod';
 import { api, type ReponseApi } from '@/lib/api';
+import { zReponseListe } from '@/lib/validation';
 import {
   zEnvelope,
   type MetaApi,
   zProfilUtilisateur,
   type ProfilUtilisateur,
+  zDepartement,
+  type Departement,
   zUuid,
   zEmail,
 } from '@takt/contracts';
@@ -35,6 +38,14 @@ export const profilApi = {
       data: reponse.data as ProfilUtilisateur | null,
       meta: reponse.meta as MetaApi,
     };
+  },
+
+  /** Liste les départements depuis le référentiel (GET /referentiels/departements). */
+  async listerDepartements(): Promise<readonly Departement[]> {
+    const reponse = await api.get<readonly Departement[]>('/referentiels/departements', {
+      schema: zReponseListe(zDepartement),
+    });
+    return reponse.data ?? [];
   },
 
   /** Change le mot de passe de l'utilisateur connecté (POST /users/me/mot-de-passe). */

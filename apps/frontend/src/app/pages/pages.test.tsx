@@ -10,6 +10,7 @@ import { repartitionApi } from '@/lib/repartition.api';
 import { contraintesApi } from '@/lib/contraintes.api';
 import { api } from '@/lib/api';
 import { userStore } from '@/stores/userStore';
+import { profilApi } from '@/pages/profile/profil.api';
 
 vi.mock('@/hooks/useContexteRepartition', () => ({
   useContexteRepartition: vi.fn(() => ({
@@ -439,6 +440,7 @@ describe('page EC-COM-03 (réelle, lot L09-03)', () => {
       },
       meta: { requestId: 'test', timestamp: new Date().toISOString() },
     });
+    vi.spyOn(profilApi, 'listerDepartements').mockResolvedValue([]);
   });
 
   afterEach(() => {
